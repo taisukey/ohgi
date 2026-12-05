@@ -1,0 +1,290 @@
+/* ohgi — a zero-dependency, single-file sunburst viewer.
+ * Pass it a tree, it opens as a fan.
+ * Concept: symmetria — part and whole in balance.
+ * https://github.com/taisukey/ohgi  (MIT, when published)
+ *
+ * Usage:
+ *   Ohgi.render(element, data, options)
+ *   data    : nested tree { name, value?, children? }
+ *             a leaf's weight is its value (default 1);
+ *             an inner node's weight is the sum of its leaves.
+ *   options : { size, palette, monochrome, legend, fontSize, onFocus }
+ *   returns : { focus(node), back(), toSVG(), destroy(), layout }
+ *
+ *   Ohgi.fromEdges(nodes, edges, rootId) builds the nested form from
+ *   BOM-style data: nodes {id: {label}} or [{id, label}],
+ *   edges [[parentId, childId, qty], ...] — a leaf's weight is the
+ *   product of quantities along its path (the fan-proto semantics).
+ */
+(function (global) {
+  "use strict";
+
+  var INK = "#151516", PAPER = "#f7f7f8";
+  var DEFAULT_PALETTE = ["#a3762a", "#5f7d95", "#6d8155", "#8a6472",
+                         "#7a6a9a", "#4f7d7a", "#b08968", "#64748b"];
+  var NS = "http://www.w3.org/2000/svg";
+
+  /* ---------- pure layout (no DOM; testable) ---------- */
+
+  function weightOf(node) {
+    var ch = node.children || [];
+    if (!ch.length) return (typeof node.value === "number" && node.value > 0) ? node.value : 1;
+    var s = 0;
+    for (var i = 0; i < ch.length; i++) s += weightOf(ch[i]);
+    return s;
+  }
+
+  function maxDepth(node, d) {
+    var ch = node.children || [], m = d;
+    for (var i = 0; i < ch.length; i++) m = Math.max(m, maxDepth(ch[i], d + 1));
+    return m;
+  }
+
+  /* Flatten a tree into segments with angles (radians, -PI/2 start). */
+  function layout(root) {
+    var segs = [];
+    var total = weightOf(root);
+    function walk(node, depth, a0, a1, branch) {
+      var ch = node.children || [];
+      if (depth > 0) {
+        segs.push({ node: node, name: node.name, depth: depth,
+                    a0: a0, a1: a1, branch: branch,
+                    weight: weightOf(node),
+                    share: weightOf(node) / total });
+      }
+      var a = a0;
+      for (var i = 0; i < ch.length; i++) {
+        var span = (a1 - a0) * weightOf(ch[i]) / weightOf(node);
+        walk(ch[i], depth + 1, a, a + span, depth === 0 ? i : branch);
+        a += span;
+      }
+    }
+    walk(root, 0, -Math.PI / 2, Math.PI * 1.5, -1);
+    return { segments: segs, total: total, depth: maxDepth(root, 0) };
+  }
+
+  function fromEdges(nodes, edges, rootId) {
+    var byId = {};
+    var list = [];
+    if (Object.prototype.toString.call(nodes) === "[object Array]") list = nodes;
+    else for (var k in nodes) if (nodes.hasOwnProperty(k)) list.push({ id: k, label: nodes[k].label || nodes[k].name, name: nodes[k].name });
+    for (var i = 0; i < list.length; i++) byId[list[i].id] = { name: list[i].label || list[i].name || String(list[i].id), children: [], _qty: 1 };
+    var hasParent = {};
+    for (var j = 0; j < edges.length; j++) {
+      var e = edges[j];
+      var from = e.from || e[0], to = e.to || e[1], qty = e.qty || e[2] || 1;
+      if (!byId[from] || !byId[to]) continue;
+      var child = byId[to]; child._qty = qty;
+      byId[from].children.push(child); hasParent[to] = true;
+    }
+    /* leaf weight = product of qty along the path */
+    function applyQty(node, acc) {
+      var p = acc * (node._qty || 1);
+      var ch = node.children || [];
+      if (!ch.length) node.value = p;
+      for (var i = 0; i < ch.length; i++) applyQty(ch[i], p);
+      delete node._qty;
+    }
+    var root = byId[rootId];
+    if (!root) { for (var id in byId) if (!hasParent[id]) { root = byId[id]; break; } }
+    applyQty(root, 1);
+    return root;
+  }
+
+  /* ---------- rendering ---------- */
+
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function pt(cx, cy, r, a) { return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+  function arcPath(cx, cy, rIn, rOut, a0, a1) {
+    var p0 = pt(cx, cy, rOut, a0), p1 = pt(cx, cy, rOut, a1),
+        p2 = pt(cx, cy, rIn, a1), p3 = pt(cx, cy, rIn, a0);
+    var large = (a1 - a0) > Math.PI ? 1 : 0;
+    return "M" + p0[0].toFixed(1) + "," + p0[1].toFixed(1) +
+      " A" + rOut + "," + rOut + " 0 " + large + " 1 " + p1[0].toFixed(1) + "," + p1[1].toFixed(1) +
+      " L" + p2[0].toFixed(1) + "," + p2[1].toFixed(1) +
+      " A" + rIn + "," + rIn + " 0 " + large + " 0 " + p3[0].toFixed(1) + "," + p3[1].toFixed(1) + " Z";
+  }
+  function pct(x) { return (x * 100).toFixed(1).replace(/\.0$/, "") + "%"; }
+
+  function render(target, data, options) {
+    options = options || {};
+    var size = options.size || 560;
+    var palette = options.palette || DEFAULT_PALETTE;
+    var mono = !!options.monochrome;
+    var fontSize = options.fontSize || 12;
+    var showLegend = options.legend !== false;
+
+    var root = data;
+    var focusNode = root;
+    /* parent lookup by identity, via traversal */
+    function parentOf(node) {
+      var found = null;
+      (function walk(n) {
+        var ch = n.children || [];
+        for (var i = 0; i < ch.length; i++) { if (ch[i] === node) found = n; else walk(ch[i]); }
+      })(root);
+      return found;
+    }
+
+    target.innerHTML = "";
+    var wrap = document.createElement("div");
+    wrap.style.cssText = "display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;font-family:inherit;";
+    target.appendChild(wrap);
+    var svg = el("svg", { width: size, height: size, viewBox: "0 0 " + size + " " + size,
+                          role: "img", "aria-label": root.name }, null);
+    svg.style.cssText = "flex:none;max-width:100%;height:auto;";
+    wrap.appendChild(svg);
+    var legend = null;
+    if (showLegend) {
+      legend = document.createElement("div");
+      legend.style.cssText = "min-width:180px;flex:1;font-size:13px;line-height:1.5;";
+      wrap.appendChild(legend);
+    }
+
+    function colour(branch, depth) {
+      if (mono) return INK;
+      return palette[((branch % palette.length) + palette.length) % palette.length];
+    }
+    function opacity(depth) { return Math.max(0.42, 0.94 - 0.14 * (depth - 1)); }
+
+    function draw() {
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      var lay = layout(focusNode);
+      var cx = size / 2, cy = size / 2;
+      var R0 = size * 0.085;
+      var RW = lay.depth > 0 ? (size / 2 - R0 - 4) / lay.depth : 0;
+      var i, s, seg;
+
+      for (i = 0; i < lay.segments.length; i++) {
+        seg = lay.segments[i];
+        (function (seg) {
+          var rIn = R0 + (seg.depth - 1) * RW, rOut = R0 + seg.depth * RW;
+          var p = el("path", { d: arcPath(cx, cy, rIn, rOut, seg.a0, seg.a1),
+            fill: colour(seg.branch, seg.depth), opacity: opacity(seg.depth),
+            stroke: PAPER, "stroke-width": 1.5 }, svg);
+          if ((seg.node.children || []).length) {
+            p.style.cursor = "pointer";
+            p.setAttribute("tabindex", "0");
+            p.addEventListener("click", function () { setFocus(seg.node); });
+            p.addEventListener("keydown", function (ev) {
+              if (ev.keyCode === 13 || ev.keyCode === 32) { ev.preventDefault(); setFocus(seg.node); }
+            });
+          }
+          var title = el("title", {}, p);
+          title.textContent = seg.name + " — " + pct(seg.weight / lay.total);
+          /* label: tangential, only when the arc can hold the text;
+             small wedges are named in the legend instead. */
+          var mid = (seg.a0 + seg.a1) / 2, rm = (rIn + rOut) / 2;
+          var arcLen = rm * (seg.a1 - seg.a0);
+          var textLen = seg.name.length * fontSize * 0.62;
+          if ((seg.a1 - seg.a0) >= 0.20 && arcLen >= textLen + 8) {
+            var pos = pt(cx, cy, rm, mid);
+            var deg = mid * 180 / Math.PI + 90;
+            if (deg > 90 && deg < 270) deg += 180;
+            var t = el("text", { x: pos[0], y: pos[1] + fontSize * 0.35,
+              "text-anchor": "middle", "font-size": fontSize, fill: PAPER,
+              transform: "rotate(" + deg.toFixed(1) + " " + pos[0] + " " + pos[1] + ")",
+              "pointer-events": "none" }, svg);
+            t.textContent = seg.name;
+          }
+        })(seg);
+      }
+
+      /* centre */
+      var c = el("circle", { cx: cx, cy: cy, r: R0 - 2, fill: INK }, svg);
+      var lines = String(focusNode.name).split("\n");
+      for (i = 0; i < lines.length; i++) {
+        var ct = el("text", { x: cx, y: cy + (i - (lines.length - 1) / 2) * (fontSize + 3) + fontSize * 0.35,
+          "text-anchor": "middle", "font-size": fontSize, fill: PAPER, "pointer-events": "none" }, svg);
+        ct.textContent = lines[i];
+      }
+      if (focusNode !== root) {
+        c.style.cursor = "pointer";
+        c.setAttribute("tabindex", "0");
+        var back = function () { var p = parentOf(focusNode); if (p) setFocus(p); };
+        c.addEventListener("click", back);
+        c.addEventListener("keydown", function (ev) { if (ev.keyCode === 13 || ev.keyCode === 32) { ev.preventDefault(); back(); } });
+        var hint = el("title", {}, c); hint.textContent = "戻る";
+      }
+
+      /* legend: the focused node's children, by share */
+      if (legend) {
+        legend.innerHTML = "";
+        var head = document.createElement("div");
+        head.style.cssText = "font-weight:600;margin-bottom:6px;";
+        head.textContent = focusNode.name + " の内訳";
+        legend.appendChild(head);
+        var ch = (focusNode.children || []).slice();
+        var totalW = weightOf(focusNode);
+        ch.sort(function (a, b) { return weightOf(b) - weightOf(a); });
+        for (i = 0; i < ch.length; i++) {
+          (function (child, idx) {
+            var row = document.createElement("div");
+            var branchIdx = focusNode === root ? (focusNode.children || []).indexOf(child) : -1;
+            row.style.cssText = "display:flex;gap:8px;align-items:baseline;padding:2px 0;" +
+              ((child.children || []).length ? "cursor:pointer;" : "");
+            var chip = document.createElement("span");
+            /* branch index for colour: recompute from layout order */
+            var order = (focusNode.children || []).indexOf(child);
+            chip.style.cssText = "flex:none;width:10px;height:10px;display:inline-block;background:" +
+              (focusNode === root ? colour(order, 1) : colourOfNode(child)) + ";";
+            var nm = document.createElement("span"); nm.textContent = child.name;
+            var pc = document.createElement("span");
+            pc.style.cssText = "margin-left:auto;color:#55555c;";
+            pc.textContent = pct(weightOf(child) / totalW);
+            row.appendChild(chip); row.appendChild(nm); row.appendChild(pc);
+            if ((child.children || []).length) row.addEventListener("click", function () { setFocus(child); });
+            legend.appendChild(row);
+          })(ch[i], i);
+        }
+        if (focusNode !== root) {
+          var up = document.createElement("div");
+          up.style.cssText = "margin-top:8px;color:#55555c;cursor:pointer;";
+          up.textContent = "← ひとつ上へ戻る";
+          up.addEventListener("click", function () { var p = parentOf(focusNode); if (p) setFocus(p); });
+          legend.appendChild(up);
+        }
+      }
+    }
+
+    /* colour of an arbitrary node = its top-level branch colour */
+    function colourOfNode(node) {
+      var lay = layout(root), i;
+      /* find the segment for this node under the current focus is not
+         enough; walk from root: branch = index of the top-level child
+         that contains node. */
+      function contains(n, targetNode) {
+        if (n === targetNode) return true;
+        var ch = n.children || [];
+        for (var i = 0; i < ch.length; i++) if (contains(ch[i], targetNode)) return true;
+        return false;
+      }
+      var tops = root.children || [];
+      for (i = 0; i < tops.length; i++) if (contains(tops[i], node)) return colour(i, 1);
+      return INK;
+    }
+
+    function setFocus(node) {
+      focusNode = node;
+      draw();
+      if (typeof options.onFocus === "function") options.onFocus(node);
+    }
+
+    draw();
+
+    return {
+      focus: setFocus,
+      back: function () { var p = parentOf(focusNode); if (p) setFocus(p); },
+      toSVG: function () { return new XMLSerializer().serializeToString(svg); },
+      destroy: function () { target.innerHTML = ""; },
+      layout: layout(root)
+    };
+  }
+
+  global.Ohgi = { render: render, layout: layout, fromEdges: fromEdges, version: "0.1.0" };
+})(typeof window !== "undefined" ? window : this);

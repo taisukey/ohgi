@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ohgi — demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f7f7f8; color: #151516;
+         font-family: system-ui, -apple-system, "Hiragino Sans", sans-serif; }
+  .col { max-width: 880px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  h2 { font-size: 16px; margin: 36px 0 4px; }
+  .lede { color: #55555c; font-size: 13.5px; margin: 0 0 18px; line-height: 1.6; }
+  .note { color: #55555c; font-size: 12.5px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="col">
+  <h1>ohgi <span style="color:#55555c;font-size:14px;">— 木を渡せば、扇に開く</span></h1>
+  <p class="lede">木構造の構成比を、中心から同心円状に広がる弧の角度で一望する表示。弧や右の内訳を押すと、その部分を中心に開き直す。中心を押すと戻る。</p>
+
+  <h2>例1：エンジンASSYの構成（BOM形式：部品と個数から）</h2>
+  <div id="stage1"></div>
+
+  <h2>例2：イベント運営の人員構成（入れ子の木を直接）</h2>
+  <div id="stage2"></div>
+  <p class="note">色は最上位の分岐を示す符号。弧に名前が入らない小さな部分は、右の内訳に名前と割合を出す。</p>
+</div>
+<script src="ohgi.js"></script>
+<script>
+"use strict";
+var LABEL = { eng:"エンジンASSY", cyl:"シリンダー", head:"ヘッド", crk:"クランク",
+  pst2:"ピストン φ52.5", rng:"リングセット", pin:"ピストンピン",
+  pin2:"軽量ピン", cir:"サークリップ", rod:"コンロッド", gsk:"ガスケット" };
+var nodes = {}; Object.keys(LABEL).forEach(function(k){ nodes[k] = { label: LABEL[k] }; });
+var edges = [
+  ["eng","cyl",1],["eng","head",1],["eng","crk",1],["eng","gsk",1],
+  ["cyl","pst2",1],["pst2","rng",1],["pst2","pin2",1],["pin2","cir",2],
+  ["crk","rod",1],["rod","pin",1]
+];
+Ohgi.render(document.getElementById("stage1"), Ohgi.fromEdges(nodes, edges, "eng"), { size: 520 });
+
+Ohgi.render(document.getElementById("stage2"), {
+  name: "イベント運営",
+  children: [
+    { name: "レース管制", children: [ { name: "管制官", value: 3 }, { name: "無線・記録", value: 2 } ] },
+    { name: "コース", children: [ { name: "マーシャル", value: 12 }, { name: "救急", value: 3 }, { name: "回収", value: 2 } ] },
+    { name: "ピット", children: [ { name: "車検", value: 4 }, { name: "計測連携", value: 2 } ] },
+    { name: "受付・広報", children: [ { name: "受付", value: 3 }, { name: "広報", value: 1 } ] }
+  ]
+}, { size: 520 });
+</script>
+</body>
+</html>
