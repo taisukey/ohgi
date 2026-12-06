@@ -66,6 +66,8 @@ Ohgi.render(el, data, { mode: "icicle" });
 | `onFocus` | — | フォーカスが移った時に呼ばれる |
 | `mode` | "fan" | "fan"＝サンバースト／"icicle"＝帯グラフ（アイシクル、つらら型）。同じ割り算を長方形の段で描く。ラベルは横書きになり、名前の長いデータ（エンジン系パーツ等）で読みやすい |
 | `width` / `bandHeight` | 720 / 34 | icicle の幅と1段の高さ |
+| `orientation` | "horizontal" | icicle のみ："vertical" で帯を転置する——階層は左から右へ列として進み、割合は縦軸に沿い、ラベルは下から上へ読む。試作で、採用は未決定 |
+| `height` | 520 | 縦型 icicle の全体の高さ |
 
 戻り値：`{ focus(node), back(), toSVG(), destroy(), layout }`
 

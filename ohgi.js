@@ -160,6 +160,7 @@
     function opacity(depth) { return Math.max(0.42, 0.94 - 0.14 * (depth - 1)); }
 
     function drawIcicle(lay) {
+      if (options.orientation === "vertical") { drawIcicleVertical(lay); return; }
       var W = options.width || 720, bandH = options.bandHeight || 34, rootH = 30;
       var H = rootH + lay.depth * bandH + 2;
       svg.setAttribute("width", W); svg.setAttribute("height", H);
@@ -196,6 +197,55 @@
           if (w >= textLen + 14 && bandH >= fontSize + 8) {
             var tx = el("text", { x: x + 7, y: y + bandH / 2 + fontSize * 0.35,
               "font-size": fontSize, fill: PAPER, "pointer-events": "none" }, svg);
+            tx.textContent = seg.name;
+          }
+        })(seg);
+      }
+    }
+
+    /* icicle transposed: depth runs left to right as columns, shares
+       run down the vertical axis, labels read bottom to top. */
+    function drawIcicleVertical(lay) {
+      var H = options.height || 520, colW = options.bandHeight || 34, rootW = 30;
+      var W = rootW + lay.depth * colW + 2;
+      svg.setAttribute("width", W); svg.setAttribute("height", H);
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      var i, seg;
+      var rb = el("rect", { x: 0, y: 0, width: rootW, height: H, fill: INK }, svg);
+      var rcx = rootW / 2, rcy = H / 2;
+      var rt = el("text", { x: rcx, y: rcy, "text-anchor": "middle", "font-size": fontSize,
+        fill: PAPER, "pointer-events": "none",
+        transform: "rotate(-90 " + rcx + " " + rcy + ")" }, svg);
+      rt.textContent = focusNode.name;
+      if (focusNode !== root) {
+        rb.style.cursor = "pointer";
+        rb.addEventListener("click", function () { var p = parentOf(focusNode); if (p) setFocus(p); });
+        var rh = el("title", {}, rb); rh.textContent = "戻る";
+      }
+      for (i = 0; i < lay.segments.length; i++) {
+        seg = lay.segments[i];
+        (function (seg) {
+          var y = (seg.a0 + Math.PI / 2) / (Math.PI * 2) * H;
+          var h = (seg.a1 - seg.a0) / (Math.PI * 2) * H;
+          var x = rootW + (seg.depth - 1) * colW;
+          var r = el("rect", { x: x, y: y, width: colW - 1, height: Math.max(h - 1, 0.5),
+            fill: colour(seg.branch, seg.depth), opacity: opacity(seg.depth) }, svg);
+          if ((seg.node.children || []).length) {
+            r.style.cursor = "pointer";
+            r.setAttribute("tabindex", "0");
+            r.addEventListener("click", function () { setFocus(seg.node); });
+            r.addEventListener("keydown", function (ev) {
+              if (ev.keyCode === 13 || ev.keyCode === 32) { ev.preventDefault(); setFocus(seg.node); }
+            });
+          }
+          var title = el("title", {}, r);
+          title.textContent = seg.name + " — " + pct(seg.weight / lay.total);
+          var textLen = seg.name.length * fontSize * 0.62;
+          if (h >= textLen + 14 && colW >= fontSize + 8) {
+            var tx0 = x + colW / 2, ty0 = y + h / 2;
+            var tx = el("text", { x: tx0, y: ty0 + fontSize * 0.35, "text-anchor": "middle",
+              "font-size": fontSize, fill: PAPER, "pointer-events": "none",
+              transform: "rotate(-90 " + tx0 + " " + (ty0 + fontSize * 0.35) + ")" }, svg);
             tx.textContent = seg.name;
           }
         })(seg);
@@ -342,5 +392,5 @@
     };
   }
 
-  global.Ohgi = { render: render, layout: layout, fromEdges: fromEdges, version: "0.2.0" };
+  global.Ohgi = { render: render, layout: layout, fromEdges: fromEdges, version: "0.3.0" };
 })(typeof window !== "undefined" ? window : this);

@@ -27,6 +27,10 @@
   <p class="note">サンバーストと同じ割り算を長方形の段で。ラベルは横書きで収まり、階層は段として読める。エンジン系パーツのように名前が長く記号的なデータでは、こちらの顔の方が合う。</p>
   <div id="stage3"></div>
 
+  <h2>例4：icicle を縦軸に（試作、採用は別）</h2>
+  <p class="note">同じ割り算を90°倒した形。階層は左から右へ段（列）として進み、割合は縦軸に沿う。ラベルは下から上へ読む。</p>
+  <div id="stage4"></div>
+
   <h2>例2：イベント運営の人員構成（入れ子の木を直接）</h2>
   <div id="stage2"></div>
   <p class="note">色は最上位の分岐を示す符号。弧に名前が入らない小さな部分は、右の内訳に名前と割合を出す。</p>
@@ -46,6 +50,8 @@ var edges = [
 Ohgi.render(document.getElementById("stage1"), Ohgi.fromEdges(nodes, edges, "eng"), { size: 520 });
 
 Ohgi.render(document.getElementById("stage3"), Ohgi.fromEdges(nodes, edges, "eng"), { mode: "icicle", width: 780 });
+
+Ohgi.render(document.getElementById("stage4"), Ohgi.fromEdges(nodes, edges, "eng"), { mode: "icicle", orientation: "vertical", height: 460 });
 
 Ohgi.render(document.getElementById("stage2"), {
   name: "イベント運営",

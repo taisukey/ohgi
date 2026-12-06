@@ -86,6 +86,8 @@ in the vertical form the bands hang like icicles.
 | `onFocus` | — | Called when focus moves |
 | `mode` | "fan" | "fan" = sunburst / "icicle" = bands |
 | `width` / `bandHeight` | 720 / 34 | Icicle width and band height |
+| `orientation` | "horizontal" | Icicle only: "vertical" transposes the bands — depth runs left to right as columns, shares run down the vertical axis, labels read bottom to top. Prototype; adoption undecided |
+| `height` | 520 | Vertical icicle total height |
 
 Returns: `{ focus(node), back(), toSVG(), destroy(), layout }`
 
