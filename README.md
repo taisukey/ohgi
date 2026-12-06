@@ -1,72 +1,112 @@
+[English](README.md) · [日本語](README.ja.md)
+
 # ohgi
 
-木構造の構成比を、中心から同心円状に広がる弧（サンバースト）で一望する表示ライブラリ。
-依存ゼロ、単一ファイル（`ohgi.js`）、一呼び出し。
+A sunburst viewer for the composition of a tree — pass it a tree,
+it opens as a fan.
+
+- **Zero dependencies, one file** (`ohgi.js`, 12.3 KB / 4.3 KB gzip)
+- **One call** — no build step, no framework
+- **Two shapes, one division** — the same layout drawn as a fan
+  (sunburst) or as stacked bands (icicle)
+- **BOM in** — build the tree from parts × quantities with `fromEdges`
 
 > ohgi — pass it a tree, it opens as a fan.
 > Concept: symmetria — part and whole in balance.
 
-状態：開発中（非公開）。名前は候補「ohgi × symmetria」の叩き台で、決定ではありません。
+Status: in development, not yet published. "ohgi" is a working
+name, paired with the concept word symmetria.
 
-## 使い方
+## Use
 
 ```html
 <script src="ohgi.js"></script>
 <div id="stage"></div>
 <script>
-Ohgi.render(document.getElementById("stage"), {
-  name: "全体",
-  children: [
-    { name: "A", value: 3 },
-    { name: "B", children: [ { name: "B1", value: 1 }, { name: "B2", value: 1 } ] }
-  ]
-});
+  Ohgi.render(document.getElementById("stage"), {
+    name: "All",
+    children: [
+      { name: "A", value: 3 },
+      { name: "B", children: [ { name: "B1", value: 1 }, { name: "B2", value: 1 } ] }
+    ]
+  });
 </script>
 ```
 
-- 葉の重みは `value`（省略時は 1）。内側の弧の重みは、その下の葉の合計。
-- 弧か右の内訳を押すと、その部分を中心に開き直す（フォーカス）。中心を押すとひとつ上へ戻る。キーボードは Enter / Space。
-- 弧に名前が入らない小さな部分は、右の内訳（凡例）に名前と割合を出す。ラベルは弧に沿って置き、弧の長さに収まる時だけ描く。
+- A leaf's weight is its `value` (default 1). An inner arc's weight
+  is the sum of the leaves under it.
+- Clicking an arc — or a row in the breakdown on the right — focuses
+  that part and re-opens it from the centre. Clicking the centre
+  goes one level back. Keyboard: Enter / Space.
+- Labels are drawn along the arc, only when they fit. A part too
+  small to label is named, with its share, in the breakdown instead
+  — nothing is silently dropped.
 
-## BOM 形式から
+## From a BOM
 
-部品表のような「部品 × 個数」のデータは、`fromEdges` で木に直してから渡す。
-葉の重みは、経路上の個数の積になる。
+For parts-list data ("part × quantity"), build the tree with
+`fromEdges` first. A leaf's weight is the product of the quantities
+along its path.
 
 ```js
 var tree = Ohgi.fromEdges(
-  { eng: { label: "エンジンASSY" }, cyl: { label: "シリンダー" } },
+  { eng: { label: "Engine ASSY" }, cyl: { label: "Cylinder" } },
   [ ["eng", "cyl", 1] ],
   "eng"
 );
 Ohgi.render(el, tree, { size: 520 });
 ```
 
-動く例は `demo.html`（例1＝エンジンASSYの構成、例2＝人員構成）。
+Working examples are in `demo.html` (example 1: an engine assembly's
+composition; example 2: a staffing composition; example 3: the same
+engine in icicle mode).
 
-## オプション
+## Icicle mode
 
-| 名前 | 既定 | 内容 |
+```js
+Ohgi.render(el, data, { mode: "icicle" });
+```
+
+The division is identical to the fan's; only the drawing changes —
+rectangles in bands instead of arcs. Labels sit horizontally and
+read left to right, which suits long names (engine parts, for
+example) that fight tangential labels in a fan.
+
+## Options
+
+| Name | Default | What it does |
 |---|---|---|
-| `size` | 560 | 図の一辺（px） |
-| `palette` | 既定の8色 | 最上位の分岐ごとの色（符号） |
-| `monochrome` | false | 墨一色＋濃淡で描く |
-| `legend` | true | 右の内訳を出す |
-| `fontSize` | 12 | ラベルの字の大きさ |
-| `onFocus` | — | フォーカスが移った時に呼ばれる |
-| `mode` | "fan" | "fan"＝サンバースト／"icicle"＝帯グラフ。同じ割り算を長方形の段で描く。ラベルは横書きになり、名前の長いデータ（エンジン系パーツ等）で読みやすい |
-| `width` / `bandHeight` | 720 / 34 | icicle の幅と1段の高さ |
+| `size` | 560 | Side of the chart (px) |
+| `palette` | built-in 8 colours | Colour per top-level branch (used as signs) |
+| `monochrome` | false | Draw in ink only, with shades |
+| `legend` | true | Show the breakdown on the right |
+| `fontSize` | 12 | Label size |
+| `onFocus` | — | Called when focus moves |
+| `mode` | "fan" | "fan" = sunburst / "icicle" = bands |
+| `width` / `bandHeight` | 720 / 34 | Icicle width and band height |
 
-戻り値：`{ focus(node), back(), toSVG(), destroy(), layout }`
+Returns: `{ focus(node), back(), toSVG(), destroy(), layout }`
 
-## テスト
+## Tests
 
 ```
 node test/layout.test.js
 ```
 
-レイアウト計算（重み・角度・深さ）は DOM に触れない純粋な部分で、`Ohgi.layout(data)` として単体で確認できる。
+The layout (weights, angles, depths) is a pure function that never
+touches the DOM, available on its own as `Ohgi.layout(data)`.
+Measured on the keifu series board (2026-12-06): layout takes
+2.5 ms at 1,025 nodes and 36.6 ms at 10,101 nodes (Node, median
+of 5).
 
-## ロゴ候補
+## Logo candidates
 
-`assets/` に試作 v2（A：サンバースト全円／B：折り扇）。役割分担（アイコン A／看板 B）を含め、未決定。
+In `assets/`: prototypes v2 (A: full sunburst / B: folding fan).
+The split of roles (A for the icon, B for the signboard) is still
+open.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Contributions are welcome — see
+[CONTRIBUTING.md](CONTRIBUTING.md). Accessibility notes are in
+[ACCESSIBILITY.md](ACCESSIBILITY.md).
