@@ -23,6 +23,10 @@
   <h2>例1：エンジンASSYの構成（BOM形式：部品と個数から）</h2>
   <div id="stage1"></div>
 
+  <h2>例3：同じエンジンASSYを、帯グラフ（icicle）で</h2>
+  <p class="note">サンバーストと同じ割り算を長方形の段で。ラベルは横書きで収まり、階層は段として読める。エンジン系パーツのように名前が長く記号的なデータでは、こちらの顔の方が合う。</p>
+  <div id="stage3"></div>
+
   <h2>例2：イベント運営の人員構成（入れ子の木を直接）</h2>
   <div id="stage2"></div>
   <p class="note">色は最上位の分岐を示す符号。弧に名前が入らない小さな部分は、右の内訳に名前と割合を出す。</p>
@@ -40,6 +44,8 @@ var edges = [
   ["crk","rod",1],["rod","pin",1]
 ];
 Ohgi.render(document.getElementById("stage1"), Ohgi.fromEdges(nodes, edges, "eng"), { size: 520 });
+
+Ohgi.render(document.getElementById("stage3"), Ohgi.fromEdges(nodes, edges, "eng"), { mode: "icicle", width: 780 });
 
 Ohgi.render(document.getElementById("stage2"), {
   name: "イベント運営",

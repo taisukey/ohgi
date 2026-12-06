@@ -8,7 +8,11 @@
  *   data    : nested tree { name, value?, children? }
  *             a leaf's weight is its value (default 1);
  *             an inner node's weight is the sum of its leaves.
- *   options : { size, palette, monochrome, legend, fontSize, onFocus }
+ *   options : { size, palette, monochrome, legend, fontSize, onFocus,
+ *               mode: "fan" (default) or "icicle" — the same layout
+ *               drawn as stacked bands; icicle also takes width and
+ *               bandHeight. Labels sit horizontally, which suits
+ *               long part names better than the fan's tangential text. }
  *   returns : { focus(node), back(), toSVG(), destroy(), layout }
  *
  *   Ohgi.fromEdges(nodes, edges, rootId) builds the nested form from
@@ -118,6 +122,7 @@
     var mono = !!options.monochrome;
     var fontSize = options.fontSize || 12;
     var showLegend = options.legend !== false;
+    var mode = options.mode === "icicle" ? "icicle" : "fan";
 
     var root = data;
     var focusNode = root;
@@ -135,8 +140,10 @@
     var wrap = document.createElement("div");
     wrap.style.cssText = "display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;font-family:inherit;";
     target.appendChild(wrap);
-    var svg = el("svg", { width: size, height: size, viewBox: "0 0 " + size + " " + size,
-                          role: "img", "aria-label": root.name }, null);
+    var svg = mode === "icicle"
+      ? el("svg", { role: "img", "aria-label": root.name }, null)
+      : el("svg", { width: size, height: size, viewBox: "0 0 " + size + " " + size,
+                    role: "img", "aria-label": root.name }, null);
     svg.style.cssText = "flex:none;max-width:100%;height:auto;";
     wrap.appendChild(svg);
     var legend = null;
@@ -152,9 +159,53 @@
     }
     function opacity(depth) { return Math.max(0.42, 0.94 - 0.14 * (depth - 1)); }
 
+    function drawIcicle(lay) {
+      var W = options.width || 720, bandH = options.bandHeight || 34, rootH = 30;
+      var H = rootH + lay.depth * bandH + 2;
+      svg.setAttribute("width", W); svg.setAttribute("height", H);
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      var i, seg;
+      var rb = el("rect", { x: 0, y: 0, width: W, height: rootH, fill: INK }, svg);
+      var rt = el("text", { x: 10, y: rootH / 2 + fontSize * 0.35, "font-size": fontSize,
+                            fill: PAPER, "pointer-events": "none" }, svg);
+      rt.textContent = focusNode.name;
+      if (focusNode !== root) {
+        rb.style.cursor = "pointer";
+        rb.addEventListener("click", function () { var p = parentOf(focusNode); if (p) setFocus(p); });
+        var rh = el("title", {}, rb); rh.textContent = "戻る";
+      }
+      for (i = 0; i < lay.segments.length; i++) {
+        seg = lay.segments[i];
+        (function (seg) {
+          var x = (seg.a0 + Math.PI / 2) / (Math.PI * 2) * W;
+          var w = (seg.a1 - seg.a0) / (Math.PI * 2) * W;
+          var y = rootH + (seg.depth - 1) * bandH;
+          var r = el("rect", { x: x, y: y, width: Math.max(w - 1, 0.5), height: bandH - 1,
+            fill: colour(seg.branch, seg.depth), opacity: opacity(seg.depth) }, svg);
+          if ((seg.node.children || []).length) {
+            r.style.cursor = "pointer";
+            r.setAttribute("tabindex", "0");
+            r.addEventListener("click", function () { setFocus(seg.node); });
+            r.addEventListener("keydown", function (ev) {
+              if (ev.keyCode === 13 || ev.keyCode === 32) { ev.preventDefault(); setFocus(seg.node); }
+            });
+          }
+          var title = el("title", {}, r);
+          title.textContent = seg.name + " — " + pct(seg.weight / lay.total);
+          var textLen = seg.name.length * fontSize * 0.62;
+          if (w >= textLen + 14 && bandH >= fontSize + 8) {
+            var tx = el("text", { x: x + 7, y: y + bandH / 2 + fontSize * 0.35,
+              "font-size": fontSize, fill: PAPER, "pointer-events": "none" }, svg);
+            tx.textContent = seg.name;
+          }
+        })(seg);
+      }
+    }
+
     function draw() {
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       var lay = layout(focusNode);
+      if (mode === "icicle") { drawIcicle(lay); drawLegend(); return; }
       var cx = size / 2, cy = size / 2;
       var R0 = size * 0.085;
       var RW = lay.depth > 0 ? (size / 2 - R0 - 4) / lay.depth : 0;
@@ -212,7 +263,12 @@
         var hint = el("title", {}, c); hint.textContent = "戻る";
       }
 
-      /* legend: the focused node's children, by share */
+      drawLegend();
+    }
+
+    /* legend: the focused node's children, by share */
+    function drawLegend() {
+      var i;
       if (legend) {
         legend.innerHTML = "";
         var head = document.createElement("div");
@@ -286,5 +342,5 @@
     };
   }
 
-  global.Ohgi = { render: render, layout: layout, fromEdges: fromEdges, version: "0.1.0" };
+  global.Ohgi = { render: render, layout: layout, fromEdges: fromEdges, version: "0.2.0" };
 })(typeof window !== "undefined" ? window : this);
