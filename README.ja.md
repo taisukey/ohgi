@@ -69,6 +69,8 @@ Ohgi.render(el, data, { mode: "icicle" });
 | `orientation` | "horizontal" | icicle のみ："vertical" で帯を転置する——階層は左から右へ列として進み、割合は縦軸に沿う。ラベルは本物の縦書き（漢字・かなは正立、ローマ字の連なりはひとかたまりで横倒しになる、日本語の縦組みの標準の振る舞い）。試作で、採用は未決定 |
 | `height` | 520 | 縦型 icicle の全体の高さ |
 
+縦型 icicle では、ノードに `img`（画像の URL）を持たせられる。帯の頭に画像、その下に縦書きの名前が続く「視覚索引」になる。両方入らない短い帯は画像を残し、名前は内訳（凡例）が持つ。列幅（`bandHeight`）は48以上が向く。
+
 戻り値：`{ focus(node), back(), toSVG(), destroy(), layout }`
 
 ## テスト

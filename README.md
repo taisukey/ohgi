@@ -89,6 +89,12 @@ in the vertical form the bands hang like icicles.
 | `orientation` | "horizontal" | Icicle only: "vertical" transposes the bands — depth runs left to right as columns, shares run down the vertical axis. Labels use real vertical writing (kanji/kana upright; Latin runs turn sideways as one block, the standard Japanese behaviour). Prototype; adoption undecided |
 | `height` | 520 | Vertical icicle total height |
 
+In vertical icicle mode, a node may carry an `img` URL: the image is
+drawn at the head of its segment with the vertical label below it —
+a visual index. Segments too short for both keep the image and let
+the legend carry the name. Column width (`bandHeight`) of about 48
+or more suits this.
+
 Returns: `{ focus(node), back(), toSVG(), destroy(), layout }`
 
 ## Tests

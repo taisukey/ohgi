@@ -71,8 +71,8 @@
     var byId = {};
     var list = [];
     if (Object.prototype.toString.call(nodes) === "[object Array]") list = nodes;
-    else for (var k in nodes) if (nodes.hasOwnProperty(k)) list.push({ id: k, label: nodes[k].label || nodes[k].name, name: nodes[k].name });
-    for (var i = 0; i < list.length; i++) byId[list[i].id] = { name: list[i].label || list[i].name || String(list[i].id), children: [], _qty: 1 };
+    else for (var k in nodes) if (nodes.hasOwnProperty(k)) list.push({ id: k, label: nodes[k].label || nodes[k].name, name: nodes[k].name, img: nodes[k].img });
+    for (var i = 0; i < list.length; i++) byId[list[i].id] = { name: list[i].label || list[i].name || String(list[i].id), children: [], _qty: 1, img: list[i].img };
     var hasParent = {};
     for (var j = 0; j < edges.length; j++) {
       var e = edges[j];
@@ -248,8 +248,20 @@
              estimated per character; mixed runs vary, so this is
              approximate. */
           var estH = seg.name.length * (fontSize + 2);
-          if (h >= estH + 10 && colW >= fontSize + 8) {
-            var tx = el("text", { x: x + colW / 2, y: y + 6,
+          var imgSide = 0, labelTop = y + 6;
+          if (seg.node.img && colW >= 30) {
+            var cand = colW - 12;
+            if (h >= cand + 24) {
+              imgSide = cand;
+              var im = el("image", { x: x + (colW - imgSide) / 2, y: y + 5,
+                width: imgSide, height: imgSide, href: seg.node.img,
+                "xlink:href": seg.node.img }, svg);
+              im.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", seg.node.img);
+              labelTop = y + 5 + imgSide + 5;
+            }
+          }
+          if (h >= (labelTop - y) + estH + 4 && colW >= fontSize + 8) {
+            var tx = el("text", { x: x + colW / 2, y: labelTop,
               "font-size": fontSize, fill: PAPER, "pointer-events": "none",
               style: "writing-mode: vertical-rl; text-orientation: mixed;" }, svg);
             tx.textContent = seg.name;
@@ -398,5 +410,5 @@
     };
   }
 
-  global.Ohgi = { render: render, layout: layout, fromEdges: fromEdges, version: "0.3.0" };
+  global.Ohgi = { render: render, layout: layout, fromEdges: fromEdges, version: "0.4.0" };
 })(typeof window !== "undefined" ? window : this);
