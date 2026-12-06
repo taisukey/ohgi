@@ -71,6 +71,8 @@ The division is identical to the fan's; only the drawing changes —
 rectangles in bands instead of arcs. Labels sit horizontally and
 read left to right, which suits long names (engine parts, for
 example) that fight tangential labels in a fan.
+The name is the English word *icicle* (pronounced EYE-si-kul):
+in the vertical form the bands hang like icicles.
 
 ## Options
 
