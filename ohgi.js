@@ -240,12 +240,18 @@
           }
           var title = el("title", {}, r);
           title.textContent = seg.name + " — " + pct(seg.weight / lay.total);
-          var textLen = seg.name.length * fontSize * 0.62;
-          if (h >= textLen + 14 && colW >= fontSize + 8) {
-            var tx0 = x + colW / 2, ty0 = y + h / 2;
-            var tx = el("text", { x: tx0, y: ty0 + fontSize * 0.35, "text-anchor": "middle",
+          /* Labels use real vertical writing (writing-mode):
+             kanji/kana stand upright and read top to bottom, while
+             Latin runs turn sideways as one block — the standard
+             Japanese vertical-typesetting behaviour, which is what
+             mixed part names ("ピストン φ52.5") need. Length is
+             estimated per character; mixed runs vary, so this is
+             approximate. */
+          var estH = seg.name.length * (fontSize + 2);
+          if (h >= estH + 10 && colW >= fontSize + 8) {
+            var tx = el("text", { x: x + colW / 2, y: y + 6,
               "font-size": fontSize, fill: PAPER, "pointer-events": "none",
-              transform: "rotate(-90 " + tx0 + " " + (ty0 + fontSize * 0.35) + ")" }, svg);
+              style: "writing-mode: vertical-rl; text-orientation: mixed;" }, svg);
             tx.textContent = seg.name;
           }
         })(seg);
