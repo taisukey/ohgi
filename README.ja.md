@@ -3,7 +3,7 @@
 # ohgi
 
 木構造の構成比を、中心から同心円状に広がる弧（サンバースト）で一望する表示ライブラリです。
-依存ゼロ、単一ファイル（`ohgi.js`）、一呼び出しで描けます。
+単一ファイル（`ohgi.js`、28.1 KB／gzip 8.0 KB）、一呼び出しで描けます。古いブラウザ（2012年の iPad 級）でも動く素の ES5 風コードで、依存ゼロです。
 
 > ohgi — pass it a tree, it opens as a fan.
 > Concept: symmetria — part and whole in balance.

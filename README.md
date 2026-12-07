@@ -5,8 +5,11 @@
 A sunburst viewer for the composition of a tree — pass it a tree,
 it opens as a fan.
 
-- **Zero dependencies, one file** (`ohgi.js`, 28.1 KB / 8.0 KB gzip)
-- **One call** — no build step, no framework
+- **One file, 8.0 KB gzip** (`ohgi.js`, 28.1 KB raw) — one call,
+  no build step, no framework
+- **Runs on old browsers** — plain ES5-style code, in the class
+  verified on a 2012 iPad
+- **Zero dependencies** — nothing else arrives with it
 - **Two shapes, one division** — the same layout drawn as a fan
   (sunburst) or as stacked bands (icicle)
 - **BOM in** — build the tree from parts × quantities with `fromEdges`
