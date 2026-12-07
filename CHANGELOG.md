@@ -13,7 +13,7 @@
 - Fix: `fromEdges` now keeps each node's `id` on the built tree
   (it was dropped, so id matching in diff/marks silently fell
   back to names for BOM data).
-- File: 31.7 KB raw / 9.8 KB gzip — inside the 10 KB series
+- File: 35.0 KB raw / 9.8 KB gzip — inside the 10 KB series
   budget, with little headroom left.
 
 ## 0.6.0 — 2026-12-07
