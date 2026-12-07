@@ -181,6 +181,25 @@ Measured on the keifu series board (2026-12-06): layout takes
 2.5 ms at 1,025 nodes and 36.6 ms at 10,101 nodes (Node, median
 of 5).
 
+## Non-features
+
+What ohgi deliberately leaves out — the other half of the spec:
+
+- **No finished documents.** It never generates forms, orders
+  or documents themselves; the work ends at the hand-off.
+- **No framework skin in the core.** One plain JavaScript file;
+  skins live outside the core.
+- **No fetching, servers or tracking.** Your data stays where
+  you put it.
+- **No silent data loss.** Input it cannot use is reported,
+  never quietly dropped.
+- **No new setting without a removal.** A setting is added only
+  together with a proposal for what it replaces.
+- **No multi-parent graphs.** Single-parent trees only;
+  relations with several parents are keifu's seat.
+- **No forced labels.** A label that does not fit its arc is
+  not drawn; the legend and the breakdown carry the name.
+
 ## Logo
 
 Roles decided 2026-12-07. **B, the folding fan, is the signboard**
