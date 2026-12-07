@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0 — 2026-12-08
+
+- Photo BOM: nodes may carry `img` / `href` / `note`. The fan's
+  centre shows the focused part's photo (framed, whole picture
+  visible, vermilion ring); breakdown rows gain thumbnails;
+  clicking a thumbnail or the centre photo opens a quick view —
+  framed photo, name, note, and an "open part page" button.
+  Trial sample: `demo-photo.html` with `img/` line icons.
+- Size honesty: the photo layer takes the file to 38.9 KB raw /
+  10.8 KB gzip — over the series' 10 KB budget by about 0.8 KB.
+  The measured figure is what the README carries.
+
 ## 0.7.0 — 2026-12-07
 
 - Marks and decision list (M3, series spec `series-m3-spec.md`):

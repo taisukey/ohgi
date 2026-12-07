@@ -9,7 +9,7 @@
 A sunburst viewer for the composition of a tree — pass it a tree,
 it opens as a fan.
 
-- **One file, 9.8 KB gzip** (`ohgi.js`, 35.0 KB raw) — one call,
+- **One file, 10.8 KB gzip** (`ohgi.js`, 38.9 KB raw) — one call,
   no build step, no framework
 - **Runs on old browsers** — plain ES5-style code, in the class
   verified on a 2012 iPad
@@ -108,6 +108,15 @@ size, changes named in the breakdown, and a one-line summary
 `Ohgi.diffTrees(a, b)` is the pure half — it returns the merged
 tree and the counts, with the same vocabulary as holon
 (new / gone / changed / same).
+
+## Photo BOM
+
+Give a node `img`, `href` and `note` and the chart becomes a
+parts shelf: the fan's centre shows the focused part's photo —
+framed, the whole picture visible, never cropped — breakdown
+rows carry thumbnails, and a click opens a quick view with the
+photo, the note and a button to the part's own page.
+`demo-photo.html` is a working sample.
 
 ## Marks and the decision list
 

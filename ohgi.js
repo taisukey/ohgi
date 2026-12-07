@@ -329,6 +329,51 @@
       if (typeof options.onMark === "function") options.onMark(key, next, marks);
       draw();
     }
+    /* quick view: framed photo (contain, never cropped), name, note,
+       and a button to the part's own page */
+    var quick = document.createElement("div");
+    quick.style.cssText = "position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(247,247,248,.88);z-index:5;";
+    function openQuick(node) {
+      quick.innerHTML = "";
+      var card = document.createElement("div");
+      card.style.cssText = "background:#fff;border:1px solid #d8d8dc;border-radius:10px;padding:16px;width:300px;box-shadow:0 8px 30px rgba(21,21,22,.18);";
+      if (node.img) {
+        var frame = document.createElement("div");
+        frame.style.cssText = "border:1px solid #e2e2e6;border-radius:8px;padding:10px;background:#f7f7f8;text-align:center;";
+        var im = document.createElement("img");
+        im.src = node.img; im.alt = "";
+        im.style.cssText = "max-width:100%;height:180px;object-fit:contain;";
+        frame.appendChild(im); card.appendChild(frame);
+      }
+      var nm = document.createElement("div");
+      nm.style.cssText = "font-weight:700;font-size:16px;margin:12px 0 4px;";
+      nm.textContent = node.name;
+      card.appendChild(nm);
+      if (node.note) {
+        var nt = document.createElement("div");
+        nt.style.cssText = "color:#55555c;font-size:13px;margin-bottom:6px;";
+        nt.textContent = node.note;
+        card.appendChild(nt);
+      }
+      var brow = document.createElement("div");
+      brow.style.cssText = "display:flex;gap:8px;margin-top:10px;";
+      if (node.href) {
+        var a = document.createElement("a");
+        a.href = node.href; a.textContent = "部品ページを開く";
+        a.style.cssText = "background:#151516;color:#f7f7f8;padding:7px 12px;border-radius:6px;text-decoration:none;font-size:13px;";
+        brow.appendChild(a);
+      }
+      var cl = document.createElement("button");
+      cl.textContent = "閉じる";
+      cl.style.cssText = "padding:7px 12px;font-size:13px;";
+      cl.addEventListener("click", function () { quick.style.display = "none"; });
+      brow.appendChild(cl);
+      card.appendChild(brow);
+      quick.appendChild(card);
+      quick.style.display = "flex";
+    }
+    quick.addEventListener("click", function (e) { if (e.target === quick) quick.style.display = "none"; });
+
     function download(name, text, type) {
       var blob = new Blob([text], { type: type });
       var a = document.createElement("a");
@@ -348,8 +393,9 @@
 
     target.innerHTML = "";
     var wrap = document.createElement("div");
-    wrap.style.cssText = "display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;font-family:inherit;";
+    wrap.style.cssText = "display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;font-family:inherit;position:relative;";
     target.appendChild(wrap);
+    wrap.appendChild(quick);
     var svg = mode === "icicle"
       ? el("svg", { role: "img", "aria-label": root.name }, null)
       : el("svg", { width: size, height: size, viewBox: "0 0 " + size + " " + size,
@@ -584,13 +630,31 @@
         })(seg);
       }
 
-      /* centre */
-      var c = el("circle", { cx: cx, cy: cy, r: R0 - 2, fill: INK }, svg);
-      var lines = String(focusNode.name).split("\n");
-      for (i = 0; i < lines.length; i++) {
-        var ct = el("text", { x: cx, y: cy + (i - (lines.length - 1) / 2) * (fontSize + 3) + fontSize * 0.35,
-          "text-anchor": "middle", "font-size": fontSize, fill: PAPER, "pointer-events": "none" }, svg);
-        ct.textContent = lines[i];
+      /* centre: the focused part's photo when it has one (framed,
+         whole picture visible), otherwise the ink disc with its name */
+      var c;
+      if (focusNode.img) {
+        var cid = "ohgi-clip-" + Math.floor(Math.random() * 1e9);
+        var defs = el("defs", {}, svg);
+        var cp = el("clipPath", { id: cid }, defs);
+        el("circle", { cx: cx, cy: cy, r: R0 - 7 }, cp);
+        c = el("circle", { cx: cx, cy: cy, r: R0 - 2, fill: "#ffffff", stroke: "#e8481f", "stroke-width": 2 }, svg);
+        var cim = el("image", { x: cx - R0 + 9, y: cy - R0 + 9,
+          width: (R0 - 9) * 2, height: (R0 - 9) * 2,
+          preserveAspectRatio: "xMidYMid meet", "clip-path": "url(#" + cid + ")" }, svg);
+        cim.setAttribute("href", focusNode.img);
+        if (focusNode === root) {
+          cim.style.cursor = "pointer";
+          cim.addEventListener("click", function () { openQuick(focusNode); });
+        }
+      } else {
+        c = el("circle", { cx: cx, cy: cy, r: R0 - 2, fill: INK }, svg);
+        var lines = String(focusNode.name).split("\n");
+        for (i = 0; i < lines.length; i++) {
+          var ct = el("text", { x: cx, y: cy + (i - (lines.length - 1) / 2) * (fontSize + 3) + fontSize * 0.35,
+            "text-anchor": "middle", "font-size": fontSize, fill: PAPER, "pointer-events": "none" }, svg);
+          ct.textContent = lines[i];
+        }
       }
       if (focusNode !== root) {
         c.style.cursor = "pointer";
@@ -649,7 +713,16 @@
             } else {
               pc.textContent = pct(weightOf(child) / totalW);
             }
-            row.appendChild(chip); row.appendChild(nm); row.appendChild(pc);
+            row.appendChild(chip);
+            if (child.img) {
+              var th = document.createElement("img");
+              th.src = child.img; th.alt = "";
+              th.title = "すぐ見る";
+              th.style.cssText = "flex:none;width:30px;height:30px;object-fit:contain;border:1px solid #e2e2e6;border-radius:5px;background:#fff;padding:2px;cursor:pointer;";
+              (function (node) { th.addEventListener("click", function (ev) { ev.stopPropagation(); openQuick(node); }); })(child);
+              row.appendChild(th);
+            }
+            row.appendChild(nm); row.appendChild(pc);
             if (marks) {
               var mv3 = marks[keyFor(child)];
               var mb = document.createElement("span");
@@ -741,5 +814,5 @@
     };
   }
 
-  global.Ohgi = { render: render, layout: layout, fromEdges: fromEdges, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.7.0" };
+  global.Ohgi = { render: render, layout: layout, fromEdges: fromEdges, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.8.0" };
 })(typeof window !== "undefined" ? window : this);

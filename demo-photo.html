@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ohgi — 写真つき BOM 試作</title>
+<style>
+  body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; margin: 24px; color: #151516; background: #fff; }
+  h1 { font-size: 20px; } h2 { font-size: 16px; margin-top: 36px; }
+  .note { color: #55555c; font-size: 13px; max-width: 44em; }
+</style>
+</head>
+<body>
+<h1>ohgi — 写真つき BOM 試作</h1>
+<p class="note">各ノードに img / href / note を持たせた試作。凡例の行のサムネイル、または中心の写真を押すと「すぐ見る」が開きます（写真は枠に全体が収まる形、切り取りなし）。扇の中心にはフォーカス中の部品の写真が出ます。</p>
+
+<h2>扇（fan）</h2>
+<div id="fan"></div>
+
+<h2>帯（icicle）</h2>
+<div id="icicle"></div>
+
+<script src="ohgi.js"></script>
+<script>
+  var tree = { name: "エンジン ASSY", img: "img/engine.svg", href: "#part-engine", note: "BRD 2ストローク単気筒（試作データ）", children: [
+    { name: "シリンダー", img: "img/case.svg", href: "#part-cylinder", children: [
+      { name: "ピストン φ52", img: "img/piston.svg", href: "#part-piston", note: "単リング、KT 互換（仮）", children: [
+        { name: "リングセット", value: 1, img: "img/ring.svg", href: "#part-ring", note: "φ52 用、1 本リング" },
+        { name: "ピストンピン", value: 1, img: "img/pin.svg", href: "#part-pin" },
+        { name: "サークリップ", value: 2, img: "img/circlip.svg", href: "#part-circlip" } ] },
+      { name: "ガスケット", value: 1, img: "img/gasket.svg", href: "#part-gasket" } ] },
+    { name: "ヘッド", value: 3, img: "img/head.svg", href: "#part-head" },
+    { name: "クランク", img: "img/crank.svg", href: "#part-crank", children: [
+      { name: "コンロッド", value: 1, img: "img/conrod.svg", href: "#part-conrod" },
+      { name: "ベアリング", value: 2, img: "img/bearing.svg", href: "#part-bearing" } ] },
+    { name: "ケース", value: 4, img: "img/case.svg", href: "#part-case" } ] };
+  Ohgi.render(document.getElementById("fan"), tree, { size: 520 });
+  Ohgi.render(document.getElementById("icicle"), tree, { mode: "icicle", size: 520 });
+</script>
+</body>
+</html>
