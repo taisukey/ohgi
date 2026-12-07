@@ -26,6 +26,16 @@ it opens as a fan.
 Status: in development, not yet published. "ohgi" is a working
 name, paired with the concept word symmetria.
 
+## Example
+
+A bicycle as a parts tree — groups, parts and quantities, built
+with `fromEdges` (a leaf's weight is the product of quantities
+along its path: 28 spokes per wheel, 4 brake pads, 2 pedals).
+
+![A bicycle parts tree drawn with ohgi](assets/example-bicycle.svg)
+
+The generator page is `example-bicycle.html` in this repo.
+
 ## Use
 
 ```html
