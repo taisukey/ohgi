@@ -2,6 +2,10 @@
 
 # ohgi
 
+<p align="center">
+  <img src="assets/logo-b-fan.svg" alt="ohgi — a folding fan opening" width="180">
+</p>
+
 A sunburst viewer for the composition of a tree — pass it a tree,
 it opens as a fan.
 
@@ -140,11 +144,22 @@ Measured on the keifu series board (2026-12-06): layout takes
 2.5 ms at 1,025 nodes and 36.6 ms at 10,101 nodes (Node, median
 of 5).
 
-## Logo candidates
+## Logo
 
-In `assets/`: prototypes v2 (A: full sunburst / B: folding fan).
-The split of roles (A for the icon, B for the signboard) is still
-open.
+Roles decided 2026-12-07. **B, the folding fan, is the signboard**
+(the mark above; E is its wordmark form) — its ribs are the layers,
+its opening angle the composition. **A, the full sunburst, is the
+icon** — it survives at 16 px, where the fan's ribs collapse;
+D is A set in an app-icon tile.
+
+<p>
+  <img src="assets/logo-a-sunburst.svg" alt="A — full sunburst icon" width="120">
+  <img src="assets/logo-d-appicon.svg" alt="D — A in an app-icon tile" width="120">
+  <img src="assets/logo-e-wordmark.svg" alt="E — wordmark" width="240">
+</p>
+
+Ink and paper, with one strong colour: vermilion `#e8481f`.
+A dark-background variant of A is in `assets/` as well.
 
 ## License
 
