@@ -46,6 +46,17 @@ Ohgi.render(el, tree, { size: 520 });
 
 動く例は `demo.html` にあります（例1＝エンジンASSYの構成、例2＝人員構成、例3＝同じエンジンの icicle 表示）。
 
+## 親子表と CSV から
+
+スプレッドシートの親子表（行）と CSV の文字列も、そのまま取り込めます。意味論は holon と同じで、value は葉だけに効き、内側は合計です。
+
+```js
+var tree = Ohgi.fromCSV("id,parent,name,value\nr,,全体,\na,r,A,2\n");
+Ohgi.render(el, tree);
+```
+
+行の形は `Ohgi.fromRows([{ id, parent, name, value, img? }])` です。
+
 ## icicle モード
 
 ```js

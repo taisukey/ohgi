@@ -95,6 +95,79 @@
     return root;
   }
 
+
+  /* ---------- data import: parent-child rows and CSV ----------
+     Same semantics as holon (series consistency): rows are
+     { id, parent, name, value, img? } with parent empty = root;
+     value counts on leaves only, inner totals are sums. CSV
+     columns id,parent,name,value[,img], header optional. */
+
+  function fromRows(rows) {
+    var byId = {}, order = [], i, r, n;
+    for (i = 0; i < rows.length; i++) {
+      r = rows[i]; if (r == null || r.id == null || r.id === "") continue;
+      n = { id: String(r.id), name: r.name || r.label || String(r.id), children: [] };
+      if (r.value != null && r.value !== "") n.value = +r.value;
+      if (r.img) n.img = r.img;
+      byId[n.id] = n; order.push(r);
+    }
+    var roots = [];
+    for (i = 0; i < order.length; i++) {
+      r = order[i]; n = byId[String(r.id)];
+      var par = (r.parent == null || r.parent === "") ? null : byId[String(r.parent)];
+      if (par && par !== n) par.children.push(n); else roots.push(n);
+    }
+    function prune(node) {
+      if (!node.children.length) { delete node.children; return; }
+      delete node.value;
+      for (var j = 0; j < node.children.length; j++) prune(node.children[j]);
+    }
+    for (i = 0; i < roots.length; i++) prune(roots[i]);
+    if (roots.length === 1) return roots[0];
+    return { id: "__root__", name: "root", children: roots };
+  }
+
+  function parseCSV(text) {
+    var rows = [], row = [], cell = "", inQ = false, i, c;
+    text = String(text == null ? "" : text).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    for (i = 0; i < text.length; i++) {
+      c = text.charAt(i);
+      if (inQ) {
+        if (c === "\"") { if (text.charAt(i + 1) === "\"") { cell += "\""; i++; } else inQ = false; }
+        else cell += c;
+      } else if (c === "\"") inQ = true;
+      else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n") { row.push(cell); cell = ""; rows.push(row); row = []; }
+      else cell += c;
+    }
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(function (r) { return r.join("").replace(/\s/g, "") !== ""; });
+  }
+
+  function fromCSV(text) {
+    var grid = parseCSV(text), head = null, start = 0, out = [], i, r;
+    if (grid.length && grid[0].join(",").toLowerCase().indexOf("id") >= 0) {
+      head = []; for (i = 0; i < grid[0].length; i++) head.push(grid[0][i].replace(/^\s+|\s+$/g, "").toLowerCase());
+      start = 1;
+    }
+    function col(r, names, dflt) {
+      if (!head) return r[dflt];
+      for (var j = 0; j < names.length; j++) { var k = head.indexOf(names[j]); if (k >= 0) return r[k]; }
+      return undefined;
+    }
+    for (i = start; i < grid.length; i++) {
+      r = grid[i];
+      out.push({
+        id: col(r, ["id", "code"], 0),
+        parent: col(r, ["parent", "parent_id", "parentid"], 1),
+        name: col(r, ["name", "label", "title"], 2),
+        value: col(r, ["value", "qty", "quantity", "count"], 3),
+        img: col(r, ["img", "image", "icon"], 4)
+      });
+    }
+    return fromRows(out);
+  }
+
   /* ---------- rendering ---------- */
 
   function el(name, attrs, parent) {
@@ -410,5 +483,5 @@
     };
   }
 
-  global.Ohgi = { render: render, layout: layout, fromEdges: fromEdges, version: "0.4.0" };
+  global.Ohgi = { render: render, layout: layout, fromEdges: fromEdges, fromRows: fromRows, fromCSV: fromCSV, version: "0.5.0" };
 })(typeof window !== "undefined" ? window : this);

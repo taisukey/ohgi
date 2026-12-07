@@ -5,7 +5,7 @@
 A sunburst viewer for the composition of a tree — pass it a tree,
 it opens as a fan.
 
-- **Zero dependencies, one file** (`ohgi.js`, 12.3 KB / 4.3 KB gzip)
+- **Zero dependencies, one file** (`ohgi.js`, 22.0 KB / 6.6 KB gzip)
 - **One call** — no build step, no framework
 - **Two shapes, one division** — the same layout drawn as a fan
   (sunburst) or as stacked bands (icicle)
@@ -60,6 +60,20 @@ Ohgi.render(el, tree, { size: 520 });
 Working examples are in `demo.html` (example 1: an engine assembly's
 composition; example 2: a staffing composition; example 3: the same
 engine in icicle mode).
+
+## Rows and CSV
+
+Parent-child rows (the shape of a spreadsheet BOM) and CSV text
+import directly, with the same semantics as holon — value counts
+on leaves only, inner totals are sums:
+
+```js
+var tree = Ohgi.fromCSV("id,parent,name,value\nr,,root,\na,r,A,2\n");
+Ohgi.render(el, tree);
+```
+
+`Ohgi.fromRows([{ id, parent, name, value, img? }])` takes the
+same rows as objects.
 
 ## Icicle mode
 
