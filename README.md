@@ -32,9 +32,10 @@ A bicycle as a parts tree — groups, parts and quantities, built
 with `fromEdges` (a leaf's weight is the product of quantities
 along its path: 28 spokes per wheel, 4 brake pads, 2 pedals).
 
-![A bicycle parts tree drawn with ohgi](assets/example-bicycle.svg)
+![A bicycle parts tree drawn with ohgi](assets/example-bicycle.en.svg)
 
-The generator page is `example-bicycle.html` in this repo.
+The generator page is `example-bicycle.en.html` in this repo
+(the Japanese README uses the Japanese-labelled twin).
 
 ## Use
 
