@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.7.0 — 2026-12-07
+
+- Marks and decision list (M3, series spec `series-m3-spec.md`):
+  pass `marks` (and optionally `onMark`) to `render` and each
+  breakdown row gains a mark chip cycling none → flag (?)
+  → decided (✓) → rejected (×). Marked nodes collect into a
+  decision list in the panel, exportable as CSV / JSON.
+  Pure halves: `Ohgi.decisionList(tree, marks)` and
+  `Ohgi.marksToCSV(rows)`. Mark keys are node ids, falling back
+  to the name path from the root.
+- Fix: `fromEdges` now keeps each node's `id` on the built tree
+  (it was dropped, so id matching in diff/marks silently fell
+  back to names for BOM data).
+- File: 31.7 KB raw / 9.8 KB gzip — inside the 10 KB series
+  budget, with little headroom left.
+
 ## 0.6.0 — 2026-12-07
 
 - Composition diff (series spec, shared with holon):

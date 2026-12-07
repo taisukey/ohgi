@@ -72,7 +72,7 @@
     var list = [];
     if (Object.prototype.toString.call(nodes) === "[object Array]") list = nodes;
     else for (var k in nodes) if (nodes.hasOwnProperty(k)) list.push({ id: k, label: nodes[k].label || nodes[k].name, name: nodes[k].name, img: nodes[k].img });
-    for (var i = 0; i < list.length; i++) byId[list[i].id] = { name: list[i].label || list[i].name || String(list[i].id), children: [], _qty: 1, img: list[i].img };
+    for (var i = 0; i < list.length; i++) byId[list[i].id] = { id: list[i].id, name: list[i].label || list[i].name || String(list[i].id), children: [], _qty: 1, img: list[i].img };
     var hasParent = {};
     for (var j = 0; j < edges.length; j++) {
       var e = edges[j];
@@ -234,6 +234,50 @@
     return { tree: tree, summary: summary };
   }
 
+  /* ---------- marks & decision list (M3, series spec) ---------- */
+
+  var MARK_ORDER = [null, "flag", "decided", "rejected"];
+  var MARK_GLYPH = { flag: "?", decided: "✓", rejected: "×" };
+  var MARK_WORD = { flag: "要確認", decided: "決定", rejected: "却下" };
+
+  function pathOf(root, target) {
+    var path = [];
+    (function walk(n, trail) {
+      if (path.length) return;
+      var here = trail.concat([n.name]);
+      if (n === target) { path = here; return; }
+      var ch = n.children || [];
+      for (var i = 0; i < ch.length; i++) walk(ch[i], here);
+    })(root, []);
+    return path;
+  }
+  function markKeyOf(root, node) {
+    if (node.id != null && node.id !== "") return String(node.id);
+    return pathOf(root, node).join("/");
+  }
+  function decisionList(tree, marks) {
+    marks = marks || {};
+    var total = weightOf(tree), rows = [];
+    (function walk(n, trail) {
+      var here = trail.concat([n.name]);
+      var key = (n.id != null && n.id !== "") ? String(n.id) : here.join("/");
+      if (marks[key]) rows.push({ key: key, name: n.name, path: here.join("/"),
+        mark: marks[key], share: total ? weightOf(n) / total : 0 });
+      var ch = n.children || [];
+      for (var i = 0; i < ch.length; i++) walk(ch[i], here);
+    })(tree, []);
+    return rows;
+  }
+  function marksToCSV(rows) {
+    function q(s) { s = String(s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+    var out = ["key,name,path,mark,share"];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      out.push([q(r.key), q(r.name), q(r.path), r.mark, r.share.toFixed(4)].join(","));
+    }
+    return out.join("\n") + "\n";
+  }
+
   /* ---------- rendering ---------- */
 
   function el(name, attrs, parent) {
@@ -270,6 +314,28 @@
       root = dres.tree; diffSummary = dres.summary;
     }
     var focusNode = root;
+    /* marks (M3): active only when the caller passes marks/onMark */
+    var marks = null;
+    if (options.marks || typeof options.onMark === "function") {
+      marks = {};
+      if (options.marks) for (var mk in options.marks) marks[mk] = options.marks[mk];
+    }
+    function keyFor(node) { return markKeyOf(root, node); }
+    function cycleMark(node) {
+      var key = keyFor(node);
+      var cur = marks[key] || null;
+      var next = MARK_ORDER[(MARK_ORDER.indexOf(cur) + 1) % MARK_ORDER.length];
+      if (next) marks[key] = next; else delete marks[key];
+      if (typeof options.onMark === "function") options.onMark(key, next, marks);
+      draw();
+    }
+    function download(name, text, type) {
+      var blob = new Blob([text], { type: type });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 100);
+    }
     /* parent lookup by identity, via traversal */
     function parentOf(node) {
       var found = null;
@@ -361,6 +427,16 @@
             var tx = el("text", { x: x + 7, y: y + bandH / 2 + fontSize * 0.35,
               "font-size": fontSize, fill: PAPER, "pointer-events": "none" }, svg);
             tx.textContent = seg.name;
+          }
+          if (marks && seg.node._diff !== "gone") {
+            var mv2 = marks[keyFor(seg.node)];
+            if (mv2 && w >= 22) {
+              var mt2 = el("text", { x: x + w - 8, y: y + bandH / 2 + 5,
+                "text-anchor": "middle", "font-size": 13, "font-weight": 700,
+                fill: mv2 === "flag" ? "#e8481f" : (mv2 === "decided" ? INK : "#8a8a90"),
+                "pointer-events": "none" }, svg);
+              mt2.textContent = MARK_GLYPH[mv2];
+            }
           }
         })(seg);
       }
@@ -490,6 +566,21 @@
               "pointer-events": "none" }, svg);
             t.textContent = seg.name;
           }
+          /* mark glyph (M3): one small character, set just past the
+             label's end so the two never sit on each other */
+          if (marks && seg.node._diff !== "gone") {
+            var mv = marks[keyFor(seg.node)];
+            var labelDrawn = seg.node._diff !== "gone" && (seg.a1 - seg.a0) >= 0.20 && arcLen >= textLen + 8;
+            var gAng = labelDrawn ? mid + (textLen / 2 + 12) / rm : mid;
+            if (mv && (seg.a1 - seg.a0) >= 0.12 && gAng <= seg.a1 - 0.03) {
+              var mp = pt(cx, cy, rm, gAng);
+              var mt = el("text", { x: mp[0], y: mp[1] + 5,
+                "text-anchor": "middle", "font-size": 13, "font-weight": 700,
+                fill: mv === "flag" ? "#e8481f" : (mv === "decided" ? INK : "#8a8a90"),
+                "pointer-events": "none" }, svg);
+              mt.textContent = MARK_GLYPH[mv];
+            }
+          }
         })(seg);
       }
 
@@ -559,6 +650,19 @@
               pc.textContent = pct(weightOf(child) / totalW);
             }
             row.appendChild(chip); row.appendChild(nm); row.appendChild(pc);
+            if (marks) {
+              var mv3 = marks[keyFor(child)];
+              var mb = document.createElement("span");
+              mb.textContent = mv3 ? MARK_GLYPH[mv3] : "印";
+              mb.title = "印を付け替える（なし→要確認→決定→却下）" + (mv3 ? "：現在は" + MARK_WORD[mv3] : "");
+              mb.style.cssText = "flex:none;cursor:pointer;margin-left:10px;padding:0 7px;" +
+                "border:1px solid " + (mv3 === "flag" ? "#e8481f" : "#c9c9ce") + ";border-radius:8px;font-size:11px;" +
+                (mv3 === "flag" ? "color:#e8481f;font-weight:700;" : mv3 ? "color:#151516;" : "color:#8a8a90;");
+              (function (node) {
+                mb.addEventListener("click", function (ev) { ev.stopPropagation(); cycleMark(node); });
+              })(child);
+              row.appendChild(mb);
+            }
             if ((child.children || []).length) row.addEventListener("click", function () { setFocus(child); });
             legend.appendChild(row);
           })(ch[i], i);
@@ -569,6 +673,36 @@
           up.textContent = "← ひとつ上へ戻る";
           up.addEventListener("click", function () { var p = parentOf(focusNode); if (p) setFocus(p); });
           legend.appendChild(up);
+        }
+        if (marks) {
+          var drows = decisionList(root, marks);
+          if (drows.length) {
+            var dh = document.createElement("div");
+            dh.style.cssText = "font-weight:600;margin:12px 0 6px;";
+            dh.textContent = "決定リスト（" + drows.length + "件）";
+            legend.appendChild(dh);
+            drows.forEach(function (r) {
+              var dr = document.createElement("div");
+              dr.style.cssText = "display:flex;gap:8px;align-items:baseline;padding:2px 0;";
+              var dn = document.createElement("span"); dn.textContent = r.name;
+              var dm = document.createElement("span");
+              dm.textContent = MARK_GLYPH[r.mark] + " " + MARK_WORD[r.mark];
+              if (r.mark === "flag") { dm.style.color = "#e8481f"; dm.style.fontWeight = "700"; }
+              var dp = document.createElement("span");
+              dp.style.cssText = "margin-left:auto;color:#55555c;";
+              dp.textContent = pct(r.share);
+              dr.appendChild(dn); dr.appendChild(dm); dr.appendChild(dp);
+              legend.appendChild(dr);
+            });
+            var brow = document.createElement("div");
+            brow.style.cssText = "margin-top:8px;display:flex;gap:8px;";
+            var bcsv = document.createElement("button"); bcsv.textContent = "CSV で書き出す";
+            var bjson = document.createElement("button"); bjson.textContent = "JSON で書き出す";
+            bcsv.addEventListener("click", function () { download("ohgi-decisions.csv", marksToCSV(decisionList(root, marks)), "text/csv"); });
+            bjson.addEventListener("click", function () { download("ohgi-decisions.json", JSON.stringify(decisionList(root, marks), null, 2), "application/json"); });
+            brow.appendChild(bcsv); brow.appendChild(bjson);
+            legend.appendChild(brow);
+          }
         }
       }
     }
@@ -607,5 +741,5 @@
     };
   }
 
-  global.Ohgi = { render: render, layout: layout, fromEdges: fromEdges, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, version: "0.6.0" };
+  global.Ohgi = { render: render, layout: layout, fromEdges: fromEdges, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.7.0" };
 })(typeof window !== "undefined" ? window : this);

@@ -31,6 +31,10 @@
   <p class="note">同じ割り算を90°倒した形。階層は左から右へ列として進み、割合は縦軸に沿う。各帯の頭に部品の絵（アイコン／写真）を置き、その下に本物の縦書きで名前を続ける「写真つきの縦目次」。絵はダミーの線画で、実務では部品写真が入る想定。</p>
   <div id="stage4"></div>
 
+  <h2>例7：印と決定リスト（M3）</h2>
+  <p class="note">凡例の行の「印」を押すたびに、なし → 要確認（？）→ 決定（✓）→ 却下（×）と回ります。印つきは下の決定リストに集まり、CSV／JSON で書き出せます。最初から付いている印は、ヘッド＝要確認、リングセット＝決定です。</p>
+  <div id="stage7"></div>
+
   <h2>例6：改訂の差分（前版 → 現版）</h2>
   <p class="note">BOM の改訂照合。追加は朱の輪郭、削除は亡霊（墨・破線、前版の大きさで残る）、変更は内訳に「今 x%（前 y%）」。先頭の一文が差分の要約。</p>
   <div id="stage6"></div>
@@ -74,6 +78,10 @@ NODES_V2.plg = { label: "点火プラグ" }; NODES_V2.cap = { label: "プラグ�
 Ohgi.render(document.getElementById("stage6"),
   Ohgi.fromEdges(NODES_V2, EDGES_V2, "eng"),
   { size: 520, diff: Ohgi.fromEdges(nodes, edges, "eng") });
+
+Ohgi.render(document.getElementById("stage7"),
+  Ohgi.fromEdges(nodes, edges, "eng"),
+  { size: 520, marks: { head: "flag", rng: "decided" } });
 
 var CSV_TEXT = [
   "id,parent,name,value",

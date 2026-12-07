@@ -9,11 +9,13 @@
 A sunburst viewer for the composition of a tree — pass it a tree,
 it opens as a fan.
 
-- **One file, 8.0 KB gzip** (`ohgi.js`, 28.1 KB raw) — one call,
+- **One file, 9.8 KB gzip** (`ohgi.js`, 31.7 KB raw) — one call,
   no build step, no framework
 - **Runs on old browsers** — plain ES5-style code, in the class
   verified on a 2012 iPad
 - **Zero dependencies** — nothing else arrives with it
+- **Measured** — layout of 10,101 nodes in 38 ms (node, median
+  of 5; series bench)
 - **Two shapes, one division** — the same layout drawn as a fan
   (sunburst) or as stacked bands (icicle)
 - **BOM in** — build the tree from parts × quantities with `fromEdges`
@@ -95,6 +97,21 @@ size, changes named in the breakdown, and a one-line summary
 `Ohgi.diffTrees(a, b)` is the pure half — it returns the merged
 tree and the counts, with the same vocabulary as holon
 (new / gone / changed / same).
+
+## Marks and the decision list
+
+```js
+Ohgi.render(el, tree, { marks: { head: "flag" }, onMark: save });
+```
+
+With `marks` passed, every breakdown row gains a small chip that
+cycles a mark — none → **flag** (?) → **decided** (✓) →
+**rejected** (×). Marked nodes gather into a decision list at
+the foot of the panel, exportable as CSV or JSON: the chart
+hands over what was decided, ready to become an order, a meeting
+or an estimate. `Ohgi.decisionList(tree, marks)` and
+`Ohgi.marksToCSV(rows)` are the pure halves. Mark keys are node
+ids, or the name path from the root when a node has no id.
 
 ## Icicle mode
 

@@ -53,5 +53,17 @@ eq("diff states (ghost keeps its A position)", names, ["X:changed", "Y:same", "Z
 eq("ghost prevTotal", dres.tree.children[2]._prevTotal, 1);
 eq("changed prevTotal", dres.tree.children[0]._prevTotal, 3);
 eq("inputs untouched", [A.children.length, B.children.length, !!A.children[0]._diff], [3, 3, false]);
-console.log(fail ? fail + " FAILURES (incl. diff)" : "all ok (incl. diff)");
+
+// --- marks & decision list (M3) ---
+const MT = { name: "全体", children: [
+  { id: "a", name: "A部品", value: 3 },
+  { name: "B群", children: [ { name: "B1", value: 1 }, { id: "b2", name: "B2", value: 1 } ] }
+]};
+const dlist = Ohgi.decisionList(MT, { a: "decided", "全体/B群/B1": "flag", b2: "rejected" });
+eq("decisionList count", dlist.length, 3);
+eq("decisionList order+marks", dlist.map(r => r.mark), ["decided", "flag", "rejected"]);
+eq("decisionList share", dlist[0].share, 0.6);
+eq("decisionList path key", dlist[1].key, "全体/B群/B1");
+eq("marksToCSV head", Ohgi.marksToCSV(dlist).split("\n")[0], "key,name,path,mark,share");
+console.log(fail ? fail + " FAILURES (incl. M3)" : "all ok (incl. M3)");
 process.exit(fail ? 1 : 0);
