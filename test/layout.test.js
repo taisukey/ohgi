@@ -34,5 +34,24 @@ eq("fromRows total", Ohgi.layout(rowsTree).total, 5);
 const csvTree = Ohgi.fromCSV("id,parent,name,value\nr,,全体,\na,r,\"A, 改\",2\nb,r,B,\nb1,b,B1,3\n");
 eq("fromCSV total", Ohgi.layout(csvTree).total, 5);
 eq("fromCSV quoted name", csvTree.children[0].name, "A, 改");
-console.log(fail ? fail + " FAILURES (incl. import)" : "all ok (incl. import)");
+
+// --- composition diff (series spec, shared with holon) ---
+const A = { name: "全体", children: [
+  { id: "x", name: "X", children: [ { id: "x1", name: "X1", value: 2 }, { id: "x2", name: "X2", value: 1 } ] },
+  { id: "y", name: "Y", value: 3 },
+  { id: "z", name: "Z", value: 1 }
+]};
+const B = { name: "全体", children: [
+  { id: "x", name: "X", children: [ { id: "x1", name: "X1", value: 2 }, { id: "x2", name: "X2", value: 2 } ] },
+  { id: "y", name: "Y", value: 3 },
+  { id: "w", name: "W", value: 1 }
+]};
+const dres = Ohgi.diffTrees(A, B);
+eq("diff summary", dres.summary, { added: 1, removed: 1, changed: 1 });
+const names = dres.tree.children.map(c => c.name + ":" + c._diff);
+eq("diff states (ghost keeps its A position)", names, ["X:changed", "Y:same", "Z:gone", "W:new"]);
+eq("ghost prevTotal", dres.tree.children[2]._prevTotal, 1);
+eq("changed prevTotal", dres.tree.children[0]._prevTotal, 3);
+eq("inputs untouched", [A.children.length, B.children.length, !!A.children[0]._diff], [3, 3, false]);
+console.log(fail ? fail + " FAILURES (incl. diff)" : "all ok (incl. diff)");
 process.exit(fail ? 1 : 0);

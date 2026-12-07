@@ -168,6 +168,72 @@
     return fromRows(out);
   }
 
+
+  /* ---------- composition diff (series spec, shared with holon) ----------
+     diffTrees(a, b) -> { tree, summary }: tree is B with gone ghosts
+     spliced in; every node carries _diff (new/gone/changed/same),
+     _prevTotal (its total in A) and _totalB (its total in B).
+     Children match by id first, else by name within the same parent.
+     summary counts places to look: a new/gone subtree counts once
+     at its root; a change counts once at the highest node whose
+     total moved. */
+
+  function cloneTree(n) {
+    var c = { name: n.name };
+    if (n.id != null) c.id = n.id;
+    if (typeof n.value === "number") c.value = n.value;
+    if (n.img) c.img = n.img;
+    var ch = n.children || [];
+    if (ch.length) { c.children = []; for (var i = 0; i < ch.length; i++) c.children.push(cloneTree(ch[i])); }
+    return c;
+  }
+  function keyOf(n) { return n.id != null && n.id !== "" ? "id:" + n.id : "nm:" + n.name; }
+
+  function markGone(n) {
+    n._diff = "gone"; n._prevTotal = weightOf(n); n._totalB = 0;
+    var ch = n.children || [];
+    for (var i = 0; i < ch.length; i++) markGone(ch[i]);
+    return n;
+  }
+  function mergeTrees(a, b) {
+    var ta = a ? weightOf(a) : 0, tb = weightOf(b);
+    b._totalB = tb;
+    b._prevTotal = a ? ta : undefined;
+    b._diff = !a ? "new" : (ta !== tb ? "changed" : "same");
+    var aKids = a ? (a.children || []) : [], used = {}, out = [], i, j;
+    var bKids = b.children || [];
+    for (i = 0; i < bKids.length; i++) {
+      var ak = null;
+      for (j = 0; j < aKids.length; j++) {
+        if (!used[j] && keyOf(aKids[j]) === keyOf(bKids[i])) { ak = aKids[j]; used[j] = 1; break; }
+      }
+      out.push(mergeTrees(ak, bKids[i]));
+    }
+    for (i = 0; i < aKids.length; i++) {
+      if (!used[i]) {
+        var pos = Math.min(i, out.length);
+        out.splice(pos, 0, markGone(aKids[i]));
+      }
+    }
+    if (out.length) b.children = out; else delete b.children;
+    return b;
+  }
+  function diffTrees(a, b) {
+    var tree = mergeTrees(cloneTree(a), cloneTree(b));
+    var summary = { added: 0, removed: 0, changed: 0 };
+    (function count(n, isRoot, inChanged) {
+      var deeper = inChanged;
+      if (!isRoot) {
+        if (n._diff === "new") { summary.added++; return; }
+        if (n._diff === "gone") { summary.removed++; return; }
+        if (n._diff === "changed" && !inChanged) { summary.changed++; deeper = true; }
+      }
+      var ch = n.children || [];
+      for (var i = 0; i < ch.length; i++) count(ch[i], false, deeper);
+    })(tree, true, false);
+    return { tree: tree, summary: summary };
+  }
+
   /* ---------- rendering ---------- */
 
   function el(name, attrs, parent) {
@@ -198,6 +264,11 @@
     var mode = options.mode === "icicle" ? "icicle" : "fan";
 
     var root = data;
+    var diffSummary = null;
+    if (options.diff) {
+      var dres = diffTrees(options.diff, data);
+      root = dres.tree; diffSummary = dres.summary;
+    }
     var focusNode = root;
     /* parent lookup by identity, via traversal */
     function parentOf(node) {
@@ -226,6 +297,17 @@
       wrap.appendChild(legend);
     }
 
+    function diffShare(node, focus) {
+      /* share of a segment under diff: real nodes against B totals,
+         ghosts against A totals (their size is measured in A). */
+      if (node._diff === "gone") {
+        var pa = focus && focus._prevTotal ? focus._prevTotal : 0;
+        return pa ? weightOf(node) / pa : 0;
+      }
+      var pb = focus && typeof focus._totalB === "number" ? focus._totalB : weightOf(focus);
+      var nb = typeof node._totalB === "number" ? node._totalB : weightOf(node);
+      return pb ? nb / pb : 0;
+    }
     function colour(branch, depth) {
       if (mono) return INK;
       return palette[((branch % palette.length) + palette.length) % palette.length];
@@ -256,6 +338,13 @@
           var y = rootH + (seg.depth - 1) * bandH;
           var r = el("rect", { x: x, y: y, width: Math.max(w - 1, 0.5), height: bandH - 1,
             fill: colour(seg.branch, seg.depth), opacity: opacity(seg.depth) }, svg);
+          if (seg.node._diff === "new") {
+            r.setAttribute("stroke", "#e8481f"); r.setAttribute("stroke-width", 2.5);
+          } else if (seg.node._diff === "gone") {
+            r.setAttribute("fill", INK); r.setAttribute("opacity", 0.15);
+            r.setAttribute("stroke", INK); r.setAttribute("stroke-dasharray", "4 3");
+            r.setAttribute("stroke-opacity", 0.5);
+          }
           if ((seg.node.children || []).length) {
             r.style.cursor = "pointer";
             r.setAttribute("tabindex", "0");
@@ -265,9 +354,10 @@
             });
           }
           var title = el("title", {}, r);
-          title.textContent = seg.name + " — " + pct(seg.weight / lay.total);
+          title.textContent = seg.name + " — " + pct(diffSummary ? diffShare(seg.node, focusNode) : seg.weight / lay.total) +
+            (seg.node._diff === "new" ? "（追加）" : seg.node._diff === "gone" ? "（削除）" : "");
           var textLen = seg.name.length * fontSize * 0.62;
-          if (w >= textLen + 14 && bandH >= fontSize + 8) {
+          if (seg.node._diff !== "gone" && w >= textLen + 14 && bandH >= fontSize + 8) {
             var tx = el("text", { x: x + 7, y: y + bandH / 2 + fontSize * 0.35,
               "font-size": fontSize, fill: PAPER, "pointer-events": "none" }, svg);
             tx.textContent = seg.name;
@@ -303,6 +393,13 @@
           var x = rootW + (seg.depth - 1) * colW;
           var r = el("rect", { x: x, y: y, width: colW - 1, height: Math.max(h - 1, 0.5),
             fill: colour(seg.branch, seg.depth), opacity: opacity(seg.depth) }, svg);
+          if (seg.node._diff === "new") {
+            r.setAttribute("stroke", "#e8481f"); r.setAttribute("stroke-width", 2.5);
+          } else if (seg.node._diff === "gone") {
+            r.setAttribute("fill", INK); r.setAttribute("opacity", 0.15);
+            r.setAttribute("stroke", INK); r.setAttribute("stroke-dasharray", "4 3");
+            r.setAttribute("stroke-opacity", 0.5);
+          }
           if ((seg.node.children || []).length) {
             r.style.cursor = "pointer";
             r.setAttribute("tabindex", "0");
@@ -312,7 +409,8 @@
             });
           }
           var title = el("title", {}, r);
-          title.textContent = seg.name + " — " + pct(seg.weight / lay.total);
+          title.textContent = seg.name + " — " + pct(diffSummary ? diffShare(seg.node, focusNode) : seg.weight / lay.total) +
+            (seg.node._diff === "new" ? "（追加）" : seg.node._diff === "gone" ? "（削除）" : "");
           /* Labels use real vertical writing (writing-mode):
              kanji/kana stand upright and read top to bottom, while
              Latin runs turn sideways as one block — the standard
@@ -322,7 +420,7 @@
              approximate. */
           var estH = seg.name.length * (fontSize + 2);
           var imgSide = 0, labelTop = y + 6;
-          if (seg.node.img && colW >= 30) {
+          if (seg.node._diff !== "gone" && seg.node.img && colW >= 30) {
             var cand = colW - 12;
             if (h >= cand + 24) {
               imgSide = cand;
@@ -333,7 +431,7 @@
               labelTop = y + 5 + imgSide + 5;
             }
           }
-          if (h >= (labelTop - y) + estH + 4 && colW >= fontSize + 8) {
+          if (seg.node._diff !== "gone" && h >= (labelTop - y) + estH + 4 && colW >= fontSize + 8) {
             var tx = el("text", { x: x + colW / 2, y: labelTop,
               "font-size": fontSize, fill: PAPER, "pointer-events": "none",
               style: "writing-mode: vertical-rl; text-orientation: mixed;" }, svg);
@@ -359,6 +457,13 @@
           var p = el("path", { d: arcPath(cx, cy, rIn, rOut, seg.a0, seg.a1),
             fill: colour(seg.branch, seg.depth), opacity: opacity(seg.depth),
             stroke: PAPER, "stroke-width": 1.5 }, svg);
+          if (seg.node._diff === "new") {
+            p.setAttribute("stroke", "#e8481f"); p.setAttribute("stroke-width", 2.5);
+          } else if (seg.node._diff === "gone") {
+            p.setAttribute("fill", INK); p.setAttribute("opacity", 0.15);
+            p.setAttribute("stroke", INK); p.setAttribute("stroke-dasharray", "4 3");
+            p.setAttribute("stroke-opacity", 0.5);
+          }
           if ((seg.node.children || []).length) {
             p.style.cursor = "pointer";
             p.setAttribute("tabindex", "0");
@@ -368,13 +473,14 @@
             });
           }
           var title = el("title", {}, p);
-          title.textContent = seg.name + " — " + pct(seg.weight / lay.total);
+          title.textContent = seg.name + " — " + pct(diffSummary ? diffShare(seg.node, focusNode) : seg.weight / lay.total) +
+            (seg.node._diff === "new" ? "（追加）" : seg.node._diff === "gone" ? "（削除）" : "");
           /* label: tangential, only when the arc can hold the text;
              small wedges are named in the legend instead. */
           var mid = (seg.a0 + seg.a1) / 2, rm = (rIn + rOut) / 2;
           var arcLen = rm * (seg.a1 - seg.a0);
           var textLen = seg.name.length * fontSize * 0.62;
-          if ((seg.a1 - seg.a0) >= 0.20 && arcLen >= textLen + 8) {
+          if (seg.node._diff !== "gone" && (seg.a1 - seg.a0) >= 0.20 && arcLen >= textLen + 8) {
             var pos = pt(cx, cy, rm, mid);
             var deg = mid * 180 / Math.PI + 90;
             if (deg > 90 && deg < 270) deg += 180;
@@ -412,6 +518,13 @@
       var i;
       if (legend) {
         legend.innerHTML = "";
+        if (diffSummary) {
+          var sum = document.createElement("div");
+          sum.style.cssText = "font-weight:600;margin-bottom:6px;";
+          sum.textContent = "前版との差分：追加 " + diffSummary.added +
+            " ・ 削除 " + diffSummary.removed + " ・ 変更 " + diffSummary.changed;
+          legend.appendChild(sum);
+        }
         var head = document.createElement("div");
         head.style.cssText = "font-weight:600;margin-bottom:6px;";
         head.textContent = focusNode.name + " の内訳";
@@ -433,7 +546,18 @@
             var nm = document.createElement("span"); nm.textContent = child.name;
             var pc = document.createElement("span");
             pc.style.cssText = "margin-left:auto;color:#55555c;";
-            pc.textContent = pct(weightOf(child) / totalW);
+            if (diffSummary && child._diff === "gone") {
+              pc.textContent = "削除（前 " + pct(focusNode._prevTotal ? weightOf(child) / focusNode._prevTotal : 0) + "）";
+              row.style.opacity = "0.6";
+            } else if (diffSummary && child._diff === "changed") {
+              pc.textContent = "今 " + pct(diffShare(child, focusNode)) + "（前 " +
+                pct(focusNode._prevTotal ? (child._prevTotal || 0) / focusNode._prevTotal : 0) + "）";
+            } else if (diffSummary) {
+              pc.textContent = pct(diffShare(child, focusNode)) +
+                (child._diff === "new" ? "（追加）" : "");
+            } else {
+              pc.textContent = pct(weightOf(child) / totalW);
+            }
             row.appendChild(chip); row.appendChild(nm); row.appendChild(pc);
             if ((child.children || []).length) row.addEventListener("click", function () { setFocus(child); });
             legend.appendChild(row);
@@ -483,5 +607,5 @@
     };
   }
 
-  global.Ohgi = { render: render, layout: layout, fromEdges: fromEdges, fromRows: fromRows, fromCSV: fromCSV, version: "0.5.0" };
+  global.Ohgi = { render: render, layout: layout, fromEdges: fromEdges, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, version: "0.6.0" };
 })(typeof window !== "undefined" ? window : this);

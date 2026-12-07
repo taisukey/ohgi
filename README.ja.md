@@ -57,6 +57,14 @@ Ohgi.render(el, tree);
 
 行の形は `Ohgi.fromRows([{ id, parent, name, value, img? }])` です。
 
+## 前版との差分
+
+```js
+Ohgi.render(el, 現版の木, { diff: 前版の木 });
+```
+
+現版を描きながら改訂を見せます。追加は朱の輪郭、削除は前版の大きさのまま墨の亡霊として残り、変更は内訳に名前が出て、先頭に要約の一文（追加・削除・変更、数え方は「見るべき場所」の数）が付きます。純粋関数の半分は `Ohgi.diffTrees(a, b)` で、語彙（new／gone／changed／same）は holon と共通です。
+
 ## icicle モード
 
 ```js

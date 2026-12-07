@@ -5,7 +5,7 @@
 A sunburst viewer for the composition of a tree — pass it a tree,
 it opens as a fan.
 
-- **Zero dependencies, one file** (`ohgi.js`, 22.0 KB / 6.6 KB gzip)
+- **Zero dependencies, one file** (`ohgi.js`, 25.4 KB / 8.0 KB gzip)
 - **One call** — no build step, no framework
 - **Two shapes, one division** — the same layout drawn as a fan
   (sunburst) or as stacked bands (icicle)
@@ -74,6 +74,20 @@ Ohgi.render(el, tree);
 
 `Ohgi.fromRows([{ id, parent, name, value, img? }])` takes the
 same rows as objects.
+
+## Diff against a previous version
+
+```js
+Ohgi.render(el, currentTree, { diff: previousTree });
+```
+
+Draws the current tree with the revision made visible: additions
+outlined in vermilion, removals kept as ink ghosts at their old
+size, changes named in the breakdown, and a one-line summary
+(additions / removals / changes, counted as places to look).
+`Ohgi.diffTrees(a, b)` is the pure half — it returns the merged
+tree and the counts, with the same vocabulary as holon
+(new / gone / changed / same).
 
 ## Icicle mode
 

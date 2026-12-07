@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.0 — 2026-12-07
+
+- Composition diff (series spec, shared with holon):
+  `Ohgi.diffTrees(a, b)` returns `{ tree, summary }` — B with gone
+  ghosts spliced in at their A positions, every node carrying
+  `_diff` (new/gone/changed/same), `_prevTotal` and `_totalB`.
+  Children match by id first, else by name. Summary counts places
+  to look, not propagations.
+- `Ohgi.render(el, b, { diff: a })` draws it in all three faces:
+  new in a vermilion outline, gone as an ink ghost with a dashed
+  outline sized by A, changed named in the breakdown as
+  "now x% (was y%)", and a headline "追加 n ・ 削除 n ・ 変更 n".
+- File: 25.4 KB raw / 8.0 KB gzip (series budget: 10 KB gzip).
+
 ## 0.5.0 — 2026-12-07
 
 - Data import, matching holon: `Ohgi.fromRows(rows)` builds a tree
