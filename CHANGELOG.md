@@ -12,7 +12,7 @@
   new in a vermilion outline, gone as an ink ghost with a dashed
   outline sized by A, changed named in the breakdown as
   "now x% (was y%)", and a headline "追加 n ・ 削除 n ・ 変更 n".
-- File: 25.4 KB raw / 8.0 KB gzip (series budget: 10 KB gzip).
+- File: 28.1 KB raw / 8.0 KB gzip (series budget: 10 KB gzip).
 
 ## 0.5.0 — 2026-12-07
 

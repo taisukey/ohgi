@@ -5,7 +5,7 @@
 A sunburst viewer for the composition of a tree — pass it a tree,
 it opens as a fan.
 
-- **Zero dependencies, one file** (`ohgi.js`, 25.4 KB / 8.0 KB gzip)
+- **Zero dependencies, one file** (`ohgi.js`, 28.1 KB / 8.0 KB gzip)
 - **One call** — no build step, no framework
 - **Two shapes, one division** — the same layout drawn as a fan
   (sunburst) or as stacked bands (icicle)
