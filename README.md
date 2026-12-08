@@ -77,7 +77,7 @@ var tree = Ohgi.fromEdges(
 Ohgi.render(el, tree, { size: 520 });
 ```
 
-Working examples are in `demo.html` (example 1: an engine assembly's
+Working examples are in `demo.html` and `playground.html` — the playground switches sample datasets (engine BOM, bicycle) and downloads their CSV / JSON (example 1: an engine assembly's
 composition; example 2: a staffing composition; example 3: the same
 engine in icicle mode).
 
