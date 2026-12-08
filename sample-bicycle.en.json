@@ -1,0 +1,164 @@
+{
+  "id": "bike",
+  "name": "Bicycle",
+  "children": [
+    {
+      "id": "frame",
+      "name": "Frame set",
+      "children": [
+        {
+          "id": "frm",
+          "name": "Frame",
+          "value": 1
+        },
+        {
+          "id": "fork",
+          "name": "Fork",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "name": "Drivetrain",
+      "children": [
+        {
+          "id": "crank",
+          "name": "Crankset",
+          "value": 1
+        },
+        {
+          "id": "chain",
+          "name": "Chain",
+          "value": 1
+        },
+        {
+          "id": "gear",
+          "name": "Derailleur",
+          "value": 1
+        },
+        {
+          "id": "pedal",
+          "name": "Pedals",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "wheel",
+      "name": "Wheels",
+      "children": [
+        {
+          "id": "wf",
+          "name": "Front wheel",
+          "children": [
+            {
+              "id": "rim_f",
+              "name": "Rim",
+              "value": 1
+            },
+            {
+              "id": "tire_f",
+              "name": "Tire",
+              "value": 1
+            },
+            {
+              "id": "spoke_f",
+              "name": "Spokes",
+              "value": 28
+            },
+            {
+              "id": "hub_f",
+              "name": "Hub",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "wr",
+          "name": "Rear wheel",
+          "children": [
+            {
+              "id": "rim_r",
+              "name": "Rim",
+              "value": 1
+            },
+            {
+              "id": "tire_r",
+              "name": "Tire",
+              "value": 1
+            },
+            {
+              "id": "spoke_r",
+              "name": "Spokes",
+              "value": 28
+            },
+            {
+              "id": "hub_r",
+              "name": "Hub",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brake",
+      "name": "Brakes",
+      "children": [
+        {
+          "id": "lever",
+          "name": "Brake levers",
+          "value": 2
+        },
+        {
+          "id": "caliper",
+          "name": "Calipers",
+          "value": 2
+        },
+        {
+          "id": "pad",
+          "name": "Brake pads",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "cockpit",
+      "name": "Cockpit",
+      "children": [
+        {
+          "id": "bar",
+          "name": "Handlebar",
+          "value": 1
+        },
+        {
+          "id": "stem",
+          "name": "Stem",
+          "value": 1
+        },
+        {
+          "id": "grip",
+          "name": "Grips",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "name": "Seat",
+      "children": [
+        {
+          "id": "saddle",
+          "name": "Saddle",
+          "value": 1
+        },
+        {
+          "id": "post",
+          "name": "Seatpost",
+          "value": 1
+        }
+      ]
+    }
+  ]
+}

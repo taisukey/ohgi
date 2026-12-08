@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ohgi — Playground</title>
+<style>
+  body { margin: 0; background: #f7f7f8; color: #151516;
+    font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  .col { max-width: 880px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  .lede { color: #55555c; font-size: 13.5px; margin: 0 0 18px; line-height: 1.6; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }
+  .bar label { font-size: 12.5px; color: #55555c; }
+  select, button { font: inherit; font-size: 13px; padding: 6px 10px;
+    border: 1px solid #c9c9ce; border-radius: 8px; background: #fff; color: #151516; cursor: pointer; }
+  button.dl { border-color: #151516; }
+  #stage { background: #fff; border: 1px solid #e2e2e6; border-radius: 12px; padding: 10px; }
+</style>
+</head>
+<body>
+<div class="col">
+  <h1>ohgi — Playground</h1>
+  <p class="lede">サンプル BOM を読み込んで描く試し場です。データセットと表示を切り替えられます。サンプルの CSV／JSON はそのままダウンロードできます——自分のデータに差し替えて、同じ形で渡せば描けます。</p>
+  <div class="bar">
+    <label for="ds">データ</label>
+    <select id="ds">
+      <option value="bom">エンジン BOM（写真つき）</option>
+      <option value="bike">自転車</option>
+      <option value="bike-en">Bicycle (EN)</option>
+    </select>
+    <label for="mode">表示</label>
+    <select id="mode">
+      <option value="fan">扇（サンバースト）</option>
+      <option value="icicle">つらら（icicle）</option>
+    </select>
+    <button class="dl" id="dl-csv" type="button">CSV をダウンロード</button>
+    <button class="dl" id="dl-json" type="button">JSON をダウンロード</button>
+  </div>
+  <div id="stage"></div>
+</div>
+<script type="text/plain" id="data-sample-bom.csv">id,parent,name,value,img,href,note
+engine,,エンジン ASSY,,img/engine.svg,#part-engine,BRD 2ストローク単気筒（試作データ）
+cylinder,engine,シリンダー,,,,
+piston,cylinder,ピストン φ52,,img/piston.svg,#part-piston,単リング、KT 互換（仮）
+ring,piston,リングセット,1,img/ring.svg,#part-ring,φ52 用、1 本リング
+pin,piston,ピストンピン,1,,#part-pin,
+circlip,piston,サークリップ,2,,#part-circlip,
+gasket,cylinder,ガスケット,1,img/gasket.svg,#part-gasket,
+head,engine,ヘッド,3,,#part-head,
+crank,engine,クランク,,img/crank.svg,#part-crank,
+conrod,crank,コンロッド,1,img/conrod.svg,#part-conrod,
+bearing,crank,ベアリング,2,img/bearing.svg,#part-bearing,
+case,engine,ケース,4,,#part-case,
+</script>
+<script type="text/plain" id="data-sample-bom.json">{
+  "id": "engine",
+  "name": "エンジン ASSY",
+  "img": "img/engine.svg",
+  "href": "#part-engine",
+  "note": "BRD 2ストローク単気筒（試作データ）",
+  "children": [
+    {
+      "id": "cylinder",
+      "name": "シリンダー",
+      "children": [
+        {
+          "id": "piston",
+          "name": "ピストン φ52",
+          "img": "img/piston.svg",
+          "href": "#part-piston",
+          "note": "単リング、KT 互換（仮）",
+          "children": [
+            {
+              "id": "ring",
+              "name": "リングセット",
+              "value": 1,
+              "img": "img/ring.svg",
+              "href": "#part-ring",
+              "note": "φ52 用、1 本リング"
+            },
+            {
+              "id": "pin",
+              "name": "ピストンピン",
+              "value": 1,
+              "href": "#part-pin"
+            },
+            {
+              "id": "circlip",
+              "name": "サークリップ",
+              "value": 2,
+              "href": "#part-circlip"
+            }
+          ]
+        },
+        {
+          "id": "gasket",
+          "name": "ガスケット",
+          "value": 1,
+          "img": "img/gasket.svg",
+          "href": "#part-gasket"
+        }
+      ]
+    },
+    {
+      "id": "head",
+      "name": "ヘッド",
+      "value": 3,
+      "href": "#part-head"
+    },
+    {
+      "id": "crank",
+      "name": "クランク",
+      "img": "img/crank.svg",
+      "href": "#part-crank",
+      "children": [
+        {
+          "id": "conrod",
+          "name": "コンロッド",
+          "value": 1,
+          "img": "img/conrod.svg",
+          "href": "#part-conrod"
+        },
+        {
+          "id": "bearing",
+          "name": "ベアリング",
+          "value": 2,
+          "img": "img/bearing.svg",
+          "href": "#part-bearing"
+        }
+      ]
+    },
+    {
+      "id": "case",
+      "name": "ケース",
+      "value": 4,
+      "href": "#part-case"
+    }
+  ]
+}
+</script>
+<script type="text/plain" id="data-sample-bicycle.csv">id,parent,name,value,img,href,note
+bike,,自転車,,,,
+frame,bike,車体,,,,
+frm,frame,フレーム,1,,,
+fork,frame,フロントフォーク,1,,,
+drive,bike,駆動系,,,,
+crank,drive,クランクセット,1,,,
+chain,drive,チェーン,1,,,
+gear,drive,変速機,1,,,
+pedal,drive,ペダル,2,,,
+wheel,bike,車輪,,,,
+wf,wheel,前輪,,,,
+rim_f,wf,リム,1,,,
+tire_f,wf,タイヤ,1,,,
+spoke_f,wf,スポーク,28,,,
+hub_f,wf,ハブ,1,,,
+wr,wheel,後輪,,,,
+rim_r,wr,リム,1,,,
+tire_r,wr,タイヤ,1,,,
+spoke_r,wr,スポーク,28,,,
+hub_r,wr,ハブ,1,,,
+brake,bike,ブレーキ,,,,
+lever,brake,ブレーキレバー,2,,,
+caliper,brake,キャリパー,2,,,
+pad,brake,ブレーキパッド,4,,,
+cockpit,bike,ハンドルまわり,,,,
+bar,cockpit,ハンドルバー,1,,,
+stem,cockpit,ステム,1,,,
+grip,cockpit,グリップ,2,,,
+seat,bike,座席,,,,
+saddle,seat,サドル,1,,,
+post,seat,シートポスト,1,,,
+</script>
+<script type="text/plain" id="data-sample-bicycle.json">{
+  "id": "bike",
+  "name": "自転車",
+  "children": [
+    {
+      "id": "frame",
+      "name": "車体",
+      "children": [
+        {
+          "id": "frm",
+          "name": "フレーム",
+          "value": 1
+        },
+        {
+          "id": "fork",
+          "name": "フロントフォーク",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "name": "駆動系",
+      "children": [
+        {
+          "id": "crank",
+          "name": "クランクセット",
+          "value": 1
+        },
+        {
+          "id": "chain",
+          "name": "チェーン",
+          "value": 1
+        },
+        {
+          "id": "gear",
+          "name": "変速機",
+          "value": 1
+        },
+        {
+          "id": "pedal",
+          "name": "ペダル",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "wheel",
+      "name": "車輪",
+      "children": [
+        {
+          "id": "wf",
+          "name": "前輪",
+          "children": [
+            {
+              "id": "rim_f",
+              "name": "リム",
+              "value": 1
+            },
+            {
+              "id": "tire_f",
+              "name": "タイヤ",
+              "value": 1
+            },
+            {
+              "id": "spoke_f",
+              "name": "スポーク",
+              "value": 28
+            },
+            {
+              "id": "hub_f",
+              "name": "ハブ",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "wr",
+          "name": "後輪",
+          "children": [
+            {
+              "id": "rim_r",
+              "name": "リム",
+              "value": 1
+            },
+            {
+              "id": "tire_r",
+              "name": "タイヤ",
+              "value": 1
+            },
+            {
+              "id": "spoke_r",
+              "name": "スポーク",
+              "value": 28
+            },
+            {
+              "id": "hub_r",
+              "name": "ハブ",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brake",
+      "name": "ブレーキ",
+      "children": [
+        {
+          "id": "lever",
+          "name": "ブレーキレバー",
+          "value": 2
+        },
+        {
+          "id": "caliper",
+          "name": "キャリパー",
+          "value": 2
+        },
+        {
+          "id": "pad",
+          "name": "ブレーキパッド",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "cockpit",
+      "name": "ハンドルまわり",
+      "children": [
+        {
+          "id": "bar",
+          "name": "ハンドルバー",
+          "value": 1
+        },
+        {
+          "id": "stem",
+          "name": "ステム",
+          "value": 1
+        },
+        {
+          "id": "grip",
+          "name": "グリップ",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "name": "座席",
+      "children": [
+        {
+          "id": "saddle",
+          "name": "サドル",
+          "value": 1
+        },
+        {
+          "id": "post",
+          "name": "シートポスト",
+          "value": 1
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="text/plain" id="data-sample-bicycle.en.csv">id,parent,name,value,img,href,note
+bike,,Bicycle,,,,
+frame,bike,Frame set,,,,
+frm,frame,Frame,1,,,
+fork,frame,Fork,1,,,
+drive,bike,Drivetrain,,,,
+crank,drive,Crankset,1,,,
+chain,drive,Chain,1,,,
+gear,drive,Derailleur,1,,,
+pedal,drive,Pedals,2,,,
+wheel,bike,Wheels,,,,
+wf,wheel,Front wheel,,,,
+rim_f,wf,Rim,1,,,
+tire_f,wf,Tire,1,,,
+spoke_f,wf,Spokes,28,,,
+hub_f,wf,Hub,1,,,
+wr,wheel,Rear wheel,,,,
+rim_r,wr,Rim,1,,,
+tire_r,wr,Tire,1,,,
+spoke_r,wr,Spokes,28,,,
+hub_r,wr,Hub,1,,,
+brake,bike,Brakes,,,,
+lever,brake,Brake levers,2,,,
+caliper,brake,Calipers,2,,,
+pad,brake,Brake pads,4,,,
+cockpit,bike,Cockpit,,,,
+bar,cockpit,Handlebar,1,,,
+stem,cockpit,Stem,1,,,
+grip,cockpit,Grips,2,,,
+seat,bike,Seat,,,,
+saddle,seat,Saddle,1,,,
+post,seat,Seatpost,1,,,
+</script>
+<script type="text/plain" id="data-sample-bicycle.en.json">{
+  "id": "bike",
+  "name": "Bicycle",
+  "children": [
+    {
+      "id": "frame",
+      "name": "Frame set",
+      "children": [
+        {
+          "id": "frm",
+          "name": "Frame",
+          "value": 1
+        },
+        {
+          "id": "fork",
+          "name": "Fork",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "name": "Drivetrain",
+      "children": [
+        {
+          "id": "crank",
+          "name": "Crankset",
+          "value": 1
+        },
+        {
+          "id": "chain",
+          "name": "Chain",
+          "value": 1
+        },
+        {
+          "id": "gear",
+          "name": "Derailleur",
+          "value": 1
+        },
+        {
+          "id": "pedal",
+          "name": "Pedals",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "wheel",
+      "name": "Wheels",
+      "children": [
+        {
+          "id": "wf",
+          "name": "Front wheel",
+          "children": [
+            {
+              "id": "rim_f",
+              "name": "Rim",
+              "value": 1
+            },
+            {
+              "id": "tire_f",
+              "name": "Tire",
+              "value": 1
+            },
+            {
+              "id": "spoke_f",
+              "name": "Spokes",
+              "value": 28
+            },
+            {
+              "id": "hub_f",
+              "name": "Hub",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "wr",
+          "name": "Rear wheel",
+          "children": [
+            {
+              "id": "rim_r",
+              "name": "Rim",
+              "value": 1
+            },
+            {
+              "id": "tire_r",
+              "name": "Tire",
+              "value": 1
+            },
+            {
+              "id": "spoke_r",
+              "name": "Spokes",
+              "value": 28
+            },
+            {
+              "id": "hub_r",
+              "name": "Hub",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brake",
+      "name": "Brakes",
+      "children": [
+        {
+          "id": "lever",
+          "name": "Brake levers",
+          "value": 2
+        },
+        {
+          "id": "caliper",
+          "name": "Calipers",
+          "value": 2
+        },
+        {
+          "id": "pad",
+          "name": "Brake pads",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "cockpit",
+      "name": "Cockpit",
+      "children": [
+        {
+          "id": "bar",
+          "name": "Handlebar",
+          "value": 1
+        },
+        {
+          "id": "stem",
+          "name": "Stem",
+          "value": 1
+        },
+        {
+          "id": "grip",
+          "name": "Grips",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "name": "Seat",
+      "children": [
+        {
+          "id": "saddle",
+          "name": "Saddle",
+          "value": 1
+        },
+        {
+          "id": "post",
+          "name": "Seatpost",
+          "value": 1
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="ohgi.js"></script>
+<script>
+var FILES = {
+  "bom":     { csv: "sample-bom.csv",        json: "sample-bom.json" },
+  "bike":    { csv: "sample-bicycle.csv",    json: "sample-bicycle.json" },
+  "bike-en": { csv: "sample-bicycle.en.csv", json: "sample-bicycle.en.json" }
+};
+function dataOf(name) {
+  var el = document.getElementById("data-" + name);
+  return el ? el.textContent.replace(/^\n+|\n+$/g, "") + "\n" : "";
+}
+function download(name, text, type) {
+  var blob = new Blob([text], { type: type });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+}
+function current() { return FILES[document.getElementById("ds").value]; }
+function draw() {
+  var f = current();
+  var mode = document.getElementById("mode").value;
+  var opts = { size: 560 };
+  if (mode === "icicle") opts.mode = "icicle";
+  Ohgi.render(document.getElementById("stage"), Ohgi.fromCSV(dataOf(f.csv)), opts);
+}
+document.getElementById("ds").onchange = draw;
+document.getElementById("mode").onchange = draw;
+document.getElementById("dl-csv").onclick = function () {
+  var f = current(); download(f.csv, dataOf(f.csv), "text/csv");
+};
+document.getElementById("dl-json").onclick = function () {
+  var f = current(); download(f.json, dataOf(f.json), "application/json");
+};
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+{
+  "id": "engine",
+  "name": "エンジン ASSY",
+  "img": "img/engine.svg",
+  "href": "#part-engine",
+  "note": "BRD 2ストローク単気筒（試作データ）",
+  "children": [
+    {
+      "id": "cylinder",
+      "name": "シリンダー",
+      "children": [
+        {
+          "id": "piston",
+          "name": "ピストン φ52",
+          "img": "img/piston.svg",
+          "href": "#part-piston",
+          "note": "単リング、KT 互換（仮）",
+          "children": [
+            {
+              "id": "ring",
+              "name": "リングセット",
+              "value": 1,
+              "img": "img/ring.svg",
+              "href": "#part-ring",
+              "note": "φ52 用、1 本リング"
+            },
+            {
+              "id": "pin",
+              "name": "ピストンピン",
+              "value": 1,
+              "href": "#part-pin"
+            },
+            {
+              "id": "circlip",
+              "name": "サークリップ",
+              "value": 2,
+              "href": "#part-circlip"
+            }
+          ]
+        },
+        {
+          "id": "gasket",
+          "name": "ガスケット",
+          "value": 1,
+          "img": "img/gasket.svg",
+          "href": "#part-gasket"
+        }
+      ]
+    },
+    {
+      "id": "head",
+      "name": "ヘッド",
+      "value": 3,
+      "href": "#part-head"
+    },
+    {
+      "id": "crank",
+      "name": "クランク",
+      "img": "img/crank.svg",
+      "href": "#part-crank",
+      "children": [
+        {
+          "id": "conrod",
+          "name": "コンロッド",
+          "value": 1,
+          "img": "img/conrod.svg",
+          "href": "#part-conrod"
+        },
+        {
+          "id": "bearing",
+          "name": "ベアリング",
+          "value": 2,
+          "img": "img/bearing.svg",
+          "href": "#part-bearing"
+        }
+      ]
+    },
+    {
+      "id": "case",
+      "name": "ケース",
+      "value": 4,
+      "href": "#part-case"
+    }
+  ]
+}
