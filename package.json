@@ -1,1 +1,27 @@
-{"author":"Taisuke Yanase","description":"A sunburst & icicle viewer for the composition of a tree — one file, 11.0 KB gzipped, runs on browsers back to a 2012 iPad. Zero dependencies. Pass it a tree, it opens as a fan.","files":["ohgi.js"],"homepage":"https://taisukey.github.io/ohgi/","keywords":["sunburst","icicle","bom","visualization","svg","tree"],"license":"MIT","main":"ohgi.js","name":"ohgi","repository":{"type":"git","url":"git+https://github.com/taisukey/ohgi.git"},"version":"0.9.0"}
+{
+  "author": "Taisuke Yanase",
+  "description": "A sunburst & icicle viewer for the composition of a tree — one file, 11.0 KB gzipped, runs on browsers back to a 2012 iPad. Zero dependencies. Pass it a tree, it opens as a fan.",
+  "files": [
+    "ohgi.js"
+  ],
+  "homepage": "https://taisukey.github.io/ohgi/",
+  "keywords": [
+    "sunburst",
+    "icicle",
+    "bom",
+    "visualization",
+    "svg",
+    "tree"
+  ],
+  "license": "MIT",
+  "main": "ohgi.js",
+  "name": "@taisukey/ohgi",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/taisukey/ohgi.git"
+  },
+  "version": "0.9.0",
+  "publishConfig": {
+    "access": "public"
+  }
+}
