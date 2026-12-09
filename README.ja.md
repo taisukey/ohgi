@@ -7,7 +7,7 @@
 </p>
 
 ツリー構造の構成比を、中心から同心円状に広がる弧（サンバースト）で一望する表示ライブラリです。
-単一ファイル（`ohgi.js`、38.9 KB／gzip 10.8 KB）、一呼び出しで描けます。古いブラウザ（2012年の iPad 級）でも動く素の ES5 風コードで、依存ゼロです。
+単一ファイル（`ohgi.js`、39.0 KB／gzip 11.0 KB）、一呼び出しで描けます。古いブラウザ（2012年の iPad 級）でも動く素の ES5 風コードで、依存ゼロです。
 
 > ohgi — pass it a tree, it opens as a fan.
 > Concept: symmetria — part and whole in balance.

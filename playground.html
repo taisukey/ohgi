@@ -38,24 +38,26 @@
   </div>
   <div id="stage"></div>
 </div>
-<script type="text/plain" id="data-sample-bom.csv">id,parent,name,value,img,href,note
-engine,,エンジン ASSY,,img/engine.svg,#part-engine,BRD 2ストローク単気筒（試作データ）
+<script type="text/plain" id="data-sample-bom.csv">
+id,parent,name,value,img,href,note
+engine,,エンジン ASSY,,demo-img/engine.jpg,#part-engine,BRD 2ストローク単気筒（試作データ）
 cylinder,engine,シリンダー,,,,
-piston,cylinder,ピストン φ52,,img/piston.svg,#part-piston,単リング、KT 互換（仮）
-ring,piston,リングセット,1,img/ring.svg,#part-ring,φ52 用、1 本リング
+piston,cylinder,ピストン φ52,,demo-img/piston.jpg,#part-piston,単リング、KT 互換（仮）
+ring,piston,リングセット,1,demo-img/ring.jpg,#part-ring,φ52 用、1 本リング
 pin,piston,ピストンピン,1,,#part-pin,
 circlip,piston,サークリップ,2,,#part-circlip,
-gasket,cylinder,ガスケット,1,img/gasket.svg,#part-gasket,
+gasket,cylinder,ガスケット,1,demo-img/gasket.jpg,#part-gasket,
 head,engine,ヘッド,3,,#part-head,
-crank,engine,クランク,,img/crank.svg,#part-crank,
-conrod,crank,コンロッド,1,img/conrod.svg,#part-conrod,
-bearing,crank,ベアリング,2,img/bearing.svg,#part-bearing,
+crank,engine,クランク,,demo-img/crank.jpg,#part-crank,
+conrod,crank,コンロッド,1,demo-img/conrod.jpg,#part-conrod,
+bearing,crank,ベアリング,2,demo-img/bearing.jpg,#part-bearing,
 case,engine,ケース,4,,#part-case,
 </script>
-<script type="text/plain" id="data-sample-bom.json">{
+<script type="text/plain" id="data-sample-bom.json">
+{
   "id": "engine",
   "name": "エンジン ASSY",
-  "img": "img/engine.svg",
+  "img": "demo-img/engine.jpg",
   "href": "#part-engine",
   "note": "BRD 2ストローク単気筒（試作データ）",
   "children": [
@@ -66,7 +68,7 @@ case,engine,ケース,4,,#part-case,
         {
           "id": "piston",
           "name": "ピストン φ52",
-          "img": "img/piston.svg",
+          "img": "demo-img/piston.jpg",
           "href": "#part-piston",
           "note": "単リング、KT 互換（仮）",
           "children": [
@@ -74,7 +76,7 @@ case,engine,ケース,4,,#part-case,
               "id": "ring",
               "name": "リングセット",
               "value": 1,
-              "img": "img/ring.svg",
+              "img": "demo-img/ring.jpg",
               "href": "#part-ring",
               "note": "φ52 用、1 本リング"
             },
@@ -96,7 +98,7 @@ case,engine,ケース,4,,#part-case,
           "id": "gasket",
           "name": "ガスケット",
           "value": 1,
-          "img": "img/gasket.svg",
+          "img": "demo-img/gasket.jpg",
           "href": "#part-gasket"
         }
       ]
@@ -110,21 +112,21 @@ case,engine,ケース,4,,#part-case,
     {
       "id": "crank",
       "name": "クランク",
-      "img": "img/crank.svg",
+      "img": "demo-img/crank.jpg",
       "href": "#part-crank",
       "children": [
         {
           "id": "conrod",
           "name": "コンロッド",
           "value": 1,
-          "img": "img/conrod.svg",
+          "img": "demo-img/conrod.jpg",
           "href": "#part-conrod"
         },
         {
           "id": "bearing",
           "name": "ベアリング",
           "value": 2,
-          "img": "img/bearing.svg",
+          "img": "demo-img/bearing.jpg",
           "href": "#part-bearing"
         }
       ]
@@ -138,7 +140,8 @@ case,engine,ケース,4,,#part-case,
   ]
 }
 </script>
-<script type="text/plain" id="data-sample-bicycle.csv">id,parent,name,value,img,href,note
+<script type="text/plain" id="data-sample-bicycle.csv">
+id,parent,name,value,img,href,note
 bike,,自転車,,,,
 frame,bike,車体,,,,
 frm,frame,フレーム,1,,,
@@ -171,7 +174,8 @@ seat,bike,座席,,,,
 saddle,seat,サドル,1,,,
 post,seat,シートポスト,1,,,
 </script>
-<script type="text/plain" id="data-sample-bicycle.json">{
+<script type="text/plain" id="data-sample-bicycle.json">
+{
   "id": "bike",
   "name": "自転車",
   "children": [
@@ -336,7 +340,8 @@ post,seat,シートポスト,1,,,
   ]
 }
 </script>
-<script type="text/plain" id="data-sample-bicycle.en.csv">id,parent,name,value,img,href,note
+<script type="text/plain" id="data-sample-bicycle.en.csv">
+id,parent,name,value,img,href,note
 bike,,Bicycle,,,,
 frame,bike,Frame set,,,,
 frm,frame,Frame,1,,,
@@ -369,7 +374,8 @@ seat,bike,Seat,,,,
 saddle,seat,Saddle,1,,,
 post,seat,Seatpost,1,,,
 </script>
-<script type="text/plain" id="data-sample-bicycle.en.json">{
+<script type="text/plain" id="data-sample-bicycle.en.json">
+{
   "id": "bike",
   "name": "Bicycle",
   "children": [

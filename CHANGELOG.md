@@ -1,5 +1,55 @@
 # Changelog
 
+## 0.9.0 — 2026-12-09
+
+- Pre-release review fixes (independent reviews, two rounds of
+  probes). The importers no longer lose data silently:
+  - `fromCSV` / `fromRows` carry `href` and `note` through (the
+    photo BOM's quick view needs them); CSV also accepts a
+    `photo` column name for `img`.
+  - Header detection is an exact column-name match (two or more),
+    never a substring guess — a headerless file whose first part
+    name contains "id" no longer loses the whole dataset, and
+    synonym headers (`code` / `label` / `qty`) work.
+  - Duplicate row ids keep the first row instead of crashing.
+  - `fromEdges`: a child shared by two parents (the ordinary
+    BOM case) is cloned per occurrence and keeps its per-path
+    weight; extra parentless roots are wrapped, not dropped;
+    cycles are reported with an Error in both importers instead
+    of overflowing the stack or silently amputating a subtree.
+  - `diffTrees` keeps `href` / `note` on the merged tree.
+- Photo layer: the centre photo no longer swallows clicks when
+  focused below the root (clicks reach the back-navigation ring);
+  the centre image also sets `xlink:href` (old Safari); the
+  quick view positions without `inset`, sizes its photo without
+  `object-fit`, is a `role="dialog"` card and closes on Escape.
+- The legend mark chip is now a real `<button>` with an
+  accessible name.
+- Real photos in the demo: `demo-photo.html`, the sample BOM and
+  the Playground now use seven CC-licensed photos from Wikimedia
+  Commons (`demo-img/`, credits in `demo-img/CREDITS.md`); the
+  line icons remain for parts without a photo.
+- Budget: the series budget for ohgi is revised to 11 KB gzip
+  (as holon's was), and the file measures 39.0 KB raw /
+  11.0 KB gzip with all of the above included.
+- Second review round (DeepSeek) added:
+  - A focus with a single child now renders: an arc spanning
+    exactly 2π has identical start/end points and SVG draws
+    nothing, so full annuli are drawn as two half arcs.
+  - Diff labels now use the same (union) denominator as the
+    geometry — wedges include ghosts at their A weight, so
+    titles and legend shares match the picture; the legend
+    still shows explicit now/before shares for changed nodes.
+  - Leaf `value: 0` is honoured (share 0); negative values
+    clamp to 0; an all-zero tree stays finite (no NaN shares).
+    A `qty` of 0 in `fromEdges` is a real quantity, not a 1.
+  - The SVG root is `role="group"`, not `role="img"`, so
+    interactive segments stay exposed to assistive tech; the
+    icicle root bars are keyboard-operable like the fan centre.
+  - Known limitation: mark keys for id-less nodes are name
+    paths, so two same-named siblings share a key.
+- Tests: 37 cases (19 new regression cases for the above).
+
 ## 0.8.0 — 2026-12-08
 
 - Photo BOM: nodes may carry `img` / `href` / `note`. The fan's

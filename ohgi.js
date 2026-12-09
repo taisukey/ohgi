@@ -1,38 +1,23 @@
 /* ohgi — a zero-dependency, single-file sunburst viewer.
- * Pass it a tree, it opens as a fan.
- * Concept: symmetria — part and whole in balance.
- * https://github.com/taisukey/ohgi  (MIT, when published)
- *
- * Usage:
- *   Ohgi.render(element, data, options)
- *   data    : nested tree { name, value?, children? }
- *             a leaf's weight is its value (default 1);
- *             an inner node's weight is the sum of its leaves.
- *   options : { size, palette, monochrome, legend, fontSize, onFocus,
- *               mode: "fan" (default) or "icicle" — the same layout
- *               drawn as stacked bands; icicle also takes width and
- *               bandHeight. Labels sit horizontally, which suits
- *               long part names better than the fan's tangential text. }
- *   returns : { focus(node), back(), toSVG(), destroy(), layout }
- *
- *   Ohgi.fromEdges(nodes, edges, rootId) builds the nested form from
- *   BOM-style data: nodes {id: {label}} or [{id, label}],
- *   edges [[parentId, childId, qty], ...] — a leaf's weight is the
- *   product of quantities along its path (the fan-proto semantics).
+ * Pass it a tree, it opens as a fan. (MIT)
+ * https://github.com/taisukey/ohgi
+ * Ohgi.render(el, tree, options) — tree { name, value?, children? };
+ * importers fromEdges / fromRows / fromCSV; diffTrees;
+ * decisionList / marksToCSV. Options and details: README.md.
  */
 (function (global) {
   "use strict";
 
-  var INK = "#151516", PAPER = "#f7f7f8";
+  var INK = "#151516", PAPER = "#f7f7f8", XLINK = "http://www.w3.org/1999/xlink";
   var DEFAULT_PALETTE = ["#a3762a", "#5f7d95", "#6d8155", "#8a6472",
                          "#7a6a9a", "#4f7d7a", "#b08968", "#64748b"];
   var NS = "http://www.w3.org/2000/svg";
 
-  /* ---------- pure layout (no DOM; testable) ---------- */
+  /* ----- pure layout (no DOM; testable) ----- */
 
   function weightOf(node) {
     var ch = node.children || [];
-    if (!ch.length) return (typeof node.value === "number" && node.value > 0) ? node.value : 1;
+    if (!ch.length) return typeof node.value === "number" ? Math.max(node.value, 0) : 1;
     var s = 0;
     for (var i = 0; i < ch.length; i++) s += weightOf(ch[i]);
     return s;
@@ -54,11 +39,12 @@
         segs.push({ node: node, name: node.name, depth: depth,
                     a0: a0, a1: a1, branch: branch,
                     weight: weightOf(node),
-                    share: weightOf(node) / total });
+                    share: total > 0 ? weightOf(node) / total : 0 });
       }
       var a = a0;
+      var w = weightOf(node);
       for (var i = 0; i < ch.length; i++) {
-        var span = (a1 - a0) * weightOf(ch[i]) / weightOf(node);
+        var span = w > 0 ? (a1 - a0) * weightOf(ch[i]) / w : 0;
         walk(ch[i], depth + 1, a, a + span, depth === 0 ? i : branch);
         a += span;
       }
@@ -68,47 +54,66 @@
   }
 
   function fromEdges(nodes, edges, rootId) {
-    var byId = {};
-    var list = [];
+    var info = {}, list = [], i, k;
     if (Object.prototype.toString.call(nodes) === "[object Array]") list = nodes;
-    else for (var k in nodes) if (nodes.hasOwnProperty(k)) list.push({ id: k, label: nodes[k].label || nodes[k].name, name: nodes[k].name, img: nodes[k].img });
-    for (var i = 0; i < list.length; i++) byId[list[i].id] = { id: list[i].id, name: list[i].label || list[i].name || String(list[i].id), children: [], _qty: 1, img: list[i].img };
-    var hasParent = {};
-    for (var j = 0; j < edges.length; j++) {
-      var e = edges[j];
-      var from = e.from || e[0], to = e.to || e[1], qty = e.qty || e[2] || 1;
-      if (!byId[from] || !byId[to]) continue;
-      var child = byId[to]; child._qty = qty;
-      byId[from].children.push(child); hasParent[to] = true;
+    else for (k in nodes) if (nodes.hasOwnProperty(k)) list.push({ id: k, label: nodes[k].label || nodes[k].name, name: nodes[k].name, img: nodes[k].img, href: nodes[k].href, note: nodes[k].note });
+    for (i = 0; i < list.length; i++) {
+      var s = list[i];
+      info[s.id] = { id: s.id, name: s.label || s.name || String(s.id), img: s.img, href: s.href, note: s.note };
     }
-    /* leaf weight = product of qty along the path */
-    function applyQty(node, acc) {
-      var p = acc * (node._qty || 1);
-      var ch = node.children || [];
-      if (!ch.length) node.value = p;
-      for (var i = 0; i < ch.length; i++) applyQty(ch[i], p);
-      delete node._qty;
+    var childrenOf = {}, hasParent = {}, j, e;
+    for (j = 0; j < edges.length; j++) {
+      e = edges[j];
+      var from = e.from || e[0], to = e.to || e[1], qty = e.qty != null ? e.qty : (e[2] != null ? e[2] : 1);
+      if (!info[from] || !info[to]) continue;
+      (childrenOf[from] || (childrenOf[from] = [])).push({ id: to, qty: qty });
+      hasParent[to] = true;
     }
-    var root = byId[rootId];
-    if (!root) { for (var id in byId) if (!hasParent[id]) { root = byId[id]; break; } }
-    applyQty(root, 1);
-    return root;
+    /* Fresh node per occurrence (a shared child appears once per
+       parent, with its own path product). Cycles are reported.
+       Leaf weight = product of quantities along the path. */
+    function build(id, acc, path) {
+      if (path[id]) throw new Error("ohgi.fromEdges: cycle detected at \"" + id + "\"");
+      path[id] = true;
+      var base = info[id], node = { id: base.id, name: base.name }, ch = childrenOf[id] || [], c;
+      if (base.img) node.img = base.img;
+      if (base.href) node.href = base.href;
+      if (base.note) node.note = base.note;
+      if (!ch.length) node.value = acc;
+      else { node.children = []; for (c = 0; c < ch.length; c++) node.children.push(build(ch[c].id, acc * ch[c].qty, path)); }
+      delete path[id];
+      return node;
+    }
+    var roots = [], id2;
+    for (id2 in info) if (!hasParent[id2]) roots.push(id2);
+    if (rootId != null && info[rootId] && roots.length <= 1) return build(rootId, 1, {});
+    if (!roots.length) throw new Error("ohgi.fromEdges: no root node (cycle?)");
+    if (roots.length === 1) return build(roots[0], 1, {});
+    /* several parentless roots: wrap them all (named root first) */
+    var ordered = [], r;
+    if (rootId != null && info[rootId] && !hasParent[rootId]) ordered.push(rootId);
+    for (r = 0; r < roots.length; r++) if (roots[r] !== rootId) ordered.push(roots[r]);
+    var wrap = { id: "__root__", name: "root", children: [] };
+    for (r = 0; r < ordered.length; r++) wrap.children.push(build(ordered[r], 1, {}));
+    return wrap;
   }
 
 
-  /* ---------- data import: parent-child rows and CSV ----------
-     Same semantics as holon (series consistency): rows are
-     { id, parent, name, value, img? } with parent empty = root;
-     value counts on leaves only, inner totals are sums. CSV
-     columns id,parent,name,value[,img], header optional. */
+  /* ----- data import: parent-child rows and CSV -----
+     Same semantics as holon: rows { id, parent, name, value,
+     img?, href?, note? }, parent empty = root; value counts on
+     leaves only. CSV header optional. */
 
   function fromRows(rows) {
     var byId = {}, order = [], i, r, n;
     for (i = 0; i < rows.length; i++) {
       r = rows[i]; if (r == null || r.id == null || r.id === "") continue;
+      if (byId[String(r.id)]) continue; /* duplicate id: first row wins */
       n = { id: String(r.id), name: r.name || r.label || String(r.id), children: [] };
       if (r.value != null && r.value !== "") n.value = +r.value;
       if (r.img) n.img = r.img;
+      if (r.href) n.href = r.href;
+      if (r.note) n.note = r.note;
       byId[n.id] = n; order.push(r);
     }
     var roots = [];
@@ -118,11 +123,17 @@
       if (par && par !== n) par.children.push(n); else roots.push(n);
     }
     function prune(node) {
+      if (!node.children) return;
       if (!node.children.length) { delete node.children; return; }
       delete node.value;
       for (var j = 0; j < node.children.length; j++) prune(node.children[j]);
     }
     for (i = 0; i < roots.length; i++) prune(roots[i]);
+    /* unreachable nodes are in a parent cycle: report, not drop */
+    var reached = {}, stack = roots.slice(), lost = [];
+    while (stack.length) { var cur = stack.pop(); reached[cur.id] = true; var cc = cur.children || []; for (i = 0; i < cc.length; i++) stack.push(cc[i]); }
+    for (var bid in byId) if (!reached[bid]) lost.push(bid);
+    if (lost.length) throw new Error("ohgi.fromRows: unreachable nodes (parent cycle?): " + lost.join(", "));
     if (roots.length === 1) return roots[0];
     return { id: "__root__", name: "root", children: roots };
   }
@@ -146,9 +157,17 @@
 
   function fromCSV(text) {
     var grid = parseCSV(text), head = null, start = 0, out = [], i, r;
-    if (grid.length && grid[0].join(",").toLowerCase().indexOf("id") >= 0) {
-      head = []; for (i = 0; i < grid[0].length; i++) head.push(grid[0][i].replace(/^\s+|\s+$/g, "").toLowerCase());
-      start = 1;
+    var HEADER_NAMES = {};
+    "id code parent parent_id parentid name label title value qty quantity count img image icon photo href url link note memo desc".split(" ").forEach(function (w) { HEADER_NAMES[w] = 1; });
+    if (grid.length) {
+      /* header = a row of known column names (exact match, >= 2);
+         a substring guess ate data rows containing "id" */
+      var matches = 0;
+      for (i = 0; i < grid[0].length; i++) if (HEADER_NAMES[grid[0][i].replace(/^\s+|\s+$/g, "").toLowerCase()]) matches++;
+      if (matches >= 2) {
+        head = []; for (i = 0; i < grid[0].length; i++) head.push(grid[0][i].replace(/^\s+|\s+$/g, "").toLowerCase());
+        start = 1;
+      }
     }
     function col(r, names, dflt) {
       if (!head) return r[dflt];
@@ -162,27 +181,27 @@
         parent: col(r, ["parent", "parent_id", "parentid"], 1),
         name: col(r, ["name", "label", "title"], 2),
         value: col(r, ["value", "qty", "quantity", "count"], 3),
-        img: col(r, ["img", "image", "icon"], 4)
+        img: col(r, ["img", "image", "icon", "photo"], 4),
+        href: col(r, ["href", "url", "link"], 5),
+        note: col(r, ["note", "memo", "desc"], 6)
       });
     }
     return fromRows(out);
   }
 
 
-  /* ---------- composition diff (series spec, shared with holon) ----------
-     diffTrees(a, b) -> { tree, summary }: tree is B with gone ghosts
-     spliced in; every node carries _diff (new/gone/changed/same),
-     _prevTotal (its total in A) and _totalB (its total in B).
-     Children match by id first, else by name within the same parent.
-     summary counts places to look: a new/gone subtree counts once
-     at its root; a change counts once at the highest node whose
-     total moved. */
+  /* ----- composition diff (series spec, shared with holon) -----
+     diffTrees(a, b) -> { tree, summary }: B with gone ghosts
+     spliced in; nodes carry _diff, _prevTotal, _totalB. Children
+     match by id, else by name. summary counts places to look. */
 
   function cloneTree(n) {
     var c = { name: n.name };
     if (n.id != null) c.id = n.id;
     if (typeof n.value === "number") c.value = n.value;
     if (n.img) c.img = n.img;
+    if (n.href) c.href = n.href;
+    if (n.note) c.note = n.note;
     var ch = n.children || [];
     if (ch.length) { c.children = []; for (var i = 0; i < ch.length; i++) c.children.push(cloneTree(ch[i])); }
     return c;
@@ -234,7 +253,7 @@
     return { tree: tree, summary: summary };
   }
 
-  /* ---------- marks & decision list (M3, series spec) ---------- */
+  /* ----- marks & decision list (M3, series spec) ----- */
 
   var MARK_ORDER = [null, "flag", "decided", "rejected"];
   var MARK_GLYPH = { flag: "?", decided: "✓", rejected: "×" };
@@ -278,8 +297,9 @@
     return out.join("\n") + "\n";
   }
 
-  /* ---------- rendering ---------- */
+  /* ----- rendering ----- */
 
+  function mkEl(tag, css) { var d = document.createElement(tag); if (css) d.style.cssText = css; return d; }
   function el(name, attrs, parent) {
     var e = document.createElementNS(NS, name);
     for (var k in attrs) e.setAttribute(k, attrs[k]);
@@ -290,13 +310,21 @@
   function arcPath(cx, cy, rIn, rOut, a0, a1) {
     var p0 = pt(cx, cy, rOut, a0), p1 = pt(cx, cy, rOut, a1),
         p2 = pt(cx, cy, rIn, a1), p3 = pt(cx, cy, rIn, a0);
+    function f(pta) { return pta[0].toFixed(1) + "," + pta[1].toFixed(1); }
+    if (a1 - a0 >= Math.PI * 2 - 1e-9) {
+      var pm = pt(cx, cy, rOut, a0 + Math.PI), p3m = pt(cx, cy, rIn, a0 + Math.PI);
+      return "M" + f(p0) + " A" + rOut + "," + rOut + " 0 1 1 " + f(pm) +
+        " A" + rOut + "," + rOut + " 0 1 1 " + f(p1) + " L" + f(p2) +
+        " A" + rIn + "," + rIn + " 0 1 0 " + f(p3m) +
+        " A" + rIn + "," + rIn + " 0 1 0 " + f(p3) + " Z";
+    }
     var large = (a1 - a0) > Math.PI ? 1 : 0;
     return "M" + p0[0].toFixed(1) + "," + p0[1].toFixed(1) +
       " A" + rOut + "," + rOut + " 0 " + large + " 1 " + p1[0].toFixed(1) + "," + p1[1].toFixed(1) +
       " L" + p2[0].toFixed(1) + "," + p2[1].toFixed(1) +
       " A" + rIn + "," + rIn + " 0 " + large + " 0 " + p3[0].toFixed(1) + "," + p3[1].toFixed(1) + " Z";
   }
-  function pct(x) { return (x * 100).toFixed(1).replace(/\.0$/, "") + "%"; }
+  function pct(x) { if (!isFinite(x)) x = 0; return (x * 100).toFixed(1).replace(/\.0$/, "") + "%"; }
 
   function render(target, data, options) {
     options = options || {};
@@ -329,41 +357,42 @@
       if (typeof options.onMark === "function") options.onMark(key, next, marks);
       draw();
     }
-    /* quick view: framed photo (contain, never cropped), name, note,
-       and a button to the part's own page */
-    var quick = document.createElement("div");
-    quick.style.cssText = "position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(247,247,248,.88);z-index:5;";
+    /* quick view: framed photo (never cropped), name, note, page button */
+    var quick = mkEl("div");
+    quick.style.cssText = "position:absolute;top:0;right:0;bottom:0;left:0;display:none;align-items:center;justify-content:center;background:rgba(247,247,248,.88);z-index:5;";
     function openQuick(node) {
       quick.innerHTML = "";
-      var card = document.createElement("div");
+      var card = mkEl("div");
+      card.setAttribute("role", "dialog");
+      card.setAttribute("aria-label", node.name);
       card.style.cssText = "background:#fff;border:1px solid #d8d8dc;border-radius:10px;padding:16px;width:300px;box-shadow:0 8px 30px rgba(21,21,22,.18);";
       if (node.img) {
-        var frame = document.createElement("div");
+        var frame = mkEl("div");
         frame.style.cssText = "border:1px solid #e2e2e6;border-radius:8px;padding:10px;background:#f7f7f8;text-align:center;";
-        var im = document.createElement("img");
+        var im = mkEl("img");
         im.src = node.img; im.alt = "";
-        im.style.cssText = "max-width:100%;height:180px;object-fit:contain;";
+        im.style.cssText = "max-width:100%;max-height:180px;";
         frame.appendChild(im); card.appendChild(frame);
       }
-      var nm = document.createElement("div");
+      var nm = mkEl("div");
       nm.style.cssText = "font-weight:700;font-size:16px;margin:12px 0 4px;";
       nm.textContent = node.name;
       card.appendChild(nm);
       if (node.note) {
-        var nt = document.createElement("div");
+        var nt = mkEl("div");
         nt.style.cssText = "color:#55555c;font-size:13px;margin-bottom:6px;";
         nt.textContent = node.note;
         card.appendChild(nt);
       }
-      var brow = document.createElement("div");
+      var brow = mkEl("div");
       brow.style.cssText = "display:flex;gap:8px;margin-top:10px;";
       if (node.href) {
-        var a = document.createElement("a");
+        var a = mkEl("a");
         a.href = node.href; a.textContent = "部品ページを開く";
         a.style.cssText = "background:#151516;color:#f7f7f8;padding:7px 12px;border-radius:6px;text-decoration:none;font-size:13px;";
         brow.appendChild(a);
       }
-      var cl = document.createElement("button");
+      var cl = mkEl("button");
       cl.textContent = "閉じる";
       cl.style.cssText = "padding:7px 12px;font-size:13px;";
       cl.addEventListener("click", function () { quick.style.display = "none"; });
@@ -373,15 +402,26 @@
       quick.style.display = "flex";
     }
     quick.addEventListener("click", function (e) { if (e.target === quick) quick.style.display = "none"; });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.keyCode === 27 && quick.style.display !== "none") quick.style.display = "none";
+    });
 
     function download(name, text, type) {
       var blob = new Blob([text], { type: type });
-      var a = document.createElement("a");
+      var a = mkEl("a");
       a.href = URL.createObjectURL(blob); a.download = name;
       document.body.appendChild(a); a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 100);
     }
     /* parent lookup by identity, via traversal */
+    function backRect(rb) {
+      rb.style.cursor = "pointer";
+      rb.setAttribute("tabindex", "0");
+      var back = function () { var par = parentOf(focusNode); if (par) setFocus(par); };
+      rb.addEventListener("click", back);
+      rb.addEventListener("keydown", function (ev) { if (ev.keyCode === 13 || ev.keyCode === 32) { ev.preventDefault(); back(); } });
+      var rh = el("title", {}, rb); rh.textContent = "戻る";
+    }
     function parentOf(node) {
       var found = null;
       (function walk(n) {
@@ -392,34 +432,23 @@
     }
 
     target.innerHTML = "";
-    var wrap = document.createElement("div");
+    var wrap = mkEl("div");
     wrap.style.cssText = "display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;font-family:inherit;position:relative;";
     target.appendChild(wrap);
     wrap.appendChild(quick);
     var svg = mode === "icicle"
-      ? el("svg", { role: "img", "aria-label": root.name }, null)
+      ? el("svg", { role: "group", "aria-label": root.name }, null)
       : el("svg", { width: size, height: size, viewBox: "0 0 " + size + " " + size,
-                    role: "img", "aria-label": root.name }, null);
+                    role: "group", "aria-label": root.name }, null);
     svg.style.cssText = "flex:none;max-width:100%;height:auto;";
     wrap.appendChild(svg);
     var legend = null;
     if (showLegend) {
-      legend = document.createElement("div");
+      legend = mkEl("div");
       legend.style.cssText = "min-width:180px;flex:1;font-size:13px;line-height:1.5;";
       wrap.appendChild(legend);
     }
 
-    function diffShare(node, focus) {
-      /* share of a segment under diff: real nodes against B totals,
-         ghosts against A totals (their size is measured in A). */
-      if (node._diff === "gone") {
-        var pa = focus && focus._prevTotal ? focus._prevTotal : 0;
-        return pa ? weightOf(node) / pa : 0;
-      }
-      var pb = focus && typeof focus._totalB === "number" ? focus._totalB : weightOf(focus);
-      var nb = typeof node._totalB === "number" ? node._totalB : weightOf(node);
-      return pb ? nb / pb : 0;
-    }
     function colour(branch, depth) {
       if (mono) return INK;
       return palette[((branch % palette.length) + palette.length) % palette.length];
@@ -437,11 +466,7 @@
       var rt = el("text", { x: 10, y: rootH / 2 + fontSize * 0.35, "font-size": fontSize,
                             fill: PAPER, "pointer-events": "none" }, svg);
       rt.textContent = focusNode.name;
-      if (focusNode !== root) {
-        rb.style.cursor = "pointer";
-        rb.addEventListener("click", function () { var p = parentOf(focusNode); if (p) setFocus(p); });
-        var rh = el("title", {}, rb); rh.textContent = "戻る";
-      }
+      if (focusNode !== root) backRect(rb);
       for (i = 0; i < lay.segments.length; i++) {
         seg = lay.segments[i];
         (function (seg) {
@@ -466,7 +491,7 @@
             });
           }
           var title = el("title", {}, r);
-          title.textContent = seg.name + " — " + pct(diffSummary ? diffShare(seg.node, focusNode) : seg.weight / lay.total) +
+          title.textContent = seg.name + " — " + pct(seg.weight / lay.total) +
             (seg.node._diff === "new" ? "（追加）" : seg.node._diff === "gone" ? "（削除）" : "");
           var textLen = seg.name.length * fontSize * 0.62;
           if (seg.node._diff !== "gone" && w >= textLen + 14 && bandH >= fontSize + 8) {
@@ -502,11 +527,7 @@
         fill: PAPER, "pointer-events": "none",
         transform: "rotate(-90 " + rcx + " " + rcy + ")" }, svg);
       rt.textContent = focusNode.name;
-      if (focusNode !== root) {
-        rb.style.cursor = "pointer";
-        rb.addEventListener("click", function () { var p = parentOf(focusNode); if (p) setFocus(p); });
-        var rh = el("title", {}, rb); rh.textContent = "戻る";
-      }
+      if (focusNode !== root) backRect(rb);
       for (i = 0; i < lay.segments.length; i++) {
         seg = lay.segments[i];
         (function (seg) {
@@ -531,15 +552,10 @@
             });
           }
           var title = el("title", {}, r);
-          title.textContent = seg.name + " — " + pct(diffSummary ? diffShare(seg.node, focusNode) : seg.weight / lay.total) +
+          title.textContent = seg.name + " — " + pct(seg.weight / lay.total) +
             (seg.node._diff === "new" ? "（追加）" : seg.node._diff === "gone" ? "（削除）" : "");
-          /* Labels use real vertical writing (writing-mode):
-             kanji/kana stand upright and read top to bottom, while
-             Latin runs turn sideways as one block — the standard
-             Japanese vertical-typesetting behaviour, which is what
-             mixed part names ("ピストン φ52.5") need. Length is
-             estimated per character; mixed runs vary, so this is
-             approximate. */
+          /* Labels use real vertical writing (writing-mode);
+             length is estimated per character (approximate). */
           var estH = seg.name.length * (fontSize + 2);
           var imgSide = 0, labelTop = y + 6;
           if (seg.node._diff !== "gone" && seg.node.img && colW >= 30) {
@@ -549,7 +565,7 @@
               var im = el("image", { x: x + (colW - imgSide) / 2, y: y + 5,
                 width: imgSide, height: imgSide, href: seg.node.img,
                 "xlink:href": seg.node.img }, svg);
-              im.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", seg.node.img);
+              im.setAttributeNS(XLINK, "xlink:href", seg.node.img);
               labelTop = y + 5 + imgSide + 5;
             }
           }
@@ -595,14 +611,14 @@
             });
           }
           var title = el("title", {}, p);
-          title.textContent = seg.name + " — " + pct(diffSummary ? diffShare(seg.node, focusNode) : seg.weight / lay.total) +
+          title.textContent = seg.name + " — " + pct(seg.weight / lay.total) +
             (seg.node._diff === "new" ? "（追加）" : seg.node._diff === "gone" ? "（削除）" : "");
-          /* label: tangential, only when the arc can hold the text;
-             small wedges are named in the legend instead. */
+          /* label: tangential, only when the arc can hold the text */
           var mid = (seg.a0 + seg.a1) / 2, rm = (rIn + rOut) / 2;
           var arcLen = rm * (seg.a1 - seg.a0);
           var textLen = seg.name.length * fontSize * 0.62;
-          if (seg.node._diff !== "gone" && (seg.a1 - seg.a0) >= 0.20 && arcLen >= textLen + 8) {
+          var drewLabel = seg.node._diff !== "gone" && (seg.a1 - seg.a0) >= 0.20 && arcLen >= textLen + 8;
+          if (drewLabel) {
             var pos = pt(cx, cy, rm, mid);
             var deg = mid * 180 / Math.PI + 90;
             if (deg > 90 && deg < 270) deg += 180;
@@ -612,12 +628,10 @@
               "pointer-events": "none" }, svg);
             t.textContent = seg.name;
           }
-          /* mark glyph (M3): one small character, set just past the
-             label's end so the two never sit on each other */
+          /* mark glyph: one character, just past the label's end */
           if (marks && seg.node._diff !== "gone") {
             var mv = marks[keyFor(seg.node)];
-            var labelDrawn = seg.node._diff !== "gone" && (seg.a1 - seg.a0) >= 0.20 && arcLen >= textLen + 8;
-            var gAng = labelDrawn ? mid + (textLen / 2 + 12) / rm : mid;
+            var gAng = drewLabel ? mid + (textLen / 2 + 12) / rm : mid;
             if (mv && (seg.a1 - seg.a0) >= 0.12 && gAng <= seg.a1 - 0.03) {
               var mp = pt(cx, cy, rm, gAng);
               var mt = el("text", { x: mp[0], y: mp[1] + 5,
@@ -630,8 +644,7 @@
         })(seg);
       }
 
-      /* centre: the focused part's photo when it has one (framed,
-         whole picture visible), otherwise the ink disc with its name */
+      /* centre: the focused part's photo, else the ink disc */
       var c;
       if (focusNode.img) {
         var cid = "ohgi-clip-" + Math.floor(Math.random() * 1e9);
@@ -643,9 +656,12 @@
           width: (R0 - 9) * 2, height: (R0 - 9) * 2,
           preserveAspectRatio: "xMidYMid meet", "clip-path": "url(#" + cid + ")" }, svg);
         cim.setAttribute("href", focusNode.img);
+        cim.setAttributeNS(XLINK, "xlink:href", focusNode.img);
         if (focusNode === root) {
           cim.style.cursor = "pointer";
           cim.addEventListener("click", function () { openQuick(focusNode); });
+        } else {
+          cim.style.pointerEvents = "none"; /* clicks fall through to the ring (back) */
         }
       } else {
         c = el("circle", { cx: cx, cy: cy, r: R0 - 2, fill: INK }, svg);
@@ -656,14 +672,7 @@
           ct.textContent = lines[i];
         }
       }
-      if (focusNode !== root) {
-        c.style.cursor = "pointer";
-        c.setAttribute("tabindex", "0");
-        var back = function () { var p = parentOf(focusNode); if (p) setFocus(p); };
-        c.addEventListener("click", back);
-        c.addEventListener("keydown", function (ev) { if (ev.keyCode === 13 || ev.keyCode === 32) { ev.preventDefault(); back(); } });
-        var hint = el("title", {}, c); hint.textContent = "戻る";
-      }
+      if (focusNode !== root) backRect(c);
 
       drawLegend();
     }
@@ -674,13 +683,13 @@
       if (legend) {
         legend.innerHTML = "";
         if (diffSummary) {
-          var sum = document.createElement("div");
+          var sum = mkEl("div");
           sum.style.cssText = "font-weight:600;margin-bottom:6px;";
           sum.textContent = "前版との差分：追加 " + diffSummary.added +
             " ・ 削除 " + diffSummary.removed + " ・ 変更 " + diffSummary.changed;
           legend.appendChild(sum);
         }
-        var head = document.createElement("div");
+        var head = mkEl("div");
         head.style.cssText = "font-weight:600;margin-bottom:6px;";
         head.textContent = focusNode.name + " の内訳";
         legend.appendChild(head);
@@ -689,33 +698,33 @@
         ch.sort(function (a, b) { return weightOf(b) - weightOf(a); });
         for (i = 0; i < ch.length; i++) {
           (function (child, idx) {
-            var row = document.createElement("div");
+            var row = mkEl("div");
             var branchIdx = focusNode === root ? (focusNode.children || []).indexOf(child) : -1;
             row.style.cssText = "display:flex;gap:8px;align-items:baseline;padding:2px 0;" +
               ((child.children || []).length ? "cursor:pointer;" : "");
-            var chip = document.createElement("span");
+            var chip = mkEl("span");
             /* branch index for colour: recompute from layout order */
             var order = (focusNode.children || []).indexOf(child);
             chip.style.cssText = "flex:none;width:10px;height:10px;display:inline-block;background:" +
               (focusNode === root ? colour(order, 1) : colourOfNode(child)) + ";";
-            var nm = document.createElement("span"); nm.textContent = child.name;
-            var pc = document.createElement("span");
+            var nm = mkEl("span"); nm.textContent = child.name;
+            var pc = mkEl("span");
             pc.style.cssText = "margin-left:auto;color:#55555c;";
             if (diffSummary && child._diff === "gone") {
               pc.textContent = "削除（前 " + pct(focusNode._prevTotal ? weightOf(child) / focusNode._prevTotal : 0) + "）";
               row.style.opacity = "0.6";
             } else if (diffSummary && child._diff === "changed") {
-              pc.textContent = "今 " + pct(diffShare(child, focusNode)) + "（前 " +
+              pc.textContent = "今 " + pct(focusNode._totalB ? (child._totalB || 0) / focusNode._totalB : 0) + "（前 " +
                 pct(focusNode._prevTotal ? (child._prevTotal || 0) / focusNode._prevTotal : 0) + "）";
             } else if (diffSummary) {
-              pc.textContent = pct(diffShare(child, focusNode)) +
+              pc.textContent = pct(weightOf(child) / totalW) +
                 (child._diff === "new" ? "（追加）" : "");
             } else {
               pc.textContent = pct(weightOf(child) / totalW);
             }
             row.appendChild(chip);
             if (child.img) {
-              var th = document.createElement("img");
+              var th = mkEl("img");
               th.src = child.img; th.alt = "";
               th.title = "すぐ見る";
               th.style.cssText = "flex:none;width:30px;height:30px;object-fit:contain;border:1px solid #e2e2e6;border-radius:5px;background:#fff;padding:2px;cursor:pointer;";
@@ -725,7 +734,9 @@
             row.appendChild(nm); row.appendChild(pc);
             if (marks) {
               var mv3 = marks[keyFor(child)];
-              var mb = document.createElement("span");
+              var mb = mkEl("button");
+              mb.type = "button";
+              mb.setAttribute("aria-label", "印を付け替える" + (mv3 ? "（現在：" + MARK_WORD[mv3] + "）" : "（現在：なし）"));
               mb.textContent = mv3 ? MARK_GLYPH[mv3] : "印";
               mb.title = "印を付け替える（なし→要確認→決定→却下）" + (mv3 ? "：現在は" + MARK_WORD[mv3] : "");
               mb.style.cssText = "flex:none;cursor:pointer;margin-left:10px;padding:0 7px;" +
@@ -741,7 +752,7 @@
           })(ch[i], i);
         }
         if (focusNode !== root) {
-          var up = document.createElement("div");
+          var up = mkEl("div");
           up.style.cssText = "margin-top:8px;color:#55555c;cursor:pointer;";
           up.textContent = "← ひとつ上へ戻る";
           up.addEventListener("click", function () { var p = parentOf(focusNode); if (p) setFocus(p); });
@@ -750,30 +761,31 @@
         if (marks) {
           var drows = decisionList(root, marks);
           if (drows.length) {
-            var dh = document.createElement("div");
+            var dh = mkEl("div");
             dh.style.cssText = "font-weight:600;margin:12px 0 6px;";
             dh.textContent = "決定リスト（" + drows.length + "件）";
             legend.appendChild(dh);
             drows.forEach(function (r) {
-              var dr = document.createElement("div");
+              var dr = mkEl("div");
               dr.style.cssText = "display:flex;gap:8px;align-items:baseline;padding:2px 0;";
-              var dn = document.createElement("span"); dn.textContent = r.name;
-              var dm = document.createElement("span");
+              var dn = mkEl("span"); dn.textContent = r.name;
+              var dm = mkEl("span");
               dm.textContent = MARK_GLYPH[r.mark] + " " + MARK_WORD[r.mark];
               if (r.mark === "flag") { dm.style.color = "#e8481f"; dm.style.fontWeight = "700"; }
-              var dp = document.createElement("span");
+              var dp = mkEl("span");
               dp.style.cssText = "margin-left:auto;color:#55555c;";
               dp.textContent = pct(r.share);
               dr.appendChild(dn); dr.appendChild(dm); dr.appendChild(dp);
               legend.appendChild(dr);
             });
-            var brow = document.createElement("div");
+            var brow = mkEl("div");
             brow.style.cssText = "margin-top:8px;display:flex;gap:8px;";
-            var bcsv = document.createElement("button"); bcsv.textContent = "CSV で書き出す";
-            var bjson = document.createElement("button"); bjson.textContent = "JSON で書き出す";
-            bcsv.addEventListener("click", function () { download("ohgi-decisions.csv", marksToCSV(decisionList(root, marks)), "text/csv"); });
-            bjson.addEventListener("click", function () { download("ohgi-decisions.json", JSON.stringify(decisionList(root, marks), null, 2), "application/json"); });
-            brow.appendChild(bcsv); brow.appendChild(bjson);
+            [["CSV で書き出す", "ohgi-decisions.csv", "text/csv", function () { return marksToCSV(decisionList(root, marks)); }],
+             ["JSON で書き出す", "ohgi-decisions.json", "application/json", function () { return JSON.stringify(decisionList(root, marks), null, 2); }]].forEach(function (spec) {
+              var b = mkEl("button"); b.textContent = spec[0];
+              b.addEventListener("click", function () { download(spec[1], spec[3](), spec[2]); });
+              brow.appendChild(b);
+            });
             legend.appendChild(brow);
           }
         }
@@ -782,10 +794,7 @@
 
     /* colour of an arbitrary node = its top-level branch colour */
     function colourOfNode(node) {
-      var lay = layout(root), i;
-      /* find the segment for this node under the current focus is not
-         enough; walk from root: branch = index of the top-level child
-         that contains node. */
+      var i;
       function contains(n, targetNode) {
         if (n === targetNode) return true;
         var ch = n.children || [];
@@ -814,5 +823,5 @@
     };
   }
 
-  global.Ohgi = { render: render, layout: layout, fromEdges: fromEdges, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.8.0" };
+  global.Ohgi = { render: render, layout: layout, fromEdges: fromEdges, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.9.0" };
 })(typeof window !== "undefined" ? window : this);

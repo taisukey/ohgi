@@ -9,7 +9,7 @@
 A sunburst viewer for the composition of a tree — pass it a tree,
 it opens as a fan.
 
-- **One file, 10.8 KB gzip** (`ohgi.js`, 38.9 KB raw) — one call,
+- **One file, 11.0 KB gzip** (`ohgi.js`, 39.0 KB raw) — one call,
   no build step, no framework
 - **Runs on old browsers** — plain ES5-style code, in the class
   verified on a 2012 iPad

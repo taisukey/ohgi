@@ -1,13 +1,13 @@
 id,parent,name,value,img,href,note
-engine,,エンジン ASSY,,img/engine.svg,#part-engine,BRD 2ストローク単気筒（試作データ）
+engine,,エンジン ASSY,,demo-img/engine.jpg,#part-engine,BRD 2ストローク単気筒（試作データ）
 cylinder,engine,シリンダー,,,,
-piston,cylinder,ピストン φ52,,img/piston.svg,#part-piston,単リング、KT 互換（仮）
-ring,piston,リングセット,1,img/ring.svg,#part-ring,φ52 用、1 本リング
+piston,cylinder,ピストン φ52,,demo-img/piston.jpg,#part-piston,単リング、KT 互換（仮）
+ring,piston,リングセット,1,demo-img/ring.jpg,#part-ring,φ52 用、1 本リング
 pin,piston,ピストンピン,1,,#part-pin,
 circlip,piston,サークリップ,2,,#part-circlip,
-gasket,cylinder,ガスケット,1,img/gasket.svg,#part-gasket,
+gasket,cylinder,ガスケット,1,demo-img/gasket.jpg,#part-gasket,
 head,engine,ヘッド,3,,#part-head,
-crank,engine,クランク,,img/crank.svg,#part-crank,
-conrod,crank,コンロッド,1,img/conrod.svg,#part-conrod,
-bearing,crank,ベアリング,2,img/bearing.svg,#part-bearing,
+crank,engine,クランク,,demo-img/crank.jpg,#part-crank,
+conrod,crank,コンロッド,1,demo-img/conrod.jpg,#part-conrod,
+bearing,crank,ベアリング,2,demo-img/bearing.jpg,#part-bearing,
 case,engine,ケース,4,,#part-case,
