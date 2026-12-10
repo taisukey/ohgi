@@ -217,6 +217,16 @@ D is A set in an app-icon tile.
 Ink and paper, with one strong colour: vermilion `#e8481f`.
 A dark-background variant of A is in `assets/` as well.
 
+## The family
+
+One grammar, a renderer for each role:
+
+- [keifu](https://github.com/taisukey/keifu) — 2D in the browser, to read
+- [keifu-3d](https://github.com/taisukey/keifu-3d) — 3D, to look at
+- [keifu-tui](https://github.com/taisukey/keifu-tui) — the terminal, to check from a shell
+- ohgi — sunburst / icicle views of the same trees (this repo)
+- [holon](https://github.com/taisukey/holon) — tree exploration where every part can become the whole
+
 ## License
 
 MIT. See [LICENSE](LICENSE). Contributions are welcome — see

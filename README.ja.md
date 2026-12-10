@@ -149,6 +149,16 @@ ohgi が意図的に入れないもの——仕様のもう半分です：
 
 墨と紙に、強い色は朱 `#e8481f` の1色。A には暗い地用も `assets/` にあります。
 
+## 一家
+
+文法は1つ、役割ごとに描く口を分けます。
+
+- [keifu](https://github.com/taisukey/keifu) — ブラウザの 2D、読むため
+- [keifu-3d](https://github.com/taisukey/keifu-3d) — 3D、眺めるため
+- [keifu-tui](https://github.com/taisukey/keifu-tui) — ターミナル、シェルから確認するため
+- ohgi — 同じ木のサンバースト／icicle 表示 （この repo）
+- [holon](https://github.com/taisukey/holon) — どの部分も全体になれる木の探索
+
 ## ライセンス
 
 MIT です。[LICENSE](LICENSE) をご覧ください。貢献も歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md) を、アクセシビリティについては [ACCESSIBILITY.md](ACCESSIBILITY.md) をご覧ください。
