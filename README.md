@@ -30,7 +30,7 @@ against it — that is [holon](https://github.com/taisukey/holon)'s seat.
 > ohgi — pass it a tree, it opens as a fan.
 > Concept: symmetria — part and whole in balance.
 
-Status: in development, not yet published. "ohgi" is a working
+Status: published on npm as @taisukey/ohgi. "ohgi" is a working
 name, paired with the concept word symmetria.
 
 ## Example

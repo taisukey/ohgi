@@ -16,7 +16,7 @@
 > ohgi — pass it a tree, it opens as a fan.
 > Concept: symmetria — part and whole in balance.
 
-状態：開発中（非公開）です。名前は候補「ohgi × symmetria」の叩き台で、決定ではありません。
+状態：npm に @taisukey/ohgi として公開済みです。名前は候補「ohgi × symmetria」の叩き台で、決定ではありません。
 
 ## 例
 
