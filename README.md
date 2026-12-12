@@ -33,6 +33,8 @@ against it — that is [holon](https://github.com/taisukey/holon)'s seat.
 Status: published on npm as @taisukey/ohgi. "ohgi" is a working
 name, paired with the concept word symmetria.
 
+It also speaks the keifu grammar directly: `Ohgi.fromKeifu(data)` takes `{ nodes, edges }` exactly as keifu, keifu-tui and keifu-mcp speak it.
+
 ## Example
 
 A bicycle as a parts tree — groups, parts and quantities, built

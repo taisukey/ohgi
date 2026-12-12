@@ -823,5 +823,12 @@
     };
   }
 
-  global.Ohgi = { render: render, layout: layout, fromEdges: fromEdges, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.9.0" };
+  /* keifu grammar in, tree out: data { nodes, edges } exactly as
+     keifu / keifu-tui / keifu-mcp speak it. Same steel. */
+  function fromKeifu(data) {
+    if (!data || !data.nodes || !data.edges) throw new Error("ohgi.fromKeifu: needs { nodes, edges }");
+    return fromEdges(data.nodes, data.edges);
+  }
+
+  global.Ohgi = { render: render, layout: layout, fromKeifu: fromKeifu, fromEdges: fromEdges, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.9.0" };
 })(typeof window !== "undefined" ? window : this);

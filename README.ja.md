@@ -18,6 +18,8 @@
 
 状態：npm に @taisukey/ohgi として公開済みです。名前は候補「ohgi × symmetria」の叩き台で、決定ではありません。
 
+keifu の文法もそのまま受け取ります。`Ohgi.fromKeifu(data)` は keifu／keifu-tui／keifu-mcp と同じ `{ nodes, edges }` を受け取ります。
+
 ## 例
 
 自転車を部品のツリーとして描いたもの——グループ・部品・個数を `fromEdges` で組み立てています（リーフの重みは経路の個数の積：スポークは1輪28本、ブレーキパッドは4枚、ペダルは2つ）。
