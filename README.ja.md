@@ -145,15 +145,7 @@ ohgi が意図的に入れないもの——仕様のもう半分です：
 
 ## ロゴ
 
-役割分担は 2026-12-07 に決定。**B の折り扇が看板**（上の図。E はその文字つきの形）——骨が層、開く角度が構成比です。**A の全円サンバーストがアイコン**——16px でも残り、扇の骨が潰れる小さい場所を担います。D は A をアプリアイコンのタイルに収めた形です。
-
-<p>
-  <img src="assets/logo-a-sunburst.svg" alt="A — 全円サンバーストのアイコン" width="120">
-  <img src="assets/logo-d-appicon.svg" alt="D — アプリアイコンのタイル" width="120">
-  <img src="assets/logo-e-wordmark.svg" alt="E — ワードマーク" width="240">
-</p>
-
-墨と紙に、強い色は朱 `#e8481f` の1色。A には暗い地用も `assets/` にあります。
+マークとその規則は [docs/logo.md](docs/logo.md) にあります。
 
 ## 一家
 
