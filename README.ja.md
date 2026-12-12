@@ -164,6 +164,10 @@ ohgi が意図的に入れないもの——仕様のもう半分です：
 - ohgi — 同じ木のサンバースト／icicle 表示 （この repo）
 - [holon](https://github.com/taisukey/holon) — どの部分も全体になれる木の探索
 
+何でも描ける汎用チャートライブラリではなく、職人の道具箱です。
+道具ごとに仕事が決まっていて、鋼（文法）は同じで、刃を1本足しても
+他の刃は重くなりません。
+
 ## ライセンス
 
 MIT です。[LICENSE](LICENSE) をご覧ください。貢献も歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md) を、アクセシビリティについては [ACCESSIBILITY.md](ACCESSIBILITY.md) をご覧ください。
