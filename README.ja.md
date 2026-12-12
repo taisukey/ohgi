@@ -16,8 +16,6 @@
 > ohgi — pass it a tree, it opens as a fan.
 > Concept: symmetria — part and whole in balance.
 
-状態：npm に @taisukey/ohgi として公開済みです。名前は候補「ohgi × symmetria」の叩き台で、決定ではありません。
-
 keifu の文法もそのまま受け取ります。`Ohgi.fromKeifu(data)` は keifu／keifu-tui／keifu-mcp と同じ `{ nodes, edges }` を受け取ります。
 
 ## 例

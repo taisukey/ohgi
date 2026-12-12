@@ -30,9 +30,6 @@ against it — that is [holon](https://github.com/taisukey/holon)'s seat.
 > ohgi — pass it a tree, it opens as a fan.
 > Concept: symmetria — part and whole in balance.
 
-Status: published on npm as @taisukey/ohgi. "ohgi" is a working
-name, paired with the concept word symmetria.
-
 It also speaks the keifu grammar directly: `Ohgi.fromKeifu(data)` takes `{ nodes, edges }` exactly as keifu, keifu-tui and keifu-mcp speak it.
 
 ## Example
