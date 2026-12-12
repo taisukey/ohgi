@@ -9,6 +9,11 @@
 A sunburst viewer for the composition of a tree — pass it a tree,
 it opens as a fan.
 
+**ohgi's seat in the family: the whole at a glance.** It answers
+"what is this tree made of, and where does it bulge?" in one static
+picture. For drilling in — making one part the whole and re-measuring
+against it — that is [holon](https://github.com/taisukey/holon)'s seat.
+
 **A dependency-free sunburst chart library in a single file** — the same tree also draws as an icicle chart.
 
 - **One file, 11.0 KB gzip** (`ohgi.js`, 39.0 KB raw) — one call,
