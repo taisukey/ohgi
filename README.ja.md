@@ -158,6 +158,7 @@ ohgi が意図的に入れないもの——仕様のもう半分です：
 - [keifu](https://github.com/taisukey/keifu) — ブラウザの 2D、読むため
 - [keifu-3d](https://github.com/taisukey/keifu-3d) — 3D、眺めるため
 - [keifu-tui](https://github.com/taisukey/keifu-tui) — ターミナル、シェルから確認するため
+- [keifu-mcp](https://github.com/taisukey/keifu-mcp) — MCP、エージェントが系譜へ質問するため
 - ohgi — 同じ木のサンバースト／icicle 表示 （この repo）
 - [holon](https://github.com/taisukey/holon) — どの部分も全体になれる木の探索
 
