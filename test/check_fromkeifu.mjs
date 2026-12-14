@@ -1,5 +1,9 @@
 // fromKeifu checks: keifu grammar { nodes, edges } in, tree out.
-import { readFileSync } from "node:fs";
+// ohgi loads from this repo; holon joins when its sibling clone
+// is present (~/muse-work/holon on the M1), else ohgi runs alone.
+import { readFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 import vm from "node:vm";
 import assert from "node:assert";
 
@@ -10,9 +14,10 @@ function load(path, globalName) {
   vm.runInContext(readFileSync(path, "utf8"), sandbox);
   return sandbox[globalName] || sandbox.module.exports;
 }
-const home = process.env.HOME;
-const Ohgi = load(home + "/muse-work/ohgi/ohgi.js", "Ohgi");
-const Holon = load(home + "/muse-work/holon/holon.js", "Holon");
+const here = dirname(fileURLToPath(import.meta.url));
+const Ohgi = load(join(here, "..", "ohgi.js"), "Ohgi");
+const holonPath = join(process.env.HOME, "muse-work", "holon", "holon.js");
+const Holon = existsSync(holonPath) ? load(holonPath, "Holon") : null;
 
 const data = {
   nodes: [
@@ -25,7 +30,7 @@ const data = {
     { from: "pst", to: "clip", qty: 2 }, { from: "crk", to: "clip", qty: 2 }
   ]
 };
-for (const [name, api] of [["ohgi", Ohgi], ["holon", Holon]]) {
+for (const [name, api] of [["ohgi", Ohgi], ["holon", Holon]].filter(([, api]) => api)) {
   const tree = api.fromKeifu(data);
   assert.equal(tree.name, "Project", name + " root");
   const eng = tree.children[0];

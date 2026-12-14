@@ -17,10 +17,41 @@
 
   function weightOf(node) {
     var ch = node.children || [];
-    if (!ch.length) return typeof node.value === "number" ? Math.max(node.value, 0) : 1;
+    if (!ch.length) return typeof node.value === "number" && isFinite(node.value) ? Math.max(node.value, 0) : 1;
     var s = 0;
     for (var i = 0; i < ch.length; i++) s += weightOf(ch[i]);
     return s;
+  }
+
+  /* Reject malformed trees by name instead of drawing lies:
+     non-object nodes, non-array children, non-finite values,
+     and reference cycles (a shared subtree object counts). */
+  function checkTree(root, who) {
+    if (!root || typeof root !== "object")
+      throw new Error("ohgi." + who + ": needs a tree object");
+    var seen = typeof WeakMap !== "undefined" ? new WeakMap() : [], stack = [root];
+    while (stack.length) {
+      var n = stack.pop();
+      if (!n || typeof n !== "object")
+        throw new Error("ohgi." + who + ": node is not an object");
+      var dup = seen.get ? seen.get(n) : seen.indexOf(n) >= 0;
+      if (dup)
+        throw new Error("ohgi." + who + ": cycle or shared subtree in tree at \"" + (n.name || "?") + "\"");
+      if (seen.set) seen.set(n, 1); else seen.push(n);
+      if (n.value != null && (typeof n.value !== "number" || !isFinite(n.value)))
+        throw new Error("ohgi." + who + ": value of \"" + (n.name || "?") + "\" is not a finite number");
+      if (n.children != null) {
+        if (Object.prototype.toString.call(n.children) !== "[object Array]")
+          throw new Error("ohgi." + who + ": children of \"" + (n.name || "?") + "\" is not an array");
+        for (var i = 0; i < n.children.length; i++) stack.push(n.children[i]);
+      }
+    }
+    return root;
+  }
+  function tooDeep(who, e) {
+    if (e && e.name === "RangeError")
+      throw new Error("ohgi." + who + ": tree is too deep to walk");
+    throw e;
   }
 
   function maxDepth(node, d) {
@@ -29,28 +60,40 @@
     return m;
   }
 
-  /* Flatten a tree into segments with angles (radians, -PI/2 start). */
+  /* Flatten a tree into segments with angles (radians, -PI/2 start).
+     Weights are weighed once into a cache: recomputing subtree
+     weights per node made deep trees quadratic. */
   function layout(root) {
-    var segs = [];
-    var total = weightOf(root);
+    checkTree(root, "layout");
+    var cache = typeof WeakMap !== "undefined" ? new WeakMap() : null;
+    function weigh(node) {
+      if (cache && cache.get(node) != null) return cache.get(node);
+      var ch = node.children || [], w;
+      if (!ch.length) w = typeof node.value === "number" ? Math.max(node.value, 0) : 1;
+      else { w = 0; for (var i = 0; i < ch.length; i++) w += weigh(ch[i]); }
+      if (cache) cache.set(node, w);
+      return w;
+    }
+    var segs = [], total;
     function walk(node, depth, a0, a1, branch) {
-      var ch = node.children || [];
+      var ch = node.children || [], w = weigh(node);
       if (depth > 0) {
-        segs.push({ node: node, name: node.name, depth: depth,
-                    a0: a0, a1: a1, branch: branch,
-                    weight: weightOf(node),
-                    share: total > 0 ? weightOf(node) / total : 0 });
+        segs.push({ node: node, name: node.name == null ? "" : node.name, depth: depth,
+                    a0: a0, a1: a1, branch: branch, weight: w,
+                    share: total > 0 ? w / total : 0 });
       }
       var a = a0;
-      var w = weightOf(node);
       for (var i = 0; i < ch.length; i++) {
-        var span = w > 0 ? (a1 - a0) * weightOf(ch[i]) / w : 0;
+        var span = w > 0 ? (a1 - a0) * weigh(ch[i]) / w : 0;
         walk(ch[i], depth + 1, a, a + span, depth === 0 ? i : branch);
         a += span;
       }
     }
-    walk(root, 0, -Math.PI / 2, Math.PI * 1.5, -1);
-    return { segments: segs, total: total, depth: maxDepth(root, 0) };
+    try {
+      total = weigh(root);
+      walk(root, 0, -Math.PI / 2, Math.PI * 1.5, -1);
+      return { segments: segs, total: total, depth: maxDepth(root, 0) };
+    } catch (e) { tooDeep("layout", e); }
   }
 
   function fromEdges(nodes, edges, rootId) {
@@ -59,20 +102,34 @@
     else for (k in nodes) if (nodes.hasOwnProperty(k)) list.push({ id: k, label: nodes[k].label || nodes[k].name, name: nodes[k].name, img: nodes[k].img, href: nodes[k].href, note: nodes[k].note });
     for (i = 0; i < list.length; i++) {
       var s = list[i];
+      if (s == null || s.id == null || s.id === "")
+        throw new Error("ohgi.fromEdges: node without id at index " + i);
+      if (info[s.id])
+        throw new Error("ohgi.fromEdges: duplicate node id \"" + s.id + "\"");
       info[s.id] = { id: s.id, name: s.label || s.name || String(s.id), img: s.img, href: s.href, note: s.note };
     }
     var childrenOf = {}, hasParent = {}, j, e;
     for (j = 0; j < edges.length; j++) {
       e = edges[j];
-      var from = e.from || e[0], to = e.to || e[1], qty = e.qty != null ? e.qty : (e[2] != null ? e[2] : 1);
-      if (!info[from] || !info[to]) continue;
+      var from = e.from != null ? e.from : e[0], to = e.to != null ? e.to : e[1],
+          qty = e.qty != null ? e.qty : (e[2] != null ? e[2] : 1);
+      if (!info[from] || !info[to])
+        throw new Error("ohgi.fromEdges: edge references unknown node \"" + (!info[from] ? from : to) + "\"");
+      qty = +qty;
+      if (!isFinite(qty) || qty < 0)
+        throw new Error("ohgi.fromEdges: qty on edge \"" + from + "\" -> \"" + to + "\" is not a finite, non-negative number");
       (childrenOf[from] || (childrenOf[from] = [])).push({ id: to, qty: qty });
       hasParent[to] = true;
     }
     /* Fresh node per occurrence (a shared child appears once per
        parent, with its own path product). Cycles are reported.
-       Leaf weight = product of quantities along the path. */
+       Leaf weight = product of quantities along the path. Shared
+       parts multiply occurrences, so the build is capped: a deep
+       diamond of shared subassemblies would otherwise explode. */
+    var built = 0;
     function build(id, acc, path) {
+      if (++built > 200000)
+        throw new Error("ohgi.fromEdges: shared parts expand past 200000 nodes; split the tree or raise the cap in code");
       if (path[id]) throw new Error("ohgi.fromEdges: cycle detected at \"" + id + "\"");
       path[id] = true;
       var base = info[id], node = { id: base.id, name: base.name }, ch = childrenOf[id] || [], c;
@@ -105,12 +162,19 @@
      leaves only. CSV header optional. */
 
   function fromRows(rows) {
+    if (!rows || !rows.length) throw new Error("ohgi.fromRows: no rows");
     var byId = {}, order = [], i, r, n;
     for (i = 0; i < rows.length; i++) {
-      r = rows[i]; if (r == null || r.id == null || r.id === "") continue;
-      if (byId[String(r.id)]) continue; /* duplicate id: first row wins */
+      r = rows[i];
+      if (r == null || r.id == null || r.id === "")
+        throw new Error("ohgi.fromRows: row without id at index " + i);
+      if (byId[String(r.id)]) continue; /* duplicate id: first row wins (documented) */
       n = { id: String(r.id), name: r.name || r.label || String(r.id), children: [] };
-      if (r.value != null && r.value !== "") n.value = +r.value;
+      if (r.value != null && r.value !== "") {
+        n.value = +r.value;
+        if (!isFinite(n.value) || n.value < 0)
+          throw new Error("ohgi.fromRows: value of \"" + r.id + "\" is not a finite, non-negative number");
+      }
       if (r.img) n.img = r.img;
       if (r.href) n.href = r.href;
       if (r.note) n.note = r.note;
@@ -119,8 +183,13 @@
     var roots = [];
     for (i = 0; i < order.length; i++) {
       r = order[i]; n = byId[String(r.id)];
-      var par = (r.parent == null || r.parent === "") ? null : byId[String(r.parent)];
-      if (par && par !== n) par.children.push(n); else roots.push(n);
+      if (r.parent == null || r.parent === "") { roots.push(n); continue; }
+      if (String(r.parent) === n.id)
+        throw new Error("ohgi.fromRows: \"" + r.id + "\" is its own parent");
+      var par = byId[String(r.parent)];
+      if (!par)
+        throw new Error("ohgi.fromRows: parent \"" + r.parent + "\" of \"" + r.id + "\" not found");
+      par.children.push(n);
     }
     function prune(node) {
       if (!node.children) return;
@@ -166,6 +235,9 @@
       for (i = 0; i < grid[0].length; i++) if (HEADER_NAMES[grid[0][i].replace(/^\s+|\s+$/g, "").toLowerCase()]) matches++;
       if (matches >= 2) {
         head = []; for (i = 0; i < grid[0].length; i++) head.push(grid[0][i].replace(/^\s+|\s+$/g, "").toLowerCase());
+        for (i = 0; i < head.length; i++)
+          if (head[i] && head.indexOf(head[i]) !== i)
+            throw new Error("ohgi.fromCSV: duplicate header column \"" + head[i] + "\"");
         start = 1;
       }
     }
@@ -176,6 +248,8 @@
     }
     for (i = start; i < grid.length; i++) {
       r = grid[i];
+      if (r.length > (head ? head.length : 7))
+        throw new Error("ohgi.fromCSV: row " + (i + 1) + " has more cells than the header");
       out.push({
         id: col(r, ["id", "code"], 0),
         parent: col(r, ["parent", "parent_id", "parentid"], 1),
@@ -228,20 +302,32 @@
       }
       out.push(mergeTrees(ak, bKids[i]));
     }
-    for (i = 0; i < aKids.length; i++) {
-      if (!used[i]) {
-        var pos = Math.min(i, out.length);
-        out.splice(pos, 0, markGone(aKids[i]));
+    /* Ghosts splice into an internal B node. Into a B leaf they
+       would replace its value with the gone sum and draw the
+       part as hollow though it still exists, so a leaf keeps
+       its value and only counts the removed places. */
+    if (bKids.length) {
+      for (i = 0; i < aKids.length; i++) {
+        if (!used[i]) {
+          var pos = Math.min(i, out.length);
+          out.splice(pos, 0, markGone(aKids[i]));
+        }
       }
+    } else if (aKids.length) {
+      b._removedKids = aKids.length;
     }
     if (out.length) b.children = out; else delete b.children;
     return b;
   }
   function diffTrees(a, b) {
-    var tree = mergeTrees(cloneTree(a), cloneTree(b));
+    checkTree(a, "diffTrees"); checkTree(b, "diffTrees");
+    var tree;
+    try { tree = mergeTrees(cloneTree(a), cloneTree(b)); }
+    catch (e) { tooDeep("diffTrees", e); }
     var summary = { added: 0, removed: 0, changed: 0 };
     (function count(n, isRoot, inChanged) {
       var deeper = inChanged;
+      if (n._removedKids) summary.removed += n._removedKids;
       if (!isRoot) {
         if (n._diff === "new") { summary.added++; return; }
         if (n._diff === "gone") { summary.removed++; return; }
@@ -259,6 +345,28 @@
   var MARK_GLYPH = { flag: "?", decided: "✓", rejected: "×" };
   var MARK_WORD = { flag: "要確認", decided: "決定", rejected: "却下" };
 
+  /* UI words. Japanese by default; pass options.strings to
+     override any subset (the English demos do). %s placeholders
+     fill in order. */
+  var DEFAULT_STRINGS = {
+    breakdown: "%s の内訳", back: "← ひとつ上へ戻る", backLabel: "ひとつ上へ戻る",
+    backShort: "戻る", openNode: "%s を開く", quickOpen: "部品ページを開く",
+    close: "閉じる", quickThumb: "すぐ見る",
+    added: "（追加）", removed: "（削除）",
+    diffSummary: "前版との差分：追加 %s ・ 削除 %s ・ 変更 %s",
+    removedPrev: "削除（前 %s）", changedNow: "今 %s（前 %s）",
+    markButton: "印", markCycle: "印を付け替える",
+    markCurrent: "（現在：%s）", markNone: "なし",
+    markTitle: "印を付け替える（なし→要確認→決定→却下）",
+    markTitleCurrent: "：現在は%s",
+    decisions: "決定リスト（%s件）",
+    exportCSV: "CSV で書き出す", exportJSON: "JSON で書き出す"
+  };
+  function fmt(tpl) {
+    var args = arguments, i = 1;
+    return String(tpl).replace(/%s/g, function () { return args[i++]; });
+  }
+
   function pathOf(root, target) {
     var path = [];
     (function walk(n, trail) {
@@ -275,6 +383,7 @@
     return pathOf(root, node).join("/");
   }
   function decisionList(tree, marks) {
+    checkTree(tree, "decisionList");
     marks = marks || {};
     var total = weightOf(tree), rows = [];
     (function walk(n, trail) {
@@ -292,7 +401,7 @@
     var out = ["key,name,path,mark,share"];
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
-      out.push([q(r.key), q(r.name), q(r.path), r.mark, r.share.toFixed(4)].join(","));
+      out.push([q(r.key), q(r.name), q(r.path), r.mark, (isFinite(r.share) ? r.share : 0).toFixed(4)].join(","));
     }
     return out.join("\n") + "\n";
   }
@@ -327,15 +436,26 @@
   function pct(x) { if (!isFinite(x)) x = 0; return (x * 100).toFixed(1).replace(/\.0$/, "") + "%"; }
 
   function render(target, data, options) {
+    checkTree(data, "render");
+    if (options && options.diff) checkTree(options.diff, "render");
     options = options || {};
-    var size = options.size || 560;
-    var palette = options.palette || DEFAULT_PALETTE;
+    var size = options.size > 0 && isFinite(options.size) ? options.size : 560;
+    var palette = options.palette && options.palette.length ? options.palette : DEFAULT_PALETTE;
     var mono = !!options.monochrome;
-    var fontSize = options.fontSize || 12;
+    var fontSize = options.fontSize > 0 && isFinite(options.fontSize) ? options.fontSize : 12;
     var showLegend = options.legend !== false;
     var mode = options.mode === "icicle" ? "icicle" : "fan";
+    var strings = {}, sk;
+    for (sk in DEFAULT_STRINGS) strings[sk] = DEFAULT_STRINGS[sk];
+    if (options.strings) for (sk in options.strings) strings[sk] = options.strings[sk];
+    var markWord = options.strings && options.strings.markWords ? options.strings.markWords : MARK_WORD;
 
     var root = data;
+    (function fillNames(n) {
+      if (n.name == null) n.name = "";
+      var ch = n.children || [];
+      for (var i = 0; i < ch.length; i++) fillNames(ch[i]);
+    })(root);
     var diffSummary = null;
     if (options.diff) {
       var dres = diffTrees(options.diff, data);
@@ -386,25 +506,35 @@
       }
       var brow = mkEl("div");
       brow.style.cssText = "display:flex;gap:8px;margin-top:10px;";
+      /* href allowlist: control characters are stripped before
+         judging, so "java\nscript:" cannot slip past. Relative
+         links and http/https/mailto pass; the rest get no button. */
+      var safeHref = null;
       if (node.href) {
+        var cleaned = String(node.href).replace(/[\u0000-\u0020\u007f]/g, "");
+        if (/^(https?:|mailto:)/i.test(cleaned) || !/^[a-z][a-z0-9+.-]*:/i.test(cleaned)) safeHref = cleaned;
+      }
+      if (safeHref) {
         var a = mkEl("a");
-        a.href = node.href; a.textContent = "部品ページを開く";
+        a.href = safeHref; a.textContent = strings.quickOpen;
         a.style.cssText = "background:#151516;color:#f7f7f8;padding:7px 12px;border-radius:6px;text-decoration:none;font-size:13px;";
         brow.appendChild(a);
       }
       var cl = mkEl("button");
-      cl.textContent = "閉じる";
+      cl.textContent = strings.close;
       cl.style.cssText = "padding:7px 12px;font-size:13px;";
       cl.addEventListener("click", function () { quick.style.display = "none"; });
       brow.appendChild(cl);
       card.appendChild(brow);
       quick.appendChild(card);
       quick.style.display = "flex";
+      if (cl.focus) cl.focus();
     }
     quick.addEventListener("click", function (e) { if (e.target === quick) quick.style.display = "none"; });
-    document.addEventListener("keydown", function (ev) {
+    function onKeydown(ev) {
       if (ev.keyCode === 27 && quick.style.display !== "none") quick.style.display = "none";
-    });
+    }
+    document.addEventListener("keydown", onKeydown);
 
     function download(name, text, type) {
       var blob = new Blob([text], { type: type });
@@ -417,10 +547,12 @@
     function backRect(rb) {
       rb.style.cursor = "pointer";
       rb.setAttribute("tabindex", "0");
+      rb.setAttribute("role", "button");
+      rb.setAttribute("aria-label", strings.backLabel);
       var back = function () { var par = parentOf(focusNode); if (par) setFocus(par); };
       rb.addEventListener("click", back);
       rb.addEventListener("keydown", function (ev) { if (ev.keyCode === 13 || ev.keyCode === 32) { ev.preventDefault(); back(); } });
-      var rh = el("title", {}, rb); rh.textContent = "戻る";
+      var rh = el("title", {}, rb); rh.textContent = strings.backShort;
     }
     function parentOf(node) {
       var found = null;
@@ -492,7 +624,7 @@
           }
           var title = el("title", {}, r);
           title.textContent = seg.name + " — " + pct(seg.weight / lay.total) +
-            (seg.node._diff === "new" ? "（追加）" : seg.node._diff === "gone" ? "（削除）" : "");
+            (seg.node._diff === "new" ? strings.added : seg.node._diff === "gone" ? strings.removed : "");
           var textLen = seg.name.length * fontSize * 0.62;
           if (seg.node._diff !== "gone" && w >= textLen + 14 && bandH >= fontSize + 8) {
             var tx = el("text", { x: x + 7, y: y + bandH / 2 + fontSize * 0.35,
@@ -553,7 +685,7 @@
           }
           var title = el("title", {}, r);
           title.textContent = seg.name + " — " + pct(seg.weight / lay.total) +
-            (seg.node._diff === "new" ? "（追加）" : seg.node._diff === "gone" ? "（削除）" : "");
+            (seg.node._diff === "new" ? strings.added : seg.node._diff === "gone" ? strings.removed : "");
           /* Labels use real vertical writing (writing-mode);
              length is estimated per character (approximate). */
           var estH = seg.name.length * (fontSize + 2);
@@ -612,7 +744,7 @@
           }
           var title = el("title", {}, p);
           title.textContent = seg.name + " — " + pct(seg.weight / lay.total) +
-            (seg.node._diff === "new" ? "（追加）" : seg.node._diff === "gone" ? "（削除）" : "");
+            (seg.node._diff === "new" ? strings.added : seg.node._diff === "gone" ? strings.removed : "");
           /* label: tangential, only when the arc can hold the text */
           var mid = (seg.a0 + seg.a1) / 2, rm = (rIn + rOut) / 2;
           var arcLen = rm * (seg.a1 - seg.a0);
@@ -685,13 +817,12 @@
         if (diffSummary) {
           var sum = mkEl("div");
           sum.style.cssText = "font-weight:600;margin-bottom:6px;";
-          sum.textContent = "前版との差分：追加 " + diffSummary.added +
-            " ・ 削除 " + diffSummary.removed + " ・ 変更 " + diffSummary.changed;
+          sum.textContent = fmt(strings.diffSummary, diffSummary.added, diffSummary.removed, diffSummary.changed);
           legend.appendChild(sum);
         }
         var head = mkEl("div");
         head.style.cssText = "font-weight:600;margin-bottom:6px;";
-        head.textContent = focusNode.name + " の内訳";
+        head.textContent = fmt(strings.breakdown, focusNode.name);
         legend.appendChild(head);
         var ch = (focusNode.children || []).slice();
         var totalW = weightOf(focusNode);
@@ -711,14 +842,15 @@
             var pc = mkEl("span");
             pc.style.cssText = "margin-left:auto;color:#55555c;";
             if (diffSummary && child._diff === "gone") {
-              pc.textContent = "削除（前 " + pct(focusNode._prevTotal ? weightOf(child) / focusNode._prevTotal : 0) + "）";
+              pc.textContent = fmt(strings.removedPrev, pct(focusNode._prevTotal ? weightOf(child) / focusNode._prevTotal : 0));
               row.style.opacity = "0.6";
             } else if (diffSummary && child._diff === "changed") {
-              pc.textContent = "今 " + pct(focusNode._totalB ? (child._totalB || 0) / focusNode._totalB : 0) + "（前 " +
-                pct(focusNode._prevTotal ? (child._prevTotal || 0) / focusNode._prevTotal : 0) + "）";
+              pc.textContent = fmt(strings.changedNow,
+                pct(focusNode._totalB ? (child._totalB || 0) / focusNode._totalB : 0),
+                pct(focusNode._prevTotal ? (child._prevTotal || 0) / focusNode._prevTotal : 0));
             } else if (diffSummary) {
               pc.textContent = pct(weightOf(child) / totalW) +
-                (child._diff === "new" ? "（追加）" : "");
+                (child._diff === "new" ? strings.added : "");
             } else {
               pc.textContent = pct(weightOf(child) / totalW);
             }
@@ -726,7 +858,7 @@
             if (child.img) {
               var th = mkEl("img");
               th.src = child.img; th.alt = "";
-              th.title = "すぐ見る";
+              th.title = strings.quickThumb;
               th.style.cssText = "flex:none;width:30px;height:30px;object-fit:contain;border:1px solid #e2e2e6;border-radius:5px;background:#fff;padding:2px;cursor:pointer;";
               (function (node) { th.addEventListener("click", function (ev) { ev.stopPropagation(); openQuick(node); }); })(child);
               row.appendChild(th);
@@ -736,9 +868,9 @@
               var mv3 = marks[keyFor(child)];
               var mb = mkEl("button");
               mb.type = "button";
-              mb.setAttribute("aria-label", "印を付け替える" + (mv3 ? "（現在：" + MARK_WORD[mv3] + "）" : "（現在：なし）"));
-              mb.textContent = mv3 ? MARK_GLYPH[mv3] : "印";
-              mb.title = "印を付け替える（なし→要確認→決定→却下）" + (mv3 ? "：現在は" + MARK_WORD[mv3] : "");
+              mb.setAttribute("aria-label", strings.markCycle + fmt(strings.markCurrent, mv3 ? markWord[mv3] : strings.markNone));
+              mb.textContent = mv3 ? MARK_GLYPH[mv3] : strings.markButton;
+              mb.title = strings.markTitle + (mv3 ? fmt(strings.markTitleCurrent, markWord[mv3]) : "");
               mb.style.cssText = "flex:none;cursor:pointer;margin-left:10px;padding:0 7px;" +
                 "border:1px solid " + (mv3 === "flag" ? "#e8481f" : "#c9c9ce") + ";border-radius:8px;font-size:11px;" +
                 (mv3 === "flag" ? "color:#e8481f;font-weight:700;" : mv3 ? "color:#151516;" : "color:#8a8a90;");
@@ -747,15 +879,29 @@
               })(child);
               row.appendChild(mb);
             }
-            if ((child.children || []).length) row.addEventListener("click", function () { setFocus(child); });
+            if ((child.children || []).length) {
+              row.addEventListener("click", function () { setFocus(child); });
+              row.setAttribute("tabindex", "0");
+              row.setAttribute("role", "button");
+              row.setAttribute("aria-label", fmt(strings.openNode, child.name));
+              row.addEventListener("keydown", function (ev) {
+                if (ev.keyCode === 13 || ev.keyCode === 32) { ev.preventDefault(); setFocus(child); }
+              });
+            }
             legend.appendChild(row);
           })(ch[i], i);
         }
         if (focusNode !== root) {
           var up = mkEl("div");
           up.style.cssText = "margin-top:8px;color:#55555c;cursor:pointer;";
-          up.textContent = "← ひとつ上へ戻る";
-          up.addEventListener("click", function () { var p = parentOf(focusNode); if (p) setFocus(p); });
+          up.textContent = strings.back;
+          up.setAttribute("tabindex", "0");
+          up.setAttribute("role", "button");
+          var goUp = function () { var p = parentOf(focusNode); if (p) setFocus(p); };
+          up.addEventListener("click", goUp);
+          up.addEventListener("keydown", function (ev) {
+            if (ev.keyCode === 13 || ev.keyCode === 32) { ev.preventDefault(); goUp(); }
+          });
           legend.appendChild(up);
         }
         if (marks) {
@@ -763,14 +909,14 @@
           if (drows.length) {
             var dh = mkEl("div");
             dh.style.cssText = "font-weight:600;margin:12px 0 6px;";
-            dh.textContent = "決定リスト（" + drows.length + "件）";
+            dh.textContent = fmt(strings.decisions, drows.length);
             legend.appendChild(dh);
             drows.forEach(function (r) {
               var dr = mkEl("div");
               dr.style.cssText = "display:flex;gap:8px;align-items:baseline;padding:2px 0;";
               var dn = mkEl("span"); dn.textContent = r.name;
               var dm = mkEl("span");
-              dm.textContent = MARK_GLYPH[r.mark] + " " + MARK_WORD[r.mark];
+              dm.textContent = MARK_GLYPH[r.mark] + " " + markWord[r.mark];
               if (r.mark === "flag") { dm.style.color = "#e8481f"; dm.style.fontWeight = "700"; }
               var dp = mkEl("span");
               dp.style.cssText = "margin-left:auto;color:#55555c;";
@@ -780,8 +926,8 @@
             });
             var brow = mkEl("div");
             brow.style.cssText = "margin-top:8px;display:flex;gap:8px;";
-            [["CSV で書き出す", "ohgi-decisions.csv", "text/csv", function () { return marksToCSV(decisionList(root, marks)); }],
-             ["JSON で書き出す", "ohgi-decisions.json", "application/json", function () { return JSON.stringify(decisionList(root, marks), null, 2); }]].forEach(function (spec) {
+            [[strings.exportCSV, "ohgi-decisions.csv", "text/csv", function () { return marksToCSV(decisionList(root, marks)); }],
+             [strings.exportJSON, "ohgi-decisions.json", "application/json", function () { return JSON.stringify(decisionList(root, marks), null, 2); }]].forEach(function (spec) {
               var b = mkEl("button"); b.textContent = spec[0];
               b.addEventListener("click", function () { download(spec[1], spec[3](), spec[2]); });
               brow.appendChild(b);
@@ -806,8 +952,11 @@
       return INK;
     }
 
+    var destroyed = false;
     function setFocus(node) {
+      if (destroyed) return;
       focusNode = node;
+      svg.setAttribute("aria-label", node === root ? root.name : root.name + " / " + node.name);
       draw();
       if (typeof options.onFocus === "function") options.onFocus(node);
     }
@@ -816,9 +965,13 @@
 
     return {
       focus: setFocus,
-      back: function () { var p = parentOf(focusNode); if (p) setFocus(p); },
-      toSVG: function () { return new XMLSerializer().serializeToString(svg); },
-      destroy: function () { target.innerHTML = ""; },
+      back: function () { if (destroyed) return; var p = parentOf(focusNode); if (p) setFocus(p); },
+      toSVG: function () { return destroyed ? "" : new XMLSerializer().serializeToString(svg); },
+      destroy: function () {
+        destroyed = true;
+        document.removeEventListener("keydown", onKeydown);
+        target.innerHTML = "";
+      },
       layout: layout(root)
     };
   }

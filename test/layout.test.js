@@ -132,5 +132,64 @@ eq("marksToCSV head", Ohgi.marksToCSV(dlist).split("\n")[0], "key,name,path,mark
   var one = Ohgi.layout({ name: "R", children: [{ name: "only", value: 5 }] });
   eq("single child full span", +(one.segments[0].a1 - one.segments[0].a0).toFixed(6), +(Math.PI * 2).toFixed(6));
 
+  // Inspection round 2026-12-15: silent drops become named errors
+  function throws(name, fn, re) {
+    var ok = false;
+    try { fn(); } catch (e) { ok = re.test(e.message); }
+    eq(name, ok, true);
+  }
+  throws("fromEdges unknown node", function () {
+    Ohgi.fromEdges([{ id: "r" }], [{ from: "r", to: "ghost" }]);
+  }, /unknown node/);
+  eq("fromEdges id 0", Ohgi.fromEdges([{ id: 0, name: "Z" }, { id: 1, name: "O" }],
+    [{ from: 0, to: 1, qty: 3 }]).children[0].value, 3);
+  throws("fromEdges dup node id", function () {
+    Ohgi.fromEdges([{ id: "r" }, { id: "r" }], []);
+  }, /duplicate node id/);
+  throws("fromEdges NaN qty", function () {
+    Ohgi.fromEdges([{ id: "r" }, { id: "a" }], [{ from: "r", to: "a", qty: "x" }]);
+  }, /qty/);
+  throws("fromRows missing id", function () {
+    Ohgi.fromRows([{ parent: "", name: "NoId" }]);
+  }, /without id/);
+  throws("fromRows missing parent", function () {
+    Ohgi.fromRows([{ id: "a", parent: "ghost", name: "A" }]);
+  }, /not found/);
+  throws("fromRows empty", function () { Ohgi.fromRows([]); }, /no rows/);
+  throws("fromCSV extra cells", function () {
+    Ohgi.fromCSV("id,parent,name,value\nr,,R,\na,r,A,3,EXTRA\n");
+  }, /more cells/);
+  throws("fromCSV dup header", function () {
+    Ohgi.fromCSV("id,id,name,value\nr,X,R,\n");
+  }, /duplicate header/);
+  throws("diffTrees null", function () { Ohgi.diffTrees(null, { name: "b" }); }, /needs a tree/);
+  throws("layout cyclic", function () {
+    var t = { name: "r", children: [] }; t.children.push(t); Ohgi.layout(t);
+  }, /cycle or shared/);
+  throws("layout children not array", function () {
+    Ohgi.layout({ name: "r", children: "nope" });
+  }, /not an array/);
+  throws("layout NaN value", function () {
+    Ohgi.layout({ name: "r", children: [{ name: "a", value: NaN }] });
+  }, /finite/);
+  // diff: a part that became a leaf keeps its B value; removed
+  // places are counted, ghosts do not hollow it out
+  var dl = Ohgi.diffTrees(
+    { name: "root", children: [{ name: "x", children: [{ name: "x1", value: 6 }, { name: "x2", value: 4 }] }] },
+    { name: "root", children: [{ name: "x", value: 5 }, { name: "y", value: 5 }] });
+  eq("diff leaf total", Ohgi.layout(dl.tree).total, 10);
+  eq("diff leaf summary", [dl.summary.added, dl.summary.removed, dl.summary.changed], [1, 2, 1]);
+  // shared-part expansion is capped by name, not by OOM
+  throws("fromEdges expansion cap", function () {
+    var nodes = [{ id: "n0" }], edges = [], i;
+    for (i = 1; i <= 22; i++) {
+      nodes.push({ id: "a" + i }, { id: "b" + i }, { id: "n" + i });
+      var p = i === 1 ? "n0" : "n" + (i - 1);
+      edges.push({ from: p, to: "a" + i }, { from: p, to: "b" + i },
+                 { from: "a" + i, to: "n" + i }, { from: "b" + i, to: "n" + i });
+    }
+    Ohgi.fromEdges(nodes, edges);
+  }, /expand past/);
+
 console.log(fail ? fail + " FAILURES (incl. M3)" : "all ok (incl. M3)");
 process.exit(fail ? 1 : 0);

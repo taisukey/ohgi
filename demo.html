@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="assets/logo-d-appicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ohgi — demo</title>
 <style>
@@ -18,6 +19,7 @@
 <body>
 <div class="col">
   <h1>ohgi <span style="color:#55555c;font-size:14px;">— 木を渡せば、扇に開く</span></h1>
+<p style="font-size:13px;"><a href="demo.en.html">English</a></p>
   <p class="lede">木構造の構成比を、中心から同心円状に広がる弧の角度で一望する表示。弧や右の内訳を押すと、その部分を中心に開き直す。中心を押すと戻る。</p>
 
   <h2>例1：エンジンASSYの構成（BOM形式：部品と個数から）</h2>
@@ -53,9 +55,9 @@
 var LABEL = { eng:"エンジンASSY", cyl:"シリンダー", head:"ヘッド", crk:"クランク",
   pst2:"ピストン φ52.5", rng:"リングセット", pin:"ピストンピン",
   pin2:"軽量ピン", cir:"サークリップ", rod:"コンロッド", gsk:"ガスケット" };
-var IMG = { eng:"demo-img/eng.svg", cyl:"demo-img/cyl.svg", head:"demo-img/head.svg", crk:"demo-img/crk.svg",
-  pst2:"demo-img/pst.svg", rng:"demo-img/rng.svg", pin:"demo-img/pin.svg", pin2:"demo-img/pin.svg",
-  cir:"demo-img/cir.svg", rod:"demo-img/rod.svg", gsk:"demo-img/gsk.svg" };
+var IMG = { eng:"img/engine.svg", cyl:"img/case.svg", head:"img/head.svg", crk:"img/crank.svg",
+  pst2:"img/piston.svg", rng:"img/ring.svg", pin:"img/pin.svg", pin2:"img/pin.svg",
+  cir:"img/circlip.svg", rod:"img/conrod.svg", gsk:"img/gasket.svg" };
 var nodes = {}; Object.keys(LABEL).forEach(function(k){ nodes[k] = { label: LABEL[k], img: IMG[k] }; });
 var edges = [
   ["eng","cyl",1],["eng","head",1],["eng","crk",1],["eng","gsk",1],

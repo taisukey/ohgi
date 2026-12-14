@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="assets/logo-d-appicon.svg">
+<title>ohgi \u2014 photo BOM</title>
+<style>
+  body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; margin: 24px; color: #151516; background: #fff; }
+  h1 { font-size: 20px; } h2 { font-size: 16px; margin-top: 36px; }
+  .note { color: #55555c; font-size: 13px; max-width: 44em; }
+</style>
+</head>
+<body>
+<h1>ohgi \u2014 photo BOM</h1>
+<p style="font-size:13px;"><a href="demo-photo.html">日本語</a></p>
+<p class="note">Each node carries img / href / note. Click a thumbnail in the breakdown, or the centre photo, to open the quick view (the photo is framed whole, never cropped). The fan\u2019s centre shows the focused part\u2019s photo.</p>
+
+<h2>Fan</h2>
+<div id="fan"></div>
+
+<h2>Icicle</h2>
+<div id="icicle"></div>
+
+<script src="ohgi.js"></script>
+<script>
+var EN_STRINGS = {
+  breakdown: "%s \u2014 breakdown", back: "\u2190 Back one level",
+  backLabel: "Back one level", backShort: "Back", openNode: "Open %s",
+  quickOpen: "Open part page", close: "Close", quickThumb: "Quick view",
+  added: " (added)", removed: " (removed)",
+  diffSummary: "Diff vs previous: %s added \u00b7 %s removed \u00b7 %s changed",
+  removedPrev: "Removed (was %s)", changedNow: "Now %s (was %s)",
+  markButton: "Mark", markCycle: "Cycle mark", markCurrent: " (now: %s)",
+  markNone: "none", markTitle: "Cycle mark (none \u2192 check \u2192 decided \u2192 rejected)",
+  markTitleCurrent: ": now %s", decisions: "Decision list (%s)",
+  exportCSV: "Export CSV", exportJSON: "Export JSON",
+  markWords: { flag: "check", decided: "decided", rejected: "rejected" }
+};
+  var tree = { name: "Engine assembly", img: "demo-img/engine.jpg", href: "#part-engine", note: "2-stroke single (sample data)", children: [
+    { name: "Cylinder", img: "img/case.svg", href: "#part-cylinder", children: [
+      { name: "Piston \u03c652", img: "demo-img/piston.jpg", href: "#part-piston", note: "Single ring, KT-compatible (provisional)", children: [
+        { name: "Ring set", value: 1, img: "demo-img/ring.jpg", href: "#part-ring", note: "For \u03c652, one ring" },
+        { name: "Piston pin", value: 1, img: "img/pin.svg", href: "#part-pin" },
+        { name: "Circlips", value: 2, img: "img/circlip.svg", href: "#part-circlip" } ] },
+      { name: "Gasket", value: 1, img: "demo-img/gasket.jpg", href: "#part-gasket" } ] },
+    { name: "Head", value: 3, img: "img/head.svg", href: "#part-head" },
+    { name: "Crankshaft", img: "demo-img/crank.jpg", href: "#part-crank", children: [
+      { name: "Connecting rod", value: 1, img: "demo-img/conrod.jpg", href: "#part-conrod" },
+      { name: "Bearings", value: 2, img: "demo-img/bearing.jpg", href: "#part-bearing" } ] },
+    { name: "Crankcase", value: 4, img: "img/case.svg", href: "#part-case" } ] };
+  Ohgi.render(document.getElementById("fan"), tree, { size: 520, strings: EN_STRINGS });
+  Ohgi.render(document.getElementById("icicle"), tree, { mode: "icicle", size: 520, strings: EN_STRINGS });
+</script>
+</body>
+</html>

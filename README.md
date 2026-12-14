@@ -16,13 +16,13 @@ against it — that is [holon](https://github.com/taisukey/holon)'s seat.
 
 **A dependency-free sunburst chart library in a single file** — the same tree also draws as an icicle chart.
 
-- **One file, 11.0 KB gzip** (`ohgi.js`, 39.0 KB raw) — one call,
+- **One file, 13.3 KB gzip** (`ohgi.js`, 47.1 KB raw) — one call,
   no build step, no framework
 - **Runs on old browsers** — plain ES5-style code, in the class
   verified on a 2012 iPad
 - **Zero dependencies** — nothing else arrives with it
-- **Measured** — layout of 10,101 nodes in 38 ms (node, median
-  of 5; series bench)
+- **Measured** — layout of 10,101 nodes in 17 ms (node, median
+  of 5; 2026-12-15)
 - **Two shapes, one division** — the same layout drawn as a fan
   (sunburst) or as stacked bands (icicle)
 - **BOM in** — build the tree from parts × quantities with `fromEdges`
@@ -83,7 +83,7 @@ var tree = Ohgi.fromEdges(
 Ohgi.render(el, tree, { size: 520 });
 ```
 
-Working examples are in `demo.html` and `playground.html` — the playground switches sample datasets (engine BOM, bicycle) and downloads their CSV / JSON (example 1: an engine assembly's
+Working examples are in `demo.en.html` and `playground.en.html` — the playground switches sample datasets (engine BOM, bicycle) and downloads their CSV / JSON (example 1: an engine assembly's
 composition; example 2: a staffing composition; example 3: the same
 engine in icicle mode).
 
@@ -99,7 +99,9 @@ Ohgi.render(el, tree);
 ```
 
 `Ohgi.fromRows([{ id, parent, name, value, img? }])` takes the
-same rows as objects.
+same rows as objects. Importers report bad input by name —
+unknown parents, missing ids, non-finite values, extra CSV
+cells — instead of silently dropping parts.
 
 ## Diff against a previous version
 
@@ -122,7 +124,7 @@ parts shelf: the fan's centre shows the focused part's photo —
 framed, the whole picture visible, never cropped — breakdown
 rows carry thumbnails, and a click opens a quick view with the
 photo, the note and a button to the part's own page.
-`demo-photo.html` is a working sample.
+`demo-photo.en.html` is a working sample.
 
 ## Marks and the decision list
 
@@ -166,6 +168,9 @@ in the vertical form the bands hang like icicles.
 | `width` / `bandHeight` | 720 / 34 | Icicle width and band height |
 | `orientation` | "horizontal" | Icicle only: "vertical" transposes the bands — depth runs left to right as columns, shares run down the vertical axis. Labels use real vertical writing (kanji/kana upright; Latin runs turn sideways as one block, the standard Japanese behaviour). Prototype; adoption undecided |
 | `height` | 520 | Vertical icicle total height |
+| `diff` | — | Previous tree; draws the revision (see Diff) |
+| `marks` / `onMark` | — | Decision marks (see Marks) |
+| `strings` | Japanese | UI words; override any subset (the English demos show the full set) |
 
 In vertical icicle mode, a node may carry an `img` URL: the image is
 drawn at the head of its segment with the vertical label below it —
@@ -174,18 +179,19 @@ the legend carry the name. Column width (`bandHeight`) of about 48
 or more suits this.
 
 Returns: `{ focus(node), back(), toSVG(), destroy(), layout }`
+(`layout` is the snapshot taken at render time).
 
 ## Tests
 
 ```
 node test/layout.test.js
+node test/check_fromkeifu.mjs
 ```
 
 The layout (weights, angles, depths) is a pure function that never
 touches the DOM, available on its own as `Ohgi.layout(data)`.
-Measured on the keifu series board (2026-12-06): layout takes
-2.5 ms at 1,025 nodes and 36.6 ms at 10,101 nodes (Node, median
-of 5).
+Measured 2026-12-15: layout takes 1.4 ms at 1,025 nodes and
+17.4 ms at 10,101 nodes (Node, median of 5).
 
 ## Non-features
 

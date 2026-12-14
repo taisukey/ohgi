@@ -1,0 +1,85 @@
+{
+  "id": "engine",
+  "name": "Engine assembly",
+  "img": "demo-img/engine.jpg",
+  "href": "#part-engine",
+  "note": "2-stroke single (sample data)",
+  "children": [
+    {
+      "id": "cylinder",
+      "name": "Cylinder",
+      "children": [
+        {
+          "id": "piston",
+          "name": "Piston \φ52",
+          "img": "demo-img/piston.jpg",
+          "href": "#part-piston",
+          "note": "Single ring",
+          "children": [
+            {
+              "id": "ring",
+              "name": "Ring set",
+              "img": "demo-img/ring.jpg",
+              "href": "#part-ring",
+              "note": "For \φ52",
+              "value": 1
+            },
+            {
+              "id": "pin",
+              "name": "Piston pin",
+              "href": "#part-pin",
+              "value": 1
+            },
+            {
+              "id": "circlip",
+              "name": "Circlips",
+              "href": "#part-circlip",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": "gasket",
+          "name": "Gasket",
+          "img": "demo-img/gasket.jpg",
+          "href": "#part-gasket",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "head",
+      "name": "Head",
+      "href": "#part-head",
+      "value": 3
+    },
+    {
+      "id": "crank",
+      "name": "Crankshaft",
+      "img": "demo-img/crank.jpg",
+      "href": "#part-crank",
+      "children": [
+        {
+          "id": "conrod",
+          "name": "Connecting rod",
+          "img": "demo-img/conrod.jpg",
+          "href": "#part-conrod",
+          "value": 1
+        },
+        {
+          "id": "bearing",
+          "name": "Bearings",
+          "img": "demo-img/bearing.jpg",
+          "href": "#part-bearing",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "case",
+      "name": "Crankcase",
+      "href": "#part-case",
+      "value": 4
+    }
+  ]
+}

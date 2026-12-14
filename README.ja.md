@@ -9,7 +9,7 @@
 ツリー構造の構成比を、中心から同心円状に広がる弧（サンバースト）で一望する表示ライブラリです。
 
 **一家での ohgi の席は「全体を一瞥」です。**「この木は何でできていて、どこが膨らんでいるか」に、静止した1枚の絵で答えます。部分を全体にして潜り、測り直すのは [holon](https://github.com/taisukey/holon) の席です。
-単一ファイル（`ohgi.js`、39.0 KB／gzip 11.0 KB）、一呼び出しで描けます。古いブラウザ（2012年の iPad 級）でも動く素の ES5 風コードで、依存ゼロです。
+単一ファイル（`ohgi.js`、47.1 KB／gzip 13.3 KB）、一呼び出しで描けます。古いブラウザ（2012年の iPad 級）でも動く素の ES5 風コードで、依存ゼロです。
 
 **サンバーストチャートのライブラリ**——階層データの可視化を、依存ゼロ・単一ファイルで。同じツリーはアイスシクルチャート（帯の積み重ね）でも描けます。
 
@@ -71,7 +71,7 @@ var tree = Ohgi.fromCSV("id,parent,name,value\nr,,全体,\na,r,A,2\n");
 Ohgi.render(el, tree);
 ```
 
-行の形は `Ohgi.fromRows([{ id, parent, name, value, img? }])` です。
+行の形は `Ohgi.fromRows([{ id, parent, name, value, img? }])` です。取り込み口は、知らない親、id の欠け、有限でない値、余分な CSV セルといった悪い入力を、部品を黙って落とさず名前付きで報告します。
 
 ## 前版との差分
 
@@ -115,19 +115,23 @@ Ohgi.render(el, data, { mode: "icicle" });
 | `width` / `bandHeight` | 720 / 34 | icicle の幅と1段の高さ |
 | `orientation` | "horizontal" | icicle のみ："vertical" で帯を転置する——階層は左から右へ列として進み、割合は縦軸に沿う。ラベルは本物の縦書き（漢字・かなは正立、ローマ字の連なりはひとかたまりで横倒しになる、日本語の縦組みの標準の振る舞い）。試作で、採用は未決定 |
 | `height` | 520 | 縦型 icicle の全体の高さ |
+| `diff` | — | 前版の木。改訂を描く（差分の節） |
+| `marks` / `onMark` | — | 決定の印（印の節） |
+| `strings` | 日本語 | UI の言葉。部分的に上書きできる（英語デモが全項目の例） |
 
 縦型 icicle では、ノードに `img`（画像の URL）を持たせられる。帯の頭に画像、その下に縦書きの名前が続く「視覚索引」になる。両方入らない短い帯は画像を残し、名前は内訳（凡例）が持つ。列幅（`bandHeight`）は48以上が向く。
 
-戻り値：`{ focus(node), back(), toSVG(), destroy(), layout }`
+戻り値：`{ focus(node), back(), toSVG(), destroy(), layout }`（`layout` は描画時点の写しです）。
 
 ## テスト
 
 ```
 node test/layout.test.js
+node test/check_fromkeifu.mjs
 ```
 
 レイアウト計算（重み・角度・深さ）は DOM に触れない純粋な部分で、`Ohgi.layout(data)` として単体で確認できます。
-keifu シリーズの計測の看板での実測（2026-12-06）：layout は 1,025 ノードで 2.5 ms、10,101 ノードで 36.6 ms です（Node、5回の中央値）。
+実測（2026-12-15）：layout は 1,025 ノードで 1.4 ms、10,101 ノードで 17.4 ms です（Node、5回の中央値）。
 
 ## 入れないもの（Non-Features）
 

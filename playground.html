@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="assets/logo-d-appicon.svg">
 <title>ohgi — Playground</title>
 <style>
   body { margin: 0; background: #f7f7f8; color: #151516;
@@ -20,12 +21,14 @@
 <body>
 <div class="col">
   <h1>ohgi — Playground</h1>
+<p style="font-size:13px;"><a href="playground.en.html">English</a></p>
   <p class="lede">サンプル BOM を読み込んで描く試し場です。データセットと表示を切り替えられます。サンプルの CSV／JSON はそのままダウンロードできます——自分のデータに差し替えて、同じ形で渡せば描けます。</p>
   <div class="bar">
     <label for="ds">データ</label>
     <select id="ds">
       <option value="bom">エンジン BOM（写真つき）</option>
       <option value="bike">自転車</option>
+      <option value="bom-en">Engine BOM (EN, with photos)</option>
       <option value="bike-en">Bicycle (EN)</option>
     </select>
     <label for="mode">表示</label>
@@ -540,11 +543,114 @@ post,seat,Seatpost,1,,,
   ]
 }
 </script>
+<script type="text/plain" id="data-sample-bom.en.csv">
+id,parent,name,value,img,href,note
+engine,,Engine assembly,,demo-img/engine.jpg,#part-engine,2-stroke single (sample data)
+cylinder,engine,Cylinder,,,,
+piston,cylinder,Piston φ52,,demo-img/piston.jpg,#part-piston,"Single ring, KT-compatible (provisional)"
+ring,piston,Ring set,1,demo-img/ring.jpg,#part-ring,"For φ52, one ring"
+pin,piston,Piston pin,1,,#part-pin,
+circlip,piston,Circlips,2,,#part-circlip,
+gasket,cylinder,Gasket,1,demo-img/gasket.jpg,#part-gasket,
+head,engine,Head,3,,#part-head,
+crank,engine,Crankshaft,,demo-img/crank.jpg,#part-crank,
+conrod,crank,Connecting rod,1,demo-img/conrod.jpg,#part-conrod,
+bearing,crank,Bearings,2,demo-img/bearing.jpg,#part-bearing,
+case,engine,Crankcase,4,,#part-case,
+</script>
+<script type="text/plain" id="data-sample-bom.en.json">
+{
+  "id": "engine",
+  "name": "Engine assembly",
+  "img": "demo-img/engine.jpg",
+  "href": "#part-engine",
+  "note": "2-stroke single (sample data)",
+  "children": [
+    {
+      "id": "cylinder",
+      "name": "Cylinder",
+      "children": [
+        {
+          "id": "piston",
+          "name": "Piston \φ52",
+          "img": "demo-img/piston.jpg",
+          "href": "#part-piston",
+          "note": "Single ring",
+          "children": [
+            {
+              "id": "ring",
+              "name": "Ring set",
+              "img": "demo-img/ring.jpg",
+              "href": "#part-ring",
+              "note": "For \φ52",
+              "value": 1
+            },
+            {
+              "id": "pin",
+              "name": "Piston pin",
+              "href": "#part-pin",
+              "value": 1
+            },
+            {
+              "id": "circlip",
+              "name": "Circlips",
+              "href": "#part-circlip",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": "gasket",
+          "name": "Gasket",
+          "img": "demo-img/gasket.jpg",
+          "href": "#part-gasket",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "head",
+      "name": "Head",
+      "href": "#part-head",
+      "value": 3
+    },
+    {
+      "id": "crank",
+      "name": "Crankshaft",
+      "img": "demo-img/crank.jpg",
+      "href": "#part-crank",
+      "children": [
+        {
+          "id": "conrod",
+          "name": "Connecting rod",
+          "img": "demo-img/conrod.jpg",
+          "href": "#part-conrod",
+          "value": 1
+        },
+        {
+          "id": "bearing",
+          "name": "Bearings",
+          "img": "demo-img/bearing.jpg",
+          "href": "#part-bearing",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "case",
+      "name": "Crankcase",
+      "href": "#part-case",
+      "value": 4
+    }
+  ]
+}
+</script>
 <script src="ohgi.js"></script>
 <script>
 var FILES = {
   "bom":     { csv: "sample-bom.csv",        json: "sample-bom.json" },
   "bike":    { csv: "sample-bicycle.csv",    json: "sample-bicycle.json" },
+  "bom-en":  { csv: "sample-bom.en.csv",     json: "sample-bom.en.json" },
   "bike-en": { csv: "sample-bicycle.en.csv", json: "sample-bicycle.en.json" }
 };
 function dataOf(name) {

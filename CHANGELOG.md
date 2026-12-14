@@ -1,5 +1,46 @@
 # Changelog
 
+## Unreleased
+
+- `Ohgi.fromKeifu(data)` speaks the keifu grammar directly:
+  `{ nodes, edges }` exactly as keifu, keifu-tui and keifu-mcp
+  speak it. Same steel.
+- Inspection round (2026-12-15), ten loops. The importers and
+  the pure functions now report bad input by name instead of
+  dropping parts silently or dying with raw TypeErrors:
+  unknown-node edges, duplicate node ids, id `0` edges (lost
+  before), NaN / negative quantities and values, rows without
+  id, unknown parents, self-parents, empty input, extra CSV
+  cells, duplicate CSV headers, null trees, non-array children,
+  cyclic or shared subtrees, and trees too deep to walk.
+  Shared-part expansion in `fromEdges` is capped at 200,000
+  built nodes with a named error instead of an out-of-memory
+  crash on deep diamonds of shared subassemblies.
+- Diff: a part that became a leaf keeps its current value; the
+  removed places under it are counted in the summary instead
+  of ghost children hollowing the segment out.
+- Quick view: `href` is allowlisted (relative, http, https,
+  mailto) after stripping control characters, so
+  `java\nscript:` gets no button.
+- `options.strings` replaces every built-in UI word (Japanese
+  by default). English twins of the demo, photo demo and
+  playground ship alongside, with an English engine BOM sample.
+- Breakdown rows and the back row are keyboard-operable; the
+  centre / root band carries a button role and label; the
+  SVG's aria-label follows focus; the quick view focuses its
+  close button. ACCESSIBILITY.md rewritten to match the code
+  (it still described 0.2.0 and claimed `role="img"`).
+- `destroy()` removes the Escape listener and the handle goes
+  quiet afterwards. Empty palettes and non-positive sizes fall
+  back to defaults instead of drawing `fill="undefined"`.
+- Layout weighs each subtree once: a 2,000-deep chain went
+  from 2.1 s to 8 ms; 10,101 nodes measure 17.4 ms.
+- `ohgi.d.ts` ships with the package (`types` field).
+- Repo hygiene: `.DS_Store` untracked, `tests/` merged into
+  `test/`, the fromKeifu check loads ohgi from the repo instead
+  of a hardcoded machine path, demo image paths fixed (they
+  pointed at files that do not exist), favicons on demo pages.
+
 ## 0.9.0 — 2026-12-09
 
 - Pre-release review fixes (independent reviews, two rounds of
