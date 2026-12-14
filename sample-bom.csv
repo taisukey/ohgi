@@ -1,5 +1,5 @@
 id,parent,name,value,img,href,note
-engine,,エンジン ASSY,,demo-img/engine.jpg,#part-engine,BRD 2ストローク単気筒（試作データ）
+engine,,エンジン ASSY,,demo-img/engine.jpg,#part-engine,2ストローク単気筒（試作データ）
 cylinder,engine,シリンダー,,,,
 piston,cylinder,ピストン φ52,,demo-img/piston.jpg,#part-piston,単リング、KT 互換（仮）
 ring,piston,リングセット,1,demo-img/ring.jpg,#part-ring,φ52 用、1 本リング

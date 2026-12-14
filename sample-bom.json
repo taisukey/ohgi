@@ -3,7 +3,7 @@
   "name": "エンジン ASSY",
   "img": "demo-img/engine.jpg",
   "href": "#part-engine",
-  "note": "BRD 2ストローク単気筒（試作データ）",
+  "note": "2ストローク単気筒（試作データ）",
   "children": [
     {
       "id": "cylinder",
