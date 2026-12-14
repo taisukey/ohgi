@@ -28,13 +28,15 @@
               "id": "pin",
               "name": "ピストンピン",
               "value": 1,
-              "href": "#part-pin"
+              "href": "#part-pin",
+              "img": "demo-img/pin.jpg"
             },
             {
               "id": "circlip",
               "name": "サークリップ",
               "value": 2,
-              "href": "#part-circlip"
+              "href": "#part-circlip",
+              "img": "demo-img/circlip.jpg"
             }
           ]
         },
@@ -45,13 +47,15 @@
           "img": "demo-img/gasket.jpg",
           "href": "#part-gasket"
         }
-      ]
+      ],
+      "img": "demo-img/cylinder.jpg"
     },
     {
       "id": "head",
       "name": "ヘッド",
       "value": 3,
-      "href": "#part-head"
+      "href": "#part-head",
+      "img": "demo-img/head.jpg"
     },
     {
       "id": "crank",
@@ -79,7 +83,8 @@
       "id": "case",
       "name": "ケース",
       "value": 4,
-      "href": "#part-case"
+      "href": "#part-case",
+      "img": "demo-img/case.jpg"
     }
   ]
 }

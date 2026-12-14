@@ -44,17 +44,17 @@
 <script type="text/plain" id="data-sample-bom.csv">
 id,parent,name,value,img,href,note
 engine,,エンジン ASSY,,demo-img/engine.jpg,#part-engine,2ストローク単気筒（試作データ）
-cylinder,engine,シリンダー,,,,
+cylinder,engine,シリンダー,,demo-img/cylinder.jpg,,
 piston,cylinder,ピストン φ52,,demo-img/piston.jpg,#part-piston,単リング、KT 互換（仮）
 ring,piston,リングセット,1,demo-img/ring.jpg,#part-ring,φ52 用、1 本リング
-pin,piston,ピストンピン,1,,#part-pin,
-circlip,piston,サークリップ,2,,#part-circlip,
+pin,piston,ピストンピン,1,demo-img/pin.jpg,#part-pin,
+circlip,piston,サークリップ,2,demo-img/circlip.jpg,#part-circlip,
 gasket,cylinder,ガスケット,1,demo-img/gasket.jpg,#part-gasket,
-head,engine,ヘッド,3,,#part-head,
+head,engine,ヘッド,3,demo-img/head.jpg,#part-head,
 crank,engine,クランク,,demo-img/crank.jpg,#part-crank,
 conrod,crank,コンロッド,1,demo-img/conrod.jpg,#part-conrod,
 bearing,crank,ベアリング,2,demo-img/bearing.jpg,#part-bearing,
-case,engine,ケース,4,,#part-case,
+case,engine,ケース,4,demo-img/case.jpg,#part-case,
 </script>
 <script type="text/plain" id="data-sample-bom.json">
 {
@@ -67,6 +67,7 @@ case,engine,ケース,4,,#part-case,
     {
       "id": "cylinder",
       "name": "シリンダー",
+      "img": "demo-img/cylinder.jpg",
       "children": [
         {
           "id": "piston",
@@ -86,12 +87,14 @@ case,engine,ケース,4,,#part-case,
             {
               "id": "pin",
               "name": "ピストンピン",
+              "img": "demo-img/pin.jpg",
               "value": 1,
               "href": "#part-pin"
             },
             {
               "id": "circlip",
               "name": "サークリップ",
+              "img": "demo-img/circlip.jpg",
               "value": 2,
               "href": "#part-circlip"
             }
@@ -109,6 +112,7 @@ case,engine,ケース,4,,#part-case,
     {
       "id": "head",
       "name": "ヘッド",
+      "img": "demo-img/head.jpg",
       "value": 3,
       "href": "#part-head"
     },
@@ -137,6 +141,7 @@ case,engine,ケース,4,,#part-case,
     {
       "id": "case",
       "name": "ケース",
+      "img": "demo-img/case.jpg",
       "value": 4,
       "href": "#part-case"
     }
@@ -546,17 +551,17 @@ post,seat,Seatpost,1,,,
 <script type="text/plain" id="data-sample-bom.en.csv">
 id,parent,name,value,img,href,note
 engine,,Engine assembly,,demo-img/engine.jpg,#part-engine,2-stroke single (sample data)
-cylinder,engine,Cylinder,,,,
+cylinder,engine,Cylinder,,demo-img/cylinder.jpg,,
 piston,cylinder,Piston φ52,,demo-img/piston.jpg,#part-piston,"Single ring, KT-compatible (provisional)"
 ring,piston,Ring set,1,demo-img/ring.jpg,#part-ring,"For φ52, one ring"
-pin,piston,Piston pin,1,,#part-pin,
-circlip,piston,Circlips,2,,#part-circlip,
+pin,piston,Piston pin,1,demo-img/pin.jpg,#part-pin,
+circlip,piston,Circlips,2,demo-img/circlip.jpg,#part-circlip,
 gasket,cylinder,Gasket,1,demo-img/gasket.jpg,#part-gasket,
-head,engine,Head,3,,#part-head,
+head,engine,Head,3,demo-img/head.jpg,#part-head,
 crank,engine,Crankshaft,,demo-img/crank.jpg,#part-crank,
 conrod,crank,Connecting rod,1,demo-img/conrod.jpg,#part-conrod,
 bearing,crank,Bearings,2,demo-img/bearing.jpg,#part-bearing,
-case,engine,Crankcase,4,,#part-case,
+case,engine,Crankcase,4,demo-img/case.jpg,#part-case,
 </script>
 <script type="text/plain" id="data-sample-bom.en.json">
 {
@@ -569,10 +574,11 @@ case,engine,Crankcase,4,,#part-case,
     {
       "id": "cylinder",
       "name": "Cylinder",
+      "img": "demo-img/cylinder.jpg",
       "children": [
         {
           "id": "piston",
-          "name": "Piston \φ52",
+          "name": "Piston φ52",
           "img": "demo-img/piston.jpg",
           "href": "#part-piston",
           "note": "Single ring",
@@ -582,18 +588,20 @@ case,engine,Crankcase,4,,#part-case,
               "name": "Ring set",
               "img": "demo-img/ring.jpg",
               "href": "#part-ring",
-              "note": "For \φ52",
+              "note": "For φ52",
               "value": 1
             },
             {
               "id": "pin",
               "name": "Piston pin",
+              "img": "demo-img/pin.jpg",
               "href": "#part-pin",
               "value": 1
             },
             {
               "id": "circlip",
               "name": "Circlips",
+              "img": "demo-img/circlip.jpg",
               "href": "#part-circlip",
               "value": 2
             }
@@ -611,6 +619,7 @@ case,engine,Crankcase,4,,#part-case,
     {
       "id": "head",
       "name": "Head",
+      "img": "demo-img/head.jpg",
       "href": "#part-head",
       "value": 3
     },
@@ -639,6 +648,7 @@ case,engine,Crankcase,4,,#part-case,
     {
       "id": "case",
       "name": "Crankcase",
+      "img": "demo-img/case.jpg",
       "href": "#part-case",
       "value": 4
     }

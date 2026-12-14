@@ -11,7 +11,7 @@
       "children": [
         {
           "id": "piston",
-          "name": "Piston \φ52",
+          "name": "Piston φ52",
           "img": "demo-img/piston.jpg",
           "href": "#part-piston",
           "note": "Single ring",
@@ -21,20 +21,22 @@
               "name": "Ring set",
               "img": "demo-img/ring.jpg",
               "href": "#part-ring",
-              "note": "For \φ52",
+              "note": "For φ52",
               "value": 1
             },
             {
               "id": "pin",
               "name": "Piston pin",
               "href": "#part-pin",
-              "value": 1
+              "value": 1,
+              "img": "demo-img/pin.jpg"
             },
             {
               "id": "circlip",
               "name": "Circlips",
               "href": "#part-circlip",
-              "value": 2
+              "value": 2,
+              "img": "demo-img/circlip.jpg"
             }
           ]
         },
@@ -45,13 +47,15 @@
           "href": "#part-gasket",
           "value": 1
         }
-      ]
+      ],
+      "img": "demo-img/cylinder.jpg"
     },
     {
       "id": "head",
       "name": "Head",
       "href": "#part-head",
-      "value": 3
+      "value": 3,
+      "img": "demo-img/head.jpg"
     },
     {
       "id": "crank",
@@ -79,7 +83,8 @@
       "id": "case",
       "name": "Crankcase",
       "href": "#part-case",
-      "value": 4
+      "value": 4,
+      "img": "demo-img/case.jpg"
     }
   ]
 }

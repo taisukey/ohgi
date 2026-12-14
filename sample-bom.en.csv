@@ -1,13 +1,13 @@
 id,parent,name,value,img,href,note
 engine,,Engine assembly,,demo-img/engine.jpg,#part-engine,2-stroke single (sample data)
-cylinder,engine,Cylinder,,,,
+cylinder,engine,Cylinder,,demo-img/cylinder.jpg,,
 piston,cylinder,Piston φ52,,demo-img/piston.jpg,#part-piston,"Single ring, KT-compatible (provisional)"
 ring,piston,Ring set,1,demo-img/ring.jpg,#part-ring,"For φ52, one ring"
-pin,piston,Piston pin,1,,#part-pin,
-circlip,piston,Circlips,2,,#part-circlip,
+pin,piston,Piston pin,1,demo-img/pin.jpg,#part-pin,
+circlip,piston,Circlips,2,demo-img/circlip.jpg,#part-circlip,
 gasket,cylinder,Gasket,1,demo-img/gasket.jpg,#part-gasket,
-head,engine,Head,3,,#part-head,
+head,engine,Head,3,demo-img/head.jpg,#part-head,
 crank,engine,Crankshaft,,demo-img/crank.jpg,#part-crank,
 conrod,crank,Connecting rod,1,demo-img/conrod.jpg,#part-conrod,
 bearing,crank,Bearings,2,demo-img/bearing.jpg,#part-bearing,
-case,engine,Crankcase,4,,#part-case,
+case,engine,Crankcase,4,demo-img/case.jpg,#part-case,

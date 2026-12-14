@@ -1,13 +1,13 @@
 id,parent,name,value,img,href,note
 engine,,エンジン ASSY,,demo-img/engine.jpg,#part-engine,2ストローク単気筒（試作データ）
-cylinder,engine,シリンダー,,,,
+cylinder,engine,シリンダー,,demo-img/cylinder.jpg,,
 piston,cylinder,ピストン φ52,,demo-img/piston.jpg,#part-piston,単リング、KT 互換（仮）
 ring,piston,リングセット,1,demo-img/ring.jpg,#part-ring,φ52 用、1 本リング
-pin,piston,ピストンピン,1,,#part-pin,
-circlip,piston,サークリップ,2,,#part-circlip,
+pin,piston,ピストンピン,1,demo-img/pin.jpg,#part-pin,
+circlip,piston,サークリップ,2,demo-img/circlip.jpg,#part-circlip,
 gasket,cylinder,ガスケット,1,demo-img/gasket.jpg,#part-gasket,
-head,engine,ヘッド,3,,#part-head,
+head,engine,ヘッド,3,demo-img/head.jpg,#part-head,
 crank,engine,クランク,,demo-img/crank.jpg,#part-crank,
 conrod,crank,コンロッド,1,demo-img/conrod.jpg,#part-conrod,
 bearing,crank,ベアリング,2,demo-img/bearing.jpg,#part-bearing,
-case,engine,ケース,4,,#part-case,
+case,engine,ケース,4,demo-img/case.jpg,#part-case,
