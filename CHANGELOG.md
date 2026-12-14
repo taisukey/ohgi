@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.10.0 — 2026-12-15
 
+- Budget: the series budget for ohgi is revised to 13.5 KB
+  gzip (taisukey, 2026-12-15, same line as holon); this
+  release measures 13.3 KB gzip with all of the below.
 - `Ohgi.fromKeifu(data)` speaks the keifu grammar directly:
   `{ nodes, edges }` exactly as keifu, keifu-tui and keifu-mcp
   speak it. Same steel.

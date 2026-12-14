@@ -25,5 +25,5 @@
     "url": "git+https://github.com/taisukey/ohgi.git"
   },
   "types": "ohgi.d.ts",
-  "version": "0.9.0"
+  "version": "0.10.0"
 }
