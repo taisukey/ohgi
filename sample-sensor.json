@@ -1,0 +1,106 @@
+{
+  "id": "device",
+  "name": "IoTセンサー",
+  "note": "試作データ。値は点数です",
+  "children": [
+    {
+      "id": "board",
+      "name": "基板まわり",
+      "children": [
+        {
+          "id": "pcb",
+          "name": "プリント基板",
+          "value": 1
+        },
+        {
+          "id": "mcu",
+          "name": "マイコン",
+          "value": 1
+        },
+        {
+          "id": "radio",
+          "name": "無線モジュール",
+          "value": 1
+        },
+        {
+          "id": "temp_sensor",
+          "name": "温湿度センサー",
+          "value": 1
+        },
+        {
+          "id": "passive",
+          "name": "抵抗・コンデンサ類",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "name": "電源",
+      "children": [
+        {
+          "id": "battery",
+          "name": "電池",
+          "value": 1
+        },
+        {
+          "id": "holder",
+          "name": "電池ホルダー",
+          "value": 1
+        },
+        {
+          "id": "regulator",
+          "name": "電源IC",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "enclosure",
+      "name": "筐体",
+      "children": [
+        {
+          "id": "case_top",
+          "name": "上ケース",
+          "value": 1
+        },
+        {
+          "id": "case_bottom",
+          "name": "下ケース",
+          "value": 1
+        },
+        {
+          "id": "gasket",
+          "name": "防水パッキン",
+          "value": 1
+        },
+        {
+          "id": "screw",
+          "name": "ねじ",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "software",
+      "name": "ソフトウェア",
+      "children": [
+        {
+          "id": "firmware",
+          "name": "ファームウェア",
+          "value": 1
+        },
+        {
+          "id": "bootloader",
+          "name": "ブートローダー",
+          "value": 1
+        },
+        {
+          "id": "config",
+          "name": "設定データ",
+          "value": 1
+        }
+      ]
+    }
+  ]
+}

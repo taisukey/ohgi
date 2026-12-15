@@ -1,0 +1,137 @@
+{
+  "id": "washer",
+  "name": "洗濯機",
+  "note": "試作データ。値は点数です",
+  "children": [
+    {
+      "id": "cabinet",
+      "name": "筐体",
+      "children": [
+        {
+          "id": "body",
+          "name": "本体ケース",
+          "value": 1
+        },
+        {
+          "id": "lid",
+          "name": "蓋",
+          "value": 1
+        },
+        {
+          "id": "panel",
+          "name": "操作パネル",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "tub",
+      "name": "洗濯槽まわり",
+      "children": [
+        {
+          "id": "outer_tub",
+          "name": "外槽",
+          "value": 1
+        },
+        {
+          "id": "inner_tub",
+          "name": "内槽（脱水槽）",
+          "value": 1
+        },
+        {
+          "id": "pulsator",
+          "name": "パルセーター",
+          "value": 1
+        },
+        {
+          "id": "balance_ring",
+          "name": "バランスリング",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "name": "駆動系",
+      "children": [
+        {
+          "id": "motor",
+          "name": "モーター",
+          "value": 1
+        },
+        {
+          "id": "belt",
+          "name": "ベルト",
+          "value": 1
+        },
+        {
+          "id": "clutch",
+          "name": "クラッチ",
+          "value": 1
+        },
+        {
+          "id": "damper",
+          "name": "防振ダンパー",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "name": "水まわり",
+      "children": [
+        {
+          "id": "inlet_valve",
+          "name": "給水弁",
+          "value": 1
+        },
+        {
+          "id": "drain_pump",
+          "name": "排水ポンプ",
+          "value": 1
+        },
+        {
+          "id": "hose",
+          "name": "ホース",
+          "value": 3
+        },
+        {
+          "id": "filter",
+          "name": "糸くずフィルター",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "electric",
+      "name": "電装",
+      "children": [
+        {
+          "id": "main_board",
+          "name": "メイン基板",
+          "value": 1
+        },
+        {
+          "id": "harness",
+          "name": "ワイヤーハーネス",
+          "value": 1
+        },
+        {
+          "id": "sensor",
+          "name": "水位センサー",
+          "value": 1
+        },
+        {
+          "id": "switch",
+          "name": "蓋スイッチ",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "screws",
+      "name": "ねじ類",
+      "value": 24
+    }
+  ]
+}

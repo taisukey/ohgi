@@ -1,0 +1,112 @@
+{
+  "id": "chair",
+  "name": "Chair",
+  "note": "Prototype data. Values are part counts",
+  "children": [
+    {
+      "id": "frame",
+      "name": "Frame",
+      "children": [
+        {
+          "id": "front_leg",
+          "name": "Front legs",
+          "value": 2
+        },
+        {
+          "id": "rear_leg",
+          "name": "Rear legs with back posts",
+          "value": 2
+        },
+        {
+          "id": "side_rail",
+          "name": "Side rails",
+          "value": 2
+        },
+        {
+          "id": "front_rail",
+          "name": "Front rail",
+          "value": 1
+        },
+        {
+          "id": "stretcher",
+          "name": "Stretchers",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "name": "Seat",
+      "children": [
+        {
+          "id": "seat_board",
+          "name": "Seat board",
+          "value": 1
+        },
+        {
+          "id": "cushion",
+          "name": "Cushion",
+          "value": 1
+        },
+        {
+          "id": "fabric",
+          "name": "Upholstery fabric",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "name": "Backrest",
+      "children": [
+        {
+          "id": "top_rail",
+          "name": "Top rail",
+          "value": 1
+        },
+        {
+          "id": "slat",
+          "name": "Back slats",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "name": "Hardware",
+      "children": [
+        {
+          "id": "bolt",
+          "name": "Bolts",
+          "value": 8
+        },
+        {
+          "id": "screw",
+          "name": "Wood screws",
+          "value": 16
+        },
+        {
+          "id": "glide",
+          "name": "Floor glides",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "name": "Finish",
+      "children": [
+        {
+          "id": "oil",
+          "name": "Oil finish",
+          "value": 1
+        },
+        {
+          "id": "felt",
+          "name": "Felt pads",
+          "value": 4
+        }
+      ]
+    }
+  ]
+}

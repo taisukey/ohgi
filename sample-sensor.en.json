@@ -1,0 +1,106 @@
+{
+  "id": "device",
+  "name": "IoT sensor",
+  "note": "Prototype data. Values are part counts",
+  "children": [
+    {
+      "id": "board",
+      "name": "Board",
+      "children": [
+        {
+          "id": "pcb",
+          "name": "PCB",
+          "value": 1
+        },
+        {
+          "id": "mcu",
+          "name": "Microcontroller",
+          "value": 1
+        },
+        {
+          "id": "radio",
+          "name": "Radio module",
+          "value": 1
+        },
+        {
+          "id": "temp_sensor",
+          "name": "Temperature/humidity sensor",
+          "value": 1
+        },
+        {
+          "id": "passive",
+          "name": "Resistors and capacitors",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "name": "Power",
+      "children": [
+        {
+          "id": "battery",
+          "name": "Battery",
+          "value": 1
+        },
+        {
+          "id": "holder",
+          "name": "Battery holder",
+          "value": 1
+        },
+        {
+          "id": "regulator",
+          "name": "Voltage regulator",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "enclosure",
+      "name": "Enclosure",
+      "children": [
+        {
+          "id": "case_top",
+          "name": "Top case",
+          "value": 1
+        },
+        {
+          "id": "case_bottom",
+          "name": "Bottom case",
+          "value": 1
+        },
+        {
+          "id": "gasket",
+          "name": "Waterproof gasket",
+          "value": 1
+        },
+        {
+          "id": "screw",
+          "name": "Screws",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "software",
+      "name": "Software",
+      "children": [
+        {
+          "id": "firmware",
+          "name": "Firmware",
+          "value": 1
+        },
+        {
+          "id": "bootloader",
+          "name": "Bootloader",
+          "value": 1
+        },
+        {
+          "id": "config",
+          "name": "Configuration data",
+          "value": 1
+        }
+      ]
+    }
+  ]
+}

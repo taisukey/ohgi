@@ -30,6 +30,12 @@
       <option value="bike">自転車</option>
       <option value="bom-en">Engine BOM (EN, with photos)</option>
       <option value="bike-en">Bicycle (EN)</option>
+      <option value="washer">洗濯機（家電）</option>
+      <option value="chair">椅子（家具）</option>
+      <option value="sensor">IoTセンサー</option>
+      <option value="washer-en">Washing machine (EN)</option>
+      <option value="chair-en">Chair (EN)</option>
+      <option value="sensor-en">IoT sensor (EN)</option>
     </select>
     <label for="mode">表示</label>
     <select id="mode">
@@ -39,6 +45,7 @@
     <button class="dl" id="dl-csv" type="button">CSV をダウンロード</button>
     <button class="dl" id="dl-json" type="button">JSON をダウンロード</button>
   </div>
+  <p class="lede" id="ds-question"></p>
   <div id="stage"></div>
 </div>
 <script type="text/plain" id="data-sample-bom.csv">
@@ -655,13 +662,893 @@ case,engine,Crankcase,4,demo-img/case.jpg,#part-case,
   ]
 }
 </script>
+<script type="text/plain" id="data-sample-washer.csv">
+id,parent,name,value,img,href,note
+washer,,洗濯機,,,,試作データ。値は点数です
+cabinet,washer,筐体,,,,
+body,cabinet,本体ケース,1,,,
+lid,cabinet,蓋,1,,,
+panel,cabinet,操作パネル,1,,,
+tub,washer,洗濯槽まわり,,,,
+outer_tub,tub,外槽,1,,,
+inner_tub,tub,内槽（脱水槽）,1,,,
+pulsator,tub,パルセーター,1,,,
+balance_ring,tub,バランスリング,1,,,
+drive,washer,駆動系,,,,
+motor,drive,モーター,1,,,
+belt,drive,ベルト,1,,,
+clutch,drive,クラッチ,1,,,
+damper,drive,防振ダンパー,4,,,
+water,washer,水まわり,,,,
+inlet_valve,water,給水弁,1,,,
+drain_pump,water,排水ポンプ,1,,,
+hose,water,ホース,3,,,
+filter,water,糸くずフィルター,1,,,
+electric,washer,電装,,,,
+main_board,electric,メイン基板,1,,,
+harness,electric,ワイヤーハーネス,1,,,
+sensor,electric,水位センサー,1,,,
+switch,electric,蓋スイッチ,1,,,
+screws,washer,ねじ類,24,,,
+</script>
+<script type="text/plain" id="data-sample-washer.json">
+{
+  "id": "washer",
+  "name": "洗濯機",
+  "note": "試作データ。値は点数です",
+  "children": [
+    {
+      "id": "cabinet",
+      "name": "筐体",
+      "children": [
+        {
+          "id": "body",
+          "name": "本体ケース",
+          "value": 1
+        },
+        {
+          "id": "lid",
+          "name": "蓋",
+          "value": 1
+        },
+        {
+          "id": "panel",
+          "name": "操作パネル",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "tub",
+      "name": "洗濯槽まわり",
+      "children": [
+        {
+          "id": "outer_tub",
+          "name": "外槽",
+          "value": 1
+        },
+        {
+          "id": "inner_tub",
+          "name": "内槽（脱水槽）",
+          "value": 1
+        },
+        {
+          "id": "pulsator",
+          "name": "パルセーター",
+          "value": 1
+        },
+        {
+          "id": "balance_ring",
+          "name": "バランスリング",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "name": "駆動系",
+      "children": [
+        {
+          "id": "motor",
+          "name": "モーター",
+          "value": 1
+        },
+        {
+          "id": "belt",
+          "name": "ベルト",
+          "value": 1
+        },
+        {
+          "id": "clutch",
+          "name": "クラッチ",
+          "value": 1
+        },
+        {
+          "id": "damper",
+          "name": "防振ダンパー",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "name": "水まわり",
+      "children": [
+        {
+          "id": "inlet_valve",
+          "name": "給水弁",
+          "value": 1
+        },
+        {
+          "id": "drain_pump",
+          "name": "排水ポンプ",
+          "value": 1
+        },
+        {
+          "id": "hose",
+          "name": "ホース",
+          "value": 3
+        },
+        {
+          "id": "filter",
+          "name": "糸くずフィルター",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "electric",
+      "name": "電装",
+      "children": [
+        {
+          "id": "main_board",
+          "name": "メイン基板",
+          "value": 1
+        },
+        {
+          "id": "harness",
+          "name": "ワイヤーハーネス",
+          "value": 1
+        },
+        {
+          "id": "sensor",
+          "name": "水位センサー",
+          "value": 1
+        },
+        {
+          "id": "switch",
+          "name": "蓋スイッチ",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "screws",
+      "name": "ねじ類",
+      "value": 24
+    }
+  ]
+}
+</script>
+<script type="text/plain" id="data-sample-washer.en.csv">
+id,parent,name,value,img,href,note
+washer,,Washing machine,,,,Prototype data. Values are part counts
+cabinet,washer,Cabinet,,,,
+body,cabinet,Body case,1,,,
+lid,cabinet,Lid,1,,,
+panel,cabinet,Control panel,1,,,
+tub,washer,Tub assembly,,,,
+outer_tub,tub,Outer tub,1,,,
+inner_tub,tub,Inner tub,1,,,
+pulsator,tub,Pulsator,1,,,
+balance_ring,tub,Balance ring,1,,,
+drive,washer,Drive,,,,
+motor,drive,Motor,1,,,
+belt,drive,Belt,1,,,
+clutch,drive,Clutch,1,,,
+damper,drive,Dampers,4,,,
+water,washer,Water system,,,,
+inlet_valve,water,Inlet valve,1,,,
+drain_pump,water,Drain pump,1,,,
+hose,water,Hoses,3,,,
+filter,water,Lint filter,1,,,
+electric,washer,Electrics,,,,
+main_board,electric,Main board,1,,,
+harness,electric,Wire harness,1,,,
+sensor,electric,Water-level sensor,1,,,
+switch,electric,Lid switch,1,,,
+screws,washer,Screws,24,,,
+</script>
+<script type="text/plain" id="data-sample-washer.en.json">
+{
+  "id": "washer",
+  "name": "Washing machine",
+  "note": "Prototype data. Values are part counts",
+  "children": [
+    {
+      "id": "cabinet",
+      "name": "Cabinet",
+      "children": [
+        {
+          "id": "body",
+          "name": "Body case",
+          "value": 1
+        },
+        {
+          "id": "lid",
+          "name": "Lid",
+          "value": 1
+        },
+        {
+          "id": "panel",
+          "name": "Control panel",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "tub",
+      "name": "Tub assembly",
+      "children": [
+        {
+          "id": "outer_tub",
+          "name": "Outer tub",
+          "value": 1
+        },
+        {
+          "id": "inner_tub",
+          "name": "Inner tub",
+          "value": 1
+        },
+        {
+          "id": "pulsator",
+          "name": "Pulsator",
+          "value": 1
+        },
+        {
+          "id": "balance_ring",
+          "name": "Balance ring",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "name": "Drive",
+      "children": [
+        {
+          "id": "motor",
+          "name": "Motor",
+          "value": 1
+        },
+        {
+          "id": "belt",
+          "name": "Belt",
+          "value": 1
+        },
+        {
+          "id": "clutch",
+          "name": "Clutch",
+          "value": 1
+        },
+        {
+          "id": "damper",
+          "name": "Dampers",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "name": "Water system",
+      "children": [
+        {
+          "id": "inlet_valve",
+          "name": "Inlet valve",
+          "value": 1
+        },
+        {
+          "id": "drain_pump",
+          "name": "Drain pump",
+          "value": 1
+        },
+        {
+          "id": "hose",
+          "name": "Hoses",
+          "value": 3
+        },
+        {
+          "id": "filter",
+          "name": "Lint filter",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "electric",
+      "name": "Electrics",
+      "children": [
+        {
+          "id": "main_board",
+          "name": "Main board",
+          "value": 1
+        },
+        {
+          "id": "harness",
+          "name": "Wire harness",
+          "value": 1
+        },
+        {
+          "id": "sensor",
+          "name": "Water-level sensor",
+          "value": 1
+        },
+        {
+          "id": "switch",
+          "name": "Lid switch",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "screws",
+      "name": "Screws",
+      "value": 24
+    }
+  ]
+}
+</script>
+<script type="text/plain" id="data-sample-chair.csv">
+id,parent,name,value,img,href,note
+chair,,椅子,,,,試作データ。値は点数です
+frame,chair,骨組み,,,,
+front_leg,frame,前脚,2,,,
+rear_leg,frame,後脚（背もたれ一体）,2,,,
+side_rail,frame,幕板（横）,2,,,
+front_rail,frame,幕板（前）,1,,,
+stretcher,frame,貫（ぬき）,3,,,
+seat,chair,座面,,,,
+seat_board,seat,座板,1,,,
+cushion,seat,クッション,1,,,
+fabric,seat,張り地,1,,,
+back,chair,背もたれ,,,,
+top_rail,back,笠木,1,,,
+slat,back,背板,3,,,
+hardware,chair,金具,,,,
+bolt,hardware,ボルト,8,,,
+screw,hardware,木ねじ,16,,,
+glide,hardware,脚先キャップ,4,,,
+finish,chair,仕上げ,,,,
+oil,finish,オイル塗装,1,,,
+felt,finish,フェルトパッド,4,,,
+</script>
+<script type="text/plain" id="data-sample-chair.json">
+{
+  "id": "chair",
+  "name": "椅子",
+  "note": "試作データ。値は点数です",
+  "children": [
+    {
+      "id": "frame",
+      "name": "骨組み",
+      "children": [
+        {
+          "id": "front_leg",
+          "name": "前脚",
+          "value": 2
+        },
+        {
+          "id": "rear_leg",
+          "name": "後脚（背もたれ一体）",
+          "value": 2
+        },
+        {
+          "id": "side_rail",
+          "name": "幕板（横）",
+          "value": 2
+        },
+        {
+          "id": "front_rail",
+          "name": "幕板（前）",
+          "value": 1
+        },
+        {
+          "id": "stretcher",
+          "name": "貫（ぬき）",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "name": "座面",
+      "children": [
+        {
+          "id": "seat_board",
+          "name": "座板",
+          "value": 1
+        },
+        {
+          "id": "cushion",
+          "name": "クッション",
+          "value": 1
+        },
+        {
+          "id": "fabric",
+          "name": "張り地",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "name": "背もたれ",
+      "children": [
+        {
+          "id": "top_rail",
+          "name": "笠木",
+          "value": 1
+        },
+        {
+          "id": "slat",
+          "name": "背板",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "name": "金具",
+      "children": [
+        {
+          "id": "bolt",
+          "name": "ボルト",
+          "value": 8
+        },
+        {
+          "id": "screw",
+          "name": "木ねじ",
+          "value": 16
+        },
+        {
+          "id": "glide",
+          "name": "脚先キャップ",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "name": "仕上げ",
+      "children": [
+        {
+          "id": "oil",
+          "name": "オイル塗装",
+          "value": 1
+        },
+        {
+          "id": "felt",
+          "name": "フェルトパッド",
+          "value": 4
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="text/plain" id="data-sample-chair.en.csv">
+id,parent,name,value,img,href,note
+chair,,Chair,,,,Prototype data. Values are part counts
+frame,chair,Frame,,,,
+front_leg,frame,Front legs,2,,,
+rear_leg,frame,Rear legs with back posts,2,,,
+side_rail,frame,Side rails,2,,,
+front_rail,frame,Front rail,1,,,
+stretcher,frame,Stretchers,3,,,
+seat,chair,Seat,,,,
+seat_board,seat,Seat board,1,,,
+cushion,seat,Cushion,1,,,
+fabric,seat,Upholstery fabric,1,,,
+back,chair,Backrest,,,,
+top_rail,back,Top rail,1,,,
+slat,back,Back slats,3,,,
+hardware,chair,Hardware,,,,
+bolt,hardware,Bolts,8,,,
+screw,hardware,Wood screws,16,,,
+glide,hardware,Floor glides,4,,,
+finish,chair,Finish,,,,
+oil,finish,Oil finish,1,,,
+felt,finish,Felt pads,4,,,
+</script>
+<script type="text/plain" id="data-sample-chair.en.json">
+{
+  "id": "chair",
+  "name": "Chair",
+  "note": "Prototype data. Values are part counts",
+  "children": [
+    {
+      "id": "frame",
+      "name": "Frame",
+      "children": [
+        {
+          "id": "front_leg",
+          "name": "Front legs",
+          "value": 2
+        },
+        {
+          "id": "rear_leg",
+          "name": "Rear legs with back posts",
+          "value": 2
+        },
+        {
+          "id": "side_rail",
+          "name": "Side rails",
+          "value": 2
+        },
+        {
+          "id": "front_rail",
+          "name": "Front rail",
+          "value": 1
+        },
+        {
+          "id": "stretcher",
+          "name": "Stretchers",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "name": "Seat",
+      "children": [
+        {
+          "id": "seat_board",
+          "name": "Seat board",
+          "value": 1
+        },
+        {
+          "id": "cushion",
+          "name": "Cushion",
+          "value": 1
+        },
+        {
+          "id": "fabric",
+          "name": "Upholstery fabric",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "name": "Backrest",
+      "children": [
+        {
+          "id": "top_rail",
+          "name": "Top rail",
+          "value": 1
+        },
+        {
+          "id": "slat",
+          "name": "Back slats",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "name": "Hardware",
+      "children": [
+        {
+          "id": "bolt",
+          "name": "Bolts",
+          "value": 8
+        },
+        {
+          "id": "screw",
+          "name": "Wood screws",
+          "value": 16
+        },
+        {
+          "id": "glide",
+          "name": "Floor glides",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "name": "Finish",
+      "children": [
+        {
+          "id": "oil",
+          "name": "Oil finish",
+          "value": 1
+        },
+        {
+          "id": "felt",
+          "name": "Felt pads",
+          "value": 4
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="text/plain" id="data-sample-sensor.csv">
+id,parent,name,value,img,href,note
+device,,IoTセンサー,,,,試作データ。値は点数です
+board,device,基板まわり,,,,
+pcb,board,プリント基板,1,,,
+mcu,board,マイコン,1,,,
+radio,board,無線モジュール,1,,,
+temp_sensor,board,温湿度センサー,1,,,
+passive,board,抵抗・コンデンサ類,32,,,
+power,device,電源,,,,
+battery,power,電池,1,,,
+holder,power,電池ホルダー,1,,,
+regulator,power,電源IC,1,,,
+enclosure,device,筐体,,,,
+case_top,enclosure,上ケース,1,,,
+case_bottom,enclosure,下ケース,1,,,
+gasket,enclosure,防水パッキン,1,,,
+screw,enclosure,ねじ,4,,,
+software,device,ソフトウェア,,,,
+firmware,software,ファームウェア,1,,,
+bootloader,software,ブートローダー,1,,,
+config,software,設定データ,1,,,
+</script>
+<script type="text/plain" id="data-sample-sensor.json">
+{
+  "id": "device",
+  "name": "IoTセンサー",
+  "note": "試作データ。値は点数です",
+  "children": [
+    {
+      "id": "board",
+      "name": "基板まわり",
+      "children": [
+        {
+          "id": "pcb",
+          "name": "プリント基板",
+          "value": 1
+        },
+        {
+          "id": "mcu",
+          "name": "マイコン",
+          "value": 1
+        },
+        {
+          "id": "radio",
+          "name": "無線モジュール",
+          "value": 1
+        },
+        {
+          "id": "temp_sensor",
+          "name": "温湿度センサー",
+          "value": 1
+        },
+        {
+          "id": "passive",
+          "name": "抵抗・コンデンサ類",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "name": "電源",
+      "children": [
+        {
+          "id": "battery",
+          "name": "電池",
+          "value": 1
+        },
+        {
+          "id": "holder",
+          "name": "電池ホルダー",
+          "value": 1
+        },
+        {
+          "id": "regulator",
+          "name": "電源IC",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "enclosure",
+      "name": "筐体",
+      "children": [
+        {
+          "id": "case_top",
+          "name": "上ケース",
+          "value": 1
+        },
+        {
+          "id": "case_bottom",
+          "name": "下ケース",
+          "value": 1
+        },
+        {
+          "id": "gasket",
+          "name": "防水パッキン",
+          "value": 1
+        },
+        {
+          "id": "screw",
+          "name": "ねじ",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "software",
+      "name": "ソフトウェア",
+      "children": [
+        {
+          "id": "firmware",
+          "name": "ファームウェア",
+          "value": 1
+        },
+        {
+          "id": "bootloader",
+          "name": "ブートローダー",
+          "value": 1
+        },
+        {
+          "id": "config",
+          "name": "設定データ",
+          "value": 1
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="text/plain" id="data-sample-sensor.en.csv">
+id,parent,name,value,img,href,note
+device,,IoT sensor,,,,Prototype data. Values are part counts
+board,device,Board,,,,
+pcb,board,PCB,1,,,
+mcu,board,Microcontroller,1,,,
+radio,board,Radio module,1,,,
+temp_sensor,board,Temperature/humidity sensor,1,,,
+passive,board,Resistors and capacitors,32,,,
+power,device,Power,,,,
+battery,power,Battery,1,,,
+holder,power,Battery holder,1,,,
+regulator,power,Voltage regulator,1,,,
+enclosure,device,Enclosure,,,,
+case_top,enclosure,Top case,1,,,
+case_bottom,enclosure,Bottom case,1,,,
+gasket,enclosure,Waterproof gasket,1,,,
+screw,enclosure,Screws,4,,,
+software,device,Software,,,,
+firmware,software,Firmware,1,,,
+bootloader,software,Bootloader,1,,,
+config,software,Configuration data,1,,,
+</script>
+<script type="text/plain" id="data-sample-sensor.en.json">
+{
+  "id": "device",
+  "name": "IoT sensor",
+  "note": "Prototype data. Values are part counts",
+  "children": [
+    {
+      "id": "board",
+      "name": "Board",
+      "children": [
+        {
+          "id": "pcb",
+          "name": "PCB",
+          "value": 1
+        },
+        {
+          "id": "mcu",
+          "name": "Microcontroller",
+          "value": 1
+        },
+        {
+          "id": "radio",
+          "name": "Radio module",
+          "value": 1
+        },
+        {
+          "id": "temp_sensor",
+          "name": "Temperature/humidity sensor",
+          "value": 1
+        },
+        {
+          "id": "passive",
+          "name": "Resistors and capacitors",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "name": "Power",
+      "children": [
+        {
+          "id": "battery",
+          "name": "Battery",
+          "value": 1
+        },
+        {
+          "id": "holder",
+          "name": "Battery holder",
+          "value": 1
+        },
+        {
+          "id": "regulator",
+          "name": "Voltage regulator",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "enclosure",
+      "name": "Enclosure",
+      "children": [
+        {
+          "id": "case_top",
+          "name": "Top case",
+          "value": 1
+        },
+        {
+          "id": "case_bottom",
+          "name": "Bottom case",
+          "value": 1
+        },
+        {
+          "id": "gasket",
+          "name": "Waterproof gasket",
+          "value": 1
+        },
+        {
+          "id": "screw",
+          "name": "Screws",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "software",
+      "name": "Software",
+      "children": [
+        {
+          "id": "firmware",
+          "name": "Firmware",
+          "value": 1
+        },
+        {
+          "id": "bootloader",
+          "name": "Bootloader",
+          "value": 1
+        },
+        {
+          "id": "config",
+          "name": "Configuration data",
+          "value": 1
+        }
+      ]
+    }
+  ]
+}
+</script>
 <script src="ohgi.js"></script>
 <script>
 var FILES = {
   "bom":     { csv: "sample-bom.csv",        json: "sample-bom.json" },
   "bike":    { csv: "sample-bicycle.csv",    json: "sample-bicycle.json" },
   "bom-en":  { csv: "sample-bom.en.csv",     json: "sample-bom.en.json" },
-  "bike-en": { csv: "sample-bicycle.en.csv", json: "sample-bicycle.en.json" }
+  "bike-en": { csv: "sample-bicycle.en.csv", json: "sample-bicycle.en.json" },
+  "sensor": { csv: "sample-sensor.csv", json: "sample-sensor.json", q: "問い：部品点数の大半は、基板の上の小さな部品か。" },
+  "sensor-en": { csv: "sample-sensor.en.csv", json: "sample-sensor.en.json", q: "Question: are most parts the tiny ones on the board?" },
+  "chair": { csv: "sample-chair.csv", json: "sample-chair.json", q: "問い：金具は何点あって、全体の何割か。" },
+  "chair-en": { csv: "sample-chair.en.csv", json: "sample-chair.en.json", q: "Question: how much of a chair is hardware?" },
+  "washer": { csv: "sample-washer.csv", json: "sample-washer.json", q: "問い：点数の大半を占めるのは、機械か、ねじか。" },
+  "washer-en": { csv: "sample-washer.en.csv", json: "sample-washer.en.json", q: "Question: do the screws outnumber the machine?" }
 };
 function dataOf(name) {
   var el = document.getElementById("data-" + name);
@@ -682,6 +1569,7 @@ function draw() {
   var mode = document.getElementById("mode").value;
   var opts = { size: 560 };
   if (mode === "icicle") opts.mode = "icicle";
+  document.getElementById("ds-question").textContent = f.q || "";
   Ohgi.render(document.getElementById("stage"), Ohgi.fromCSV(dataOf(f.csv)), opts);
 }
 document.getElementById("ds").onchange = draw;
