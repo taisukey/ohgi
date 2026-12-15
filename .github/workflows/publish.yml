@@ -1,0 +1,29 @@
+name: Publish to npm
+
+# Manual dispatch only: publishing stays a deliberate click.
+# Authentication is npm Trusted Publishing (OIDC) — no stored token.
+# One-time setup on npmjs.com: package @taisukey/ohgi → Settings →
+# Trusted Publisher → GitHub Actions (user: taisukey, repository:
+# ohgi, workflow filename: publish.yml).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Use a current npm (trusted publishing needs npm >= 11.5.1)
+        run: npm install -g npm@latest
+      - name: Show exactly what would be published
+        run: npm pack --dry-run
+      - name: Publish the version in package.json
+        run: npm publish --access public
