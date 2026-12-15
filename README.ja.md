@@ -33,7 +33,7 @@ npm install @taisukey/ohgi
 ```
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.10.0/ohgi.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.10.1/ohgi.js"></script>
 ```
 
 `ohgi.js` をプロジェクトへコピーしても使えます。1ファイル、MIT ライセンスです。手書きの TypeScript 型定義 `ohgi.d.ts` も同梱しています。画面の言葉は日本語が既定で、英語にする場合は `ohgi.en.js` を読み込んで `{ strings: Ohgi.enStrings }` を渡してください。

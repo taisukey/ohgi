@@ -50,8 +50,8 @@ npm install @taisukey/ohgi
 ```
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.10.0/ohgi.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.10.0/ohgi.en.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.10.1/ohgi.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.10.1/ohgi.en.js"></script>
 ```
 
 Or copy `ohgi.js` into your project — it is one file, MIT licensed.

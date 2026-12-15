@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.10.1 — 2026-12-15
+
+- Expression review fixes across README and demo pages; English UI
+  strings now ship as `ohgi.en.js` (`Ohgi.enStrings`), the XLSX
+  template and Japanese README join the npm package, and the
+  playground gains washing-machine, chair, and IoT-sensor samples.
 
 - `Ohgi.fromXLSX(arrayBuffer, options?)` — a minimal read-only
   XLSX importer, the one async importer (browsers inflate via
