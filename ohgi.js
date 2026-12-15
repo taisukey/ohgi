@@ -126,12 +126,12 @@
        Leaf weight = product of quantities along the path. Shared
        parts multiply occurrences, so the build is capped: a deep
        diamond of shared subassemblies would otherwise explode. */
-    var built = 0;
+    var built = 0, visited = {};
     function build(id, acc, path) {
       if (++built > 200000)
         throw new Error("ohgi.fromEdges: shared parts expand past 200000 nodes; split the tree or raise the cap in code");
       if (path[id]) throw new Error("ohgi.fromEdges: cycle detected at \"" + id + "\"");
-      path[id] = true;
+      path[id] = true; visited[id] = true;
       var base = info[id], node = { id: base.id, name: base.name }, ch = childrenOf[id] || [], c;
       if (base.img) node.img = base.img;
       if (base.href) node.href = base.href;
@@ -145,14 +145,20 @@
     for (id2 in info) if (!hasParent[id2]) roots.push(id2);
     if (rootId != null && info[rootId] && roots.length <= 1) return build(rootId, 1, {});
     if (!roots.length) throw new Error("ohgi.fromEdges: no root node (cycle?)");
-    if (roots.length === 1) return build(roots[0], 1, {});
+    var tree;
+    if (roots.length === 1) tree = build(roots[0], 1, {});
+    else tree = null;
     /* several parentless roots: wrap them all (named root first) */
     var ordered = [], r;
     if (rootId != null && info[rootId] && !hasParent[rootId]) ordered.push(rootId);
     for (r = 0; r < roots.length; r++) if (roots[r] !== rootId) ordered.push(roots[r]);
-    var wrap = { id: "__root__", name: "root", children: [] };
-    for (r = 0; r < ordered.length; r++) wrap.children.push(build(ordered[r], 1, {}));
-    return wrap;
+    if (!tree) {
+      tree = { id: "__root__", name: "root", children: [] };
+      for (r = 0; r < ordered.length; r++) tree.children.push(build(ordered[r], 1, {}));
+    }
+    for (id2 in info) if (!visited[id2])
+      throw new Error("ohgi.fromEdges: unreachable node \"" + id2 + "\" (cycle or disconnected component)");
+    return tree;
   }
 
 
@@ -980,6 +986,7 @@
      keifu / keifu-tui / keifu-mcp speak it. Same steel. */
   function fromKeifu(data) {
     if (!data || !data.nodes || !data.edges) throw new Error("ohgi.fromKeifu: needs { nodes, edges }");
+    if (data.grammar != null && data.grammar !== 1) throw new Error("ohgi.fromKeifu: unsupported grammar " + data.grammar + " (this build speaks grammar 1)");
     return fromEdges(data.nodes, data.edges);
   }
 
