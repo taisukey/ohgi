@@ -11,7 +11,7 @@ as stacked bands (icicle mode). Its seat in the keifu family is **the
 whole at a glance** — for drilling in, where one part becomes the
 whole, use holon instead.
 
-One file, 13.3 KB gzip, zero dependencies, plain ES5-style code
+One file, 21.1 KB gzip (KB = 1,024 bytes; includes the Excel reader), zero dependencies, plain ES5-style code
 (verified on a 2012 iPad-class device). Current version: 0.10.1. MIT
 licensed.
 

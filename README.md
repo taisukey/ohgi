@@ -16,7 +16,7 @@ against it — that is [holon](https://github.com/taisukey/holon)'s seat.
 
 **A dependency-free sunburst chart library in a single file** — the same tree also draws as an icicle chart.
 
-- **One file, 13.3 KB gzip** (`ohgi.js`, 47.1 KB raw; zlib,
+- **One file, 21.1 KB gzip** (`ohgi.js`, 73.0 KB raw, including the Excel reader; zlib,
   KB = 1,024 bytes) — one render call,
   no build step, no framework
 - **Runs on old browsers** — plain ES5-style code, verified on
