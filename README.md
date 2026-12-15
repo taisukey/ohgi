@@ -16,13 +16,14 @@ against it — that is [holon](https://github.com/taisukey/holon)'s seat.
 
 **A dependency-free sunburst chart library in a single file** — the same tree also draws as an icicle chart.
 
-- **One file, 13.3 KB gzip** (`ohgi.js`, 47.1 KB raw) — one call,
+- **One file, 13.3 KB gzip** (`ohgi.js`, 47.1 KB raw; zlib,
+  KB = 1,024 bytes) — one render call,
   no build step, no framework
-- **Runs on old browsers** — plain ES5-style code, in the class
-  verified on a 2012 iPad
+- **Runs on old browsers** — plain ES5-style code, verified on
+  a 2012 iPad-class device
 - **Zero dependencies** — nothing else arrives with it
-- **Measured** — layout of 10,101 nodes in 17 ms (node, median
-  of 5; 2026-12-15)
+- **Measured** — layout of 10,101 nodes in 17.4 ms (Node,
+  median of 5; 2026-12-15)
 - **Two shapes, one division** — the same layout drawn as a fan
   (sunburst) or as stacked bands (icicle)
 - **BOM in** — build the tree from parts × quantities with `fromEdges`
@@ -40,13 +41,29 @@ along its path: 28 spokes per wheel, 4 brake pads, 2 pedals).
 
 ![A bicycle parts tree drawn with ohgi](assets/example-bicycle.en.svg)
 
-The generator page is `example-bicycle.en.html` in this repo
-(the Japanese README uses the Japanese-labelled twin).
+The generator page is `example-bicycle.en.html` in this repo.
+
+## Install
+
+```sh
+npm install @taisukey/ohgi
+```
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.10.0/ohgi.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.10.0/ohgi.en.js"></script>
+```
+
+Or copy `ohgi.js` into your project — it is one file, MIT licensed.
+Handwritten TypeScript declarations ship as `ohgi.d.ts`. The UI
+words are Japanese by default; load `ohgi.en.js` after `ohgi.js`
+and pass `{ strings: Ohgi.enStrings }` for English.
 
 ## Use
 
 ```html
 <script src="ohgi.js"></script>
+<script src="ohgi.en.js"></script>
 <div id="stage"></div>
 <script>
   Ohgi.render(document.getElementById("stage"), {
@@ -55,7 +72,7 @@ The generator page is `example-bicycle.en.html` in this repo
       { name: "A", value: 3 },
       { name: "B", children: [ { name: "B1", value: 1 }, { name: "B2", value: 1 } ] }
     ]
-  });
+  }, { strings: Ohgi.enStrings });
 </script>
 ```
 
@@ -83,9 +100,12 @@ var tree = Ohgi.fromEdges(
 Ohgi.render(el, tree, { size: 520 });
 ```
 
-Working examples are in `demo.en.html` and `playground.en.html` — the playground switches sample datasets (engine BOM, bicycle) and downloads their CSV / JSON (example 1: an engine assembly's
-composition; example 2: a staffing composition; example 3: the same
-engine in icicle mode).
+Working examples are in `demo.en.html` (example 1: an engine
+assembly's composition; example 2: the same engine in icicle mode;
+example 7: a staffing composition). The
+[playground](https://taisukey.github.io/ohgi/playground.en.html)
+switches sample datasets — engine BOM, bicycle, washing machine,
+chair, IoT sensor — and downloads their CSV / JSON.
 
 ## Rows and CSV
 
@@ -103,17 +123,18 @@ same rows as objects. Importers report bad input by name —
 unknown parents, missing ids, non-finite values, extra CSV
 cells — instead of silently dropping parts.
 
-An `.xlsx` workbook imports too — the one async importer,
-because inflating is async in browsers:
+An `.xlsx` workbook imports too — the only async importer,
+because browsers inflate asynchronously:
 
 ```js
 var tree = await Ohgi.fromXLSX(await file.arrayBuffer(),
   { filename: file.name });
 ```
 
-Same header vocabulary as CSV (`id,label,kind,group,day,
-parent,qty,code,note` is the shipped `ohgi-template.xlsx`;
-kind/group/day/code ride along on the nodes). The reader is
+Same header vocabulary as CSV — `label` is the `name` alias and
+`qty` the `value` alias (`id,label,kind,group,day,parent,qty,
+code,note` is the shipped `ohgi-template.xlsx`; kind/group/day/
+code ride along on the nodes). The reader is
 minimal and read-only: first visible sheet (or
 `options.sheet`), formulas read as their cached values and
 never evaluated, external links, hyperlinks and macros never
@@ -243,7 +264,7 @@ One grammar, a renderer for each role:
 - [keifu](https://github.com/taisukey/keifu) — 2D in the browser, to read
 - [keifu-3d](https://github.com/taisukey/keifu-3d) — 3D, to look at
 - [keifu-tui](https://github.com/taisukey/keifu-tui) — the terminal, to check from a shell
-- [keifu-mcp](https://github.com/taisukey/keifu-mcp) — MCP, for agents to ask the lineage
+- [keifu-mcp](https://github.com/taisukey/keifu-mcp) — for AI tools to query the lineage (Model Context Protocol)
 - ohgi — sunburst / icicle views of the same trees (this repo)
 - [holon](https://github.com/taisukey/holon) — tree exploration where every part can become the whole
 

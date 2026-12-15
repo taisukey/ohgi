@@ -22,7 +22,7 @@
 <div class="col">
   <h1>ohgi — Playground</h1>
 <p style="font-size:13px;"><a href="playground.html">日本語</a></p>
-  <p class="lede">A place to try ohgi on sample BOMs. Switch the dataset and the view; the sample CSV / JSON download as-is \u2014 swap in your own data in the same shape and it draws.</p>
+  <p class="lede">A place to try ohgi on sample BOMs. Switch the dataset and the view; the sample CSV / JSON download as-is — swap in your own data in the same shape and it draws.</p>
   <div class="bar">
     <label for="ds">Data</label>
     <select id="ds">
@@ -46,6 +46,7 @@
     <button class="dl" id="dl-json" type="button">Download JSON</button>
   </div>
   <p class="lede" id="ds-question"></p>
+  <p class="lede">keifu family · the whole at a glance — for drilling in, see <a href="https://github.com/taisukey/holon">holon</a>; for multi-parent lineage, see <a href="https://github.com/taisukey/keifu">keifu</a>.</p>
   <div id="stage"></div>
 </div>
 <script type="text/plain" id="data-sample-bom.csv">
@@ -1537,20 +1538,9 @@ config,software,Configuration data,1,,,
 }
 </script>
 <script src="ohgi.js"></script>
+<script src="ohgi.en.js"></script>
 <script>
-var EN_STRINGS = {
-  breakdown: "%s \u2014 breakdown", back: "\u2190 Back one level",
-  backLabel: "Back one level", backShort: "Back", openNode: "Open %s",
-  quickOpen: "Open part page", close: "Close", quickThumb: "Quick view",
-  added: " (added)", removed: " (removed)",
-  diffSummary: "Diff vs previous: %s added \u00b7 %s removed \u00b7 %s changed",
-  removedPrev: "Removed (was %s)", changedNow: "Now %s (was %s)",
-  markButton: "Mark", markCycle: "Cycle mark", markCurrent: " (now: %s)",
-  markNone: "none", markTitle: "Cycle mark (none \u2192 check \u2192 decided \u2192 rejected)",
-  markTitleCurrent: ": now %s", decisions: "Decision list (%s)",
-  exportCSV: "Export CSV", exportJSON: "Export JSON",
-  markWords: { flag: "check", decided: "decided", rejected: "rejected" }
-};
+var EN_STRINGS = Ohgi.enStrings;
 var FILES = {
   "bom":     { csv: "sample-bom.csv",        json: "sample-bom.json" },
   "bike":    { csv: "sample-bicycle.csv",    json: "sample-bicycle.json" },

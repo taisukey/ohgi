@@ -26,6 +26,18 @@ keifu の文法もそのまま受け取ります。`Ohgi.fromKeifu(data)` は ke
 
 生成ページは repo 内の `example-bicycle.html` です。
 
+## 導入
+
+```sh
+npm install @taisukey/ohgi
+```
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.10.0/ohgi.js"></script>
+```
+
+`ohgi.js` をプロジェクトへコピーしても使えます。1ファイル、MIT ライセンスです。手書きの TypeScript 型定義 `ohgi.d.ts` も同梱しています。画面の言葉は日本語が既定で、英語にする場合は `ohgi.en.js` を読み込んで `{ strings: Ohgi.enStrings }` を渡してください。
+
 ## 使い方
 
 ```html
@@ -60,7 +72,7 @@ var tree = Ohgi.fromEdges(
 Ohgi.render(el, tree, { size: 520 });
 ```
 
-動く例は `demo.html` にあります（例1＝エンジンASSYの構成、例2＝人員構成、例3＝同じエンジンの icicle 表示）。`playground.html` ではサンプル（エンジン BOM／自転車）を切り替えて描け、CSV／JSON をダウンロードできます（実ファイルは `sample-bom.csv` 等）。
+動く例は `demo.html` にあります（例1＝エンジンASSYの構成、例2＝同じエンジンの icicle 表示、例7＝人員構成）。[Playground](https://taisukey.github.io/ohgi/playground.html) ではサンプル（エンジン BOM、自転車、洗濯機、椅子、IoTセンサー）を切り替えて描け、CSV／JSON をダウンロードできます（実ファイルは `sample-bom.csv` 等）。
 
 ## 親子表と CSV から
 
@@ -80,7 +92,7 @@ var tree = await Ohgi.fromXLSX(await file.arrayBuffer(),
   { filename: file.name });
 ```
 
-見出しの語彙は CSV と同じで、`id,label,kind,group,day,parent,qty,code,note` の `ohgi-template.xlsx` を同梱しています（kind／group／day／code はノードにそのまま付いてきます）。読み取りは最小・読み取り専用です。最初に見えるシート（`options.sheet` で指定も可）を読み、数式はキャッシュ値だけを読み評価はせず、外部リンク・ハイパーリンク・マクロは開かず、zip と文字列の大きさは展開前に上限で止めます。`.xls`／`.xlsm`／`.xlsb` は名前付きで拒否しますので、`.xlsx` か CSV で保存し直してください。Node では `options.inflate`（生の deflate を受けてバイト列を返す関数、例 `zlib.inflateRawSync`）を渡し、ブラウザでは `DecompressionStream` を使います。
+見出しの語彙は CSV と同じで（label は name、qty は value の別名です）、`id,label,kind,group,day,parent,qty,code,note` の `ohgi-template.xlsx` を同梱しています（kind／group／day／code はノードにそのまま付いてきます）。読み取りは最小・読み取り専用です。最初に見えるシート（`options.sheet` で指定も可）を読み、数式はキャッシュ値だけを読み評価はせず、外部リンク・ハイパーリンク・マクロは開かず、zip と文字列の大きさは展開前に上限で止めます。`.xls`／`.xlsm`／`.xlsb` は名前付きで拒否しますので、`.xlsx` か CSV で保存し直してください。Node では `options.inflate`（生の deflate を受けてバイト列を返す関数、例 `zlib.inflateRawSync`）を渡し、ブラウザでは `DecompressionStream` を使います。
 
 ## 前版との差分
 
@@ -165,7 +177,7 @@ ohgi が意図的に入れないもの——仕様のもう半分です：
 - [keifu](https://github.com/taisukey/keifu) — ブラウザの 2D、読むため
 - [keifu-3d](https://github.com/taisukey/keifu-3d) — 3D、眺めるため
 - [keifu-tui](https://github.com/taisukey/keifu-tui) — ターミナル、シェルから確認するため
-- [keifu-mcp](https://github.com/taisukey/keifu-mcp) — MCP、エージェントが系譜へ質問するため
+- [keifu-mcp](https://github.com/taisukey/keifu-mcp) — AI ツールが系譜を問い合わせるため（Model Context Protocol）
 - ohgi — 同じ木のサンバースト／icicle 表示 （この repo）
 - [holon](https://github.com/taisukey/holon) — どの部分も全体になれる木の探索
 

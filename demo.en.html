@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="assets/logo-d-appicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ohgi \u2014 demo</title>
+<title>ohgi — demo</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #f7f7f8; color: #151516;
@@ -18,53 +18,43 @@
 </head>
 <body>
 <div class="col">
-  <h1>ohgi <span style="color:#55555c;font-size:14px;">\u2014 pass it a tree, it opens as a fan</span></h1>
+  <h1>ohgi <span style="color:#55555c;font-size:14px;">— pass it a tree, it opens as a fan</span></h1>
 <p style="font-size:13px;"><a href="demo.html">日本語</a></p>
+  <p class="lede">keifu family · the whole at a glance — for drilling in, see <a href="https://github.com/taisukey/holon">holon</a>; for multi-parent lineage, see <a href="https://github.com/taisukey/keifu">keifu</a>.</p>
   <p class="lede">The composition of a tree, read at a glance from the angles of arcs spreading concentrically from the centre. Click an arc or a breakdown row to re-open around that part; click the centre to go back.</p>
 
-  <h2>Example 1: an engine assembly (BOM form \u2014 parts and quantities)</h2>
+  <h2>Example 1: an engine assembly (BOM form — parts and quantities)</h2>
   <div id="stage1"></div>
 
-  <h2>Example 3: the same engine assembly as bands (icicle)</h2>
-  <p class="note">The same division as the sunburst, drawn as rectangular bands. Labels fit horizontally and depth reads as rows \u2014 the better face for long, symbolic part names.</p>
+  <h2>Example 2: the same engine assembly as bands (icicle)</h2>
+  <p class="note">The same division as the sunburst, drawn as rectangular bands. Labels fit horizontally and depth reads as rows — the better face for long, symbolic part names.</p>
   <div id="stage3"></div>
 
-  <h2>Example 4: icicle transposed \u2014 a visual index (prototype)</h2>
-  <p class="note">The same division turned 90 degrees: depth runs left to right as columns, shares run down the vertical axis, and each band carries a part image at its head with the name below it \u2014 a visual index. The images here are line icons; in real use they would be part photos.</p>
+  <h2>Example 3: icicle transposed — a visual index (prototype)</h2>
+  <p class="note">The same division turned 90 degrees: depth runs left to right as columns, shares run down the vertical axis, and each band carries a part image at its head with the name below it — a visual index. The images here are line icons; in real use they would be part photos.</p>
   <div id="stage4"></div>
 
-  <h2>Example 7: marks and the decision list (M3)</h2>
-  <p class="note">Each press of a row\u2019s Mark button cycles none \u2192 check (?) \u2192 decided (\u2713) \u2192 rejected (\u00d7). Marked parts collect in the decision list below and export as CSV / JSON. The head starts as \u201ccheck\u201d, the ring set as \u201cdecided\u201d.</p>
+  <h2>Example 4: marks and the decision list</h2>
+  <p class="note">Each press of a row’s Mark button cycles none → check (?) → decided (✓) → rejected (×). Marked parts collect in the decision list below and export as CSV / JSON. The head starts as \u201ccheck\u201d, the ring set as \u201cdecided\u201d.</p>
   <div id="stage7"></div>
 
-  <h2>Example 6: revision diff (previous \u2192 current)</h2>
+  <h2>Example 5: revision diff (previous → current)</h2>
   <p class="note">Checking a BOM revision: additions get a vermilion outline, removals stay as ghosts (ink, dashed, at their previous size), and changed parts read \u201cNow x% (was y%)\u201d in the breakdown. The first line summarises the diff.</p>
   <div id="stage6"></div>
 
-  <h2>Example 5: from CSV (a parent-child table as-is)</h2>
-  <p class="note">Paste a spreadsheet parent-child table as CSV and it draws as-is \u2014 the same import semantics as holon (value counts on leaves only; inner nodes sum).</p>
+  <h2>Example 6: from CSV (a parent-child table as-is)</h2>
+  <p class="note">Paste a spreadsheet parent-child table as CSV and it draws as-is — the same import semantics as holon (value counts on leaves only; inner nodes sum).</p>
   <div id="stage5"></div>
 
-  <h2>Example 2: event staffing (a nested tree, directly)</h2>
+  <h2>Example 7: event staffing (a nested tree, directly)</h2>
   <div id="stage2"></div>
   <p class="note">Colour is a sign for the top-level branch. Parts too small to label on the arc are named, with their share, in the breakdown on the right.</p>
 </div>
 <script src="ohgi.js"></script>
+<script src="ohgi.en.js"></script>
 <script>
 "use strict";
-var EN_STRINGS = {
-  breakdown: "%s \u2014 breakdown", back: "\u2190 Back one level",
-  backLabel: "Back one level", backShort: "Back", openNode: "Open %s",
-  quickOpen: "Open part page", close: "Close", quickThumb: "Quick view",
-  added: " (added)", removed: " (removed)",
-  diffSummary: "Diff vs previous: %s added \u00b7 %s removed \u00b7 %s changed",
-  removedPrev: "Removed (was %s)", changedNow: "Now %s (was %s)",
-  markButton: "Mark", markCycle: "Cycle mark", markCurrent: " (now: %s)",
-  markNone: "none", markTitle: "Cycle mark (none \u2192 check \u2192 decided \u2192 rejected)",
-  markTitleCurrent: ": now %s", decisions: "Decision list (%s)",
-  exportCSV: "Export CSV", exportJSON: "Export JSON",
-  markWords: { flag: "check", decided: "decided", rejected: "rejected" }
-};
+var EN_STRINGS = Ohgi.enStrings;
 
 var LABEL = { eng:"Engine assembly", cyl:"Cylinder", head:"Head", crk:"Crankshaft",
   pst2:"Piston \u03c652.5", rng:"Ring set", pin:"Piston pin",

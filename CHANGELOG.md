@@ -92,7 +92,7 @@
 - Budget: the series budget for ohgi is revised to 11 KB gzip
   (as holon's was), and the file measures 39.0 KB raw /
   11.0 KB gzip with all of the above included.
-- Second review round (DeepSeek) added:
+- Second review round added:
   - A focus with a single child now renders: an arc spanning
     exactly 2π has identical start/end points and SVG draws
     nothing, so full annuli are drawn as two half arcs.
