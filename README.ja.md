@@ -1,5 +1,7 @@
 [English](README.md) · [日本語](README.ja.md)
 
+[← Studio Tico](https://taisukey.github.io/)
+
 # ohgi
 
 <p align="center">
