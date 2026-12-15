@@ -7,15 +7,22 @@
 <style>
   body { margin: 0; background: #f7f7f8; color: #151516;
     font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; }
-  .col { max-width: 880px; margin: 0 auto; padding: 28px 20px 48px; }
+  .col { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
+  .split { display: flex; gap: 16px; align-items: flex-start; }
+  .pane { flex: 1; min-width: 0; }
+  .pane-label { font-size: 11px; letter-spacing: .08em; color: #55555c; margin: 0 0 6px; }
+  #src { width: 100%; height: 600px; box-sizing: border-box; font-family: ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.6; color: inherit; background: #fff; border: 1px solid #e2e2e6; border-radius: 12px; padding: 12px; }
+  #src-err { font-size: 12px; color: #b00020; min-height: 1.4em; margin: 6px 0 0; }
+  @media (max-width: 760px) { .split { flex-direction: column; } .pane { width: 100%; } #src { height: 320px; } }
   h1 { font-size: 22px; margin: 0 0 6px; }
   .lede { color: #55555c; font-size: 13.5px; margin: 0 0 18px; line-height: 1.6; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }
   .bar label { font-size: 12.5px; color: #55555c; }
   select, button { font: inherit; font-size: 13px; padding: 6px 10px;
     border: 1px solid #c9c9ce; border-radius: 8px; background: #fff; color: #151516; cursor: pointer; }
+  select { padding-right: 28px; }
   button.dl { border-color: #151516; }
-  #stage { background: #fff; border: 1px solid #e2e2e6; border-radius: 12px; padding: 10px; }
+  #stage { background: #fff; border: 1px solid #e2e2e6; border-radius: 12px; padding: 10px; overflow-x: auto; }
 </style>
 </head>
 <body>
@@ -47,7 +54,17 @@
   </div>
   <p class="lede" id="ds-question"></p>
   <p class="lede">keifu 一家 · 全体を一瞥 — 潜って調べるのは <a href="https://github.com/taisukey/holon">holon</a>、複数の親を持つ系譜は <a href="https://github.com/taisukey/keifu">keifu</a> の席です。</p>
-  <div id="stage"></div>
+  <div class="split">
+    <div class="pane">
+      <p class="pane-label">データ（CSV）</p>
+      <textarea id="src" spellcheck="false" aria-label="データ（CSV）"></textarea>
+      <p id="src-err" aria-live="polite"></p>
+    </div>
+    <div class="pane">
+      <p class="pane-label">成果物</p>
+      <div id="stage"></div>
+    </div>
+  </div>
 </div>
 <script type="text/plain" id="data-sample-bom.csv">
 id,parent,name,value,img,href,note
@@ -1565,23 +1582,41 @@ function download(name, text, type) {
   setTimeout(function () { URL.revokeObjectURL(url); }, 500);
 }
 function current() { return FILES[document.getElementById("ds").value]; }
-function draw() {
+function draw(reset) {
   var f = current();
   var mode = document.getElementById("mode").value;
   var opts = { size: 560 };
   if (mode === "icicle") opts.mode = "icicle";
   document.getElementById("ds-question").textContent = f.q || "";
-  Ohgi.render(document.getElementById("stage"), Ohgi.fromCSV(dataOf(f.csv)), opts);
+  var srcEl = document.getElementById("src");
+  if (reset) srcEl.value = dataOf(f.csv);
+  try {
+    var tree = Ohgi.fromCSV(srcEl.value);
+    if (!tree) throw new Error("empty");
+    Ohgi.render(document.getElementById("stage"), tree, opts);
+    document.getElementById("src-err").textContent = "";
+  } catch (e) {
+    document.getElementById("src-err").textContent = "CSVを読み取れませんでした。直前の絵を残しています。";
+  }
 }
-document.getElementById("ds").onchange = draw;
-document.getElementById("mode").onchange = draw;
+document.getElementById("ds").onchange = function () { draw(true); };
+document.getElementById("mode").onchange = function () { draw(false); };
+var srcTimer = null;
+document.getElementById("src").addEventListener("input", function () {
+  if (srcTimer) clearTimeout(srcTimer);
+  srcTimer = setTimeout(function () { draw(false); }, 250);
+});
 document.getElementById("dl-csv").onclick = function () {
-  var f = current(); download(f.csv, dataOf(f.csv), "text/csv");
+  var f = current(); download(f.csv, document.getElementById("src").value, "text/csv");
 };
 document.getElementById("dl-json").onclick = function () {
-  var f = current(); download(f.json, dataOf(f.json), "application/json");
+  var f = current();
+  var srcText = document.getElementById("src").value;
+  var jsonText = srcText === dataOf(f.csv) ? dataOf(f.json)
+    : JSON.stringify(Ohgi.fromCSV(srcText), null, 2) + "\n";
+  download(f.json, jsonText, "application/json");
 };
-draw();
+draw(true);
 </script>
 </body>
 </html>
