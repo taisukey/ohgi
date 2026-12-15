@@ -2,7 +2,8 @@
  * Pass it a tree, it opens as a fan. (MIT)
  * https://github.com/taisukey/ohgi
  * Ohgi.render(el, tree, options) — tree { name, value?, children? };
- * importers fromEdges / fromRows / fromCSV; diffTrees;
+ * importers fromEdges / fromRows / fromCSV / fromXLSX
+ * (async, read-only); diffTrees;
  * decisionList / marksToCSV. Options and details: README.md.
  */
 (function (global) {
@@ -184,6 +185,10 @@
       if (r.img) n.img = r.img;
       if (r.href) n.href = r.href;
       if (r.note) n.note = r.note;
+      /* keifu node words ride along untouched (template columns) */
+      var extra = ["kind", "group", "day", "code"], ei;
+      for (ei = 0; ei < extra.length; ei++)
+        if (r[extra[ei]] != null && r[extra[ei]] !== "") n[extra[ei]] = r[extra[ei]];
       byId[n.id] = n; order.push(r);
     }
     var roots = [];
@@ -230,10 +235,14 @@
     return rows.filter(function (r) { return r.join("").replace(/\s/g, "") !== ""; });
   }
 
-  function fromCSV(text) {
-    var grid = parseCSV(text), head = null, start = 0, out = [], i, r;
+  /* One grid -> tree path for CSV and XLSX alike: same header
+     vocabulary, same row semantics. errCells (xlsx only) maps
+     "row,col" of spreadsheet error cells; one landing in a used
+     column is reported by name instead of read as blank. */
+  function gridToTree(grid, who, errCells) {
+    var head = null, start = 0, out = [], i, r;
     var HEADER_NAMES = {};
-    "id code parent parent_id parentid name label title value qty quantity count img image icon photo href url link note memo desc".split(" ").forEach(function (w) { HEADER_NAMES[w] = 1; });
+    "id code parent parent_id parentid name label title value qty quantity count img image icon photo href url link note memo desc kind group day".split(" ").forEach(function (w) { HEADER_NAMES[w] = 1; });
     if (grid.length) {
       /* header = a row of known column names (exact match, >= 2);
          a substring guess ate data rows containing "id" */
@@ -243,32 +252,629 @@
         head = []; for (i = 0; i < grid[0].length; i++) head.push(grid[0][i].replace(/^\s+|\s+$/g, "").toLowerCase());
         for (i = 0; i < head.length; i++)
           if (head[i] && head.indexOf(head[i]) !== i)
-            throw new Error("ohgi.fromCSV: duplicate header column \"" + head[i] + "\"");
+            throw new Error("ohgi." + who + ": duplicate header column \"" + head[i] + "\"");
         start = 1;
       }
     }
-    function col(r, names, dflt) {
-      if (!head) return r[dflt];
-      for (var j = 0; j < names.length; j++) { var k = head.indexOf(names[j]); if (k >= 0) return r[k]; }
-      return undefined;
+    if (errCells && start === 1)
+      for (var ek in errCells)
+        if (ek.indexOf("0,") === 0)
+          throw new Error("ohgi." + who + ": spreadsheet error cell " +
+            errCells[ek] + " in the header row; fix the cell or clear it");
+    function colIdx(names, dflt) {
+      if (!head) return dflt;
+      for (var j = 0; j < names.length; j++) { var k = head.indexOf(names[j]); if (k >= 0) return k; }
+      return -1;
+    }
+    /* field -> column index, resolved once */
+    var F = {
+      id: colIdx(["id"], 0), code: colIdx(["code"], -1),
+      parent: colIdx(["parent", "parent_id", "parentid"], 1),
+      name: colIdx(["name", "label", "title"], 2),
+      value: colIdx(["value", "qty", "quantity", "count"], 3),
+      img: colIdx(["img", "image", "icon", "photo"], 4),
+      href: colIdx(["href", "url", "link"], 5),
+      note: colIdx(["note", "memo", "desc"], 6),
+      kind: colIdx(["kind"], -1), group: colIdx(["group"], -1),
+      day: colIdx(["day"], -1)
+    };
+    if (!head) F.id = 0;
+    else if (F.id < 0) F.id = F.code;
+    function cell(r, rowNo, idx) {
+      if (idx < 0) return undefined;
+      if (errCells && errCells[rowNo + "," + idx])
+        throw new Error("ohgi." + who + ": spreadsheet error cell " +
+          errCells[rowNo + "," + idx] + " in row " + (rowNo + 1) +
+          "; fix the cell or clear it, values are never guessed");
+      return r[idx];
     }
     for (i = start; i < grid.length; i++) {
       r = grid[i];
       if (r.length > (head ? head.length : 7))
-        throw new Error("ohgi.fromCSV: row " + (i + 1) + " has more cells than the header");
+        throw new Error("ohgi." + who + ": row " + (i + 1) + " has more cells than the header");
+      var idv = cell(r, i, F.id);
+      if ((idv == null || idv === "") && F.code >= 0 && F.code !== F.id)
+        idv = cell(r, i, F.code);
       out.push({
-        id: col(r, ["id", "code"], 0),
-        parent: col(r, ["parent", "parent_id", "parentid"], 1),
-        name: col(r, ["name", "label", "title"], 2),
-        value: col(r, ["value", "qty", "quantity", "count"], 3),
-        img: col(r, ["img", "image", "icon", "photo"], 4),
-        href: col(r, ["href", "url", "link"], 5),
-        note: col(r, ["note", "memo", "desc"], 6)
+        id: idv,
+        parent: cell(r, i, F.parent),
+        name: cell(r, i, F.name),
+        value: cell(r, i, F.value),
+        img: cell(r, i, F.img),
+        href: cell(r, i, F.href),
+        note: cell(r, i, F.note),
+        kind: cell(r, i, F.kind),
+        group: cell(r, i, F.group),
+        day: cell(r, i, F.day),
+        code: F.code === F.id ? undefined : cell(r, i, F.code)
       });
     }
     return fromRows(out);
   }
 
+  function fromCSV(text) {
+    return gridToTree(parseCSV(text), "fromCSV", null);
+  }
+
+
+
+  /* ----- data import: minimal read-only XLSX -----
+     fromXLSX(arrayBuffer | Uint8Array | Blob, options?) ->
+     Promise<tree>: the one async importer (browsers inflate
+     via DecompressionStream "deflate-raw"; Node injects
+     options.inflate(bytes, partName) -> bytes, e.g.
+     zlib.inflateRawSync; stored entries need neither).
+     options.filename feeds the .xls/.xlsm/.xlsb refusal;
+     options.sheet picks a sheet by name or 0-based index
+     (default first visible). Read-only and suspicious: only
+     xl/workbook.xml, xl/_rels/workbook.xml.rels,
+     xl/sharedStrings.xml and one xl/worksheets/sheet*.xml are
+     read; external links, hyperlinks, macros and all other
+     parts are never opened, entry names never reach disk,
+     formulas are never evaluated (cached value only, none =
+     blank), nothing is resolved or written back. Zip limits
+     are judged from the central directory before inflating
+     (<= 2048 entries, <= 32 MB per entry, <= 64 MB total,
+     ratio <= 100 past 16 KB), every offset is bounds checked,
+     overlaps and header mismatches are refused. DOCTYPE/DTD
+     is refused on sight; only predefined entities and numeric
+     references decode. Shared strings (200k / 40k chars /
+     16M total), rows (100k), cells (1M), columns (128) are
+     capped. The grid joins the CSV path above:
+     same header vocabulary, same row semantics. */
+  function xerr(msg) {
+    var e = new Error("ohgi.fromXLSX: " + msg);
+    e.name = "OhgiXLSXError"; e._ohgiXlsx = 1;
+    return e;
+  }
+  function xGuide(what) {
+    return xerr(what + " は読みません。xlsxかCSVで保存し直してください" +
+      " (save as .xlsx or CSV and try again)");
+  }
+  function xu16(b, o) { return b[o] | (b[o + 1] << 8); }
+  function xu32(b, o) {
+    return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16)) + b[o + 3] * 16777216;
+  }
+  var xCrcTable = null;
+  function xcrc(b) {
+    var i, c;
+    if (!xCrcTable) {
+      xCrcTable = [];
+      for (i = 0; i < 256; i++) {
+        c = i;
+        for (var k = 0; k < 8; k++) c = c & 1 ? 3988292384 ^ (c >>> 1) : c >>> 1;
+        xCrcTable[i] = c >>> 0;
+      }
+    }
+    c = 4294967295;
+    for (i = 0; i < b.length; i++) c = xCrcTable[(c ^ b[i]) & 255] ^ (c >>> 8);
+    return (c ^ 4294967295) >>> 0;
+  }
+  function xname(bytes) {
+    if (typeof TextDecoder !== "undefined") {
+      try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+      catch (e) { /* fall through to byte-per-char */ }
+    }
+    var s = "", i;
+    for (i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return s;
+  }
+  function xutf8(bytes, part) {
+    var s, i, bin;
+    try {
+      if (typeof TextDecoder !== "undefined")
+        s = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      else {
+        bin = "";
+        for (i = 0; i < bytes.length; i += 8192)
+          bin += String.fromCharCode.apply(null,
+            bytes.subarray(i, Math.min(i + 8192, bytes.length)));
+        s = decodeURIComponent(escape(bin));
+      }
+    } catch (e) { throw xerr(part + " is not valid UTF-8"); }
+    if (s.charCodeAt(0) === 0xFEFF) s = s.slice(1);
+    var m = /^<\?xml[^>]*encoding\s*=\s*["']([^"']+)["']/i.exec(s.slice(0, 256));
+    if (m && !/^(utf-8|utf8|us-ascii)$/i.test(m[1]))
+      throw xerr(part + " declares encoding \"" + m[1] + "\"; only UTF-8 workbooks are read");
+    if (/<!DOCTYPE/i.test(s) || /<!ENTITY/i.test(s) || /<!\[(?!CDATA\[)/.test(s))
+      throw xerr(part + " contains a DOCTYPE/DTD; refused (entities are never resolved)");
+    if (s.indexOf("\u0000") >= 0) throw xerr(part + " contains a NUL character");
+    return s;
+  }
+  function xdecode(s, part) {
+    if (s.indexOf("&") < 0) return s;
+    var bad = s.replace(/&(?:#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g, "");
+    if (bad.indexOf("&") >= 0)
+      throw xerr(part + " contains an unknown or malformed entity; refused");
+    return s.replace(/&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g,
+      function (all, g) {
+        if (g === "amp") return "&";
+        if (g === "lt") return "<";
+        if (g === "gt") return ">";
+        if (g === "quot") return "\"";
+        if (g === "apos") return "'";
+        var cp = g.charAt(1) === "x" ? parseInt(g.slice(2), 16)
+                                     : parseInt(g.slice(1), 10);
+        if (!(cp === 9 || cp === 10 || cp === 13 ||
+              (cp >= 32 && cp <= 55295) || (cp >= 57344 && cp <= 65533) ||
+              (cp >= 65536 && cp <= 1114111)))
+          throw xerr(part + " contains a character reference outside XML 1.0");
+        if (cp > 65535) {
+          cp -= 65536;
+          return String.fromCharCode(55296 + (cp >> 10), 56320 + (cp & 1023));
+        }
+        return String.fromCharCode(cp);
+      });
+  }
+  function xtext(raw, part) {
+    var out = "", last = 0, m, re = /<!\[CDATA\[([\s\S]*?)\]\]>/g;
+    while ((m = re.exec(raw))) {
+      out += xdecode(raw.slice(last, m.index), part) + m[1];
+      last = m.index + m[0].length;
+    }
+    return out + xdecode(raw.slice(last), part);
+  }
+  /* Excel writes control characters in strings as _xHHHH_;
+     a literal "_xHHHH_" is itself written _x005F_xHHHH_. */
+  function xstr(s) {
+    if (s.indexOf("_x") < 0) return s;
+    return s.replace(/_x005F_(_x[0-9A-Fa-f]{4}_)|_x([0-9A-Fa-f]{4})_/g,
+      function (all, literal, hex) {
+        if (literal) return literal;
+        var cp = parseInt(hex, 16);
+        return cp === 9 || cp === 10 || cp === 13 || cp >= 32
+          ? String.fromCharCode(cp) : all;
+      });
+  }
+  function xattrs(inner, part) {
+    var a = {}, m, re = /([A-Za-z_][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+    while ((m = re.exec(inner))) {
+      var v = xdecode(m[2] != null ? m[2] : m[3], part);
+      a[m[1]] = v;
+      var local = m[1].split(":").pop();
+      if (a[local] == null) a[local] = v;
+    }
+    return a;
+  }
+  function xopenRe(name) {
+    return new RegExp("<(?:[A-Za-z_][\\w.-]*:)?" + name +
+      "(?=[\\s/>])((?:\"[^\"]*\"|'[^']*'|[^'\">])*)>", "g");
+  }
+  function xelemRe(name) {
+    return new RegExp("<((?:[A-Za-z_][\\w.-]*:)?)" + name +
+      "(?=[\\s/>])((?:\"[^\"]*\"|'[^']*'|[^'\">])*)" +
+      "(?:/>|>([\\s\\S]*?)</\\1" + name + "\\s*>)", "g");
+  }
+  /* Rich text: concatenate <t> runs, drop phonetic guides. */
+  function xrich(inner, part) {
+    var s = inner.replace(new RegExp(
+      "<(?:[A-Za-z_][\\w.-]*:)?rPh(?=[\\s/>])" +
+      "(?:\"[^\"]*\"|'[^']*'|[^'\">])*" +
+      "(?:/>|>[\\s\\S]*?</(?:[A-Za-z_][\\w.-]*:)?rPh\\s*>)", "g"), "");
+    var out = "", m, re = xelemRe("t");
+    while ((m = re.exec(s))) out += xtext(m[3] || "", part);
+    return out;
+  }
+
+  function xzip(b) {
+    if (b.length > 134217728)
+      throw xerr("file is larger than 128 MB; refused");
+    var start = Math.max(0, b.length - 22 - 65535), eocd = -1, i;
+    for (i = b.length - 22; i >= start; i--) {
+      if (xu32(b, i) === 101010256 && i + 22 + xu16(b, i + 20) === b.length) {
+        eocd = i; break;
+      }
+    }
+    if (eocd < 0)
+      throw xerr("not a zip (no end-of-central-directory); " +
+        "xlsxかCSVで保存し直してください (save as .xlsx or CSV)");
+    var nDisk = xu16(b, eocd + 8), n = xu16(b, eocd + 10),
+        cdSize = xu32(b, eocd + 12), cdOff = xu32(b, eocd + 16);
+    if (xu16(b, eocd + 4) || xu16(b, eocd + 6) || nDisk !== n)
+      throw xerr("multi-disk zip; refused");
+    if (n === 65535 || cdSize === 4294967295 || cdOff === 4294967295)
+      throw xerr("ZIP64 workbook; refused (split the sheet or save as CSV)");
+    if (n > 2048) throw xerr("zip has " + n + " entries (limit 2048); refused");
+    if (cdOff > eocd || cdSize > eocd - cdOff)
+      throw xerr("central directory points outside the file; refused");
+    var entries = {}, list = [], total = 0, p = cdOff, cdEnd = cdOff + cdSize;
+    for (i = 0; i < n; i++) {
+      if (p + 46 > cdEnd || xu32(b, p) !== 33639248)
+        throw xerr("bad central directory; refused");
+      var flags = xu16(b, p + 8), method = xu16(b, p + 10),
+          crc = xu32(b, p + 16), csize = xu32(b, p + 20),
+          usize = xu32(b, p + 24), nameLen = xu16(b, p + 28),
+          extraLen = xu16(b, p + 30), commentLen = xu16(b, p + 32),
+          localOff = xu32(b, p + 42);
+      if (xu16(b, p + 34)) throw xerr("multi-disk zip; refused");
+      if (csize === 4294967295 || usize === 4294967295 ||
+          localOff === 4294967295)
+        throw xerr("ZIP64 entry; refused (split the sheet or save as CSV)");
+      if (p + 46 + nameLen + extraLen + commentLen > cdEnd)
+        throw xerr("truncated central directory; refused");
+      var name = xname(b.subarray(p + 46, p + 46 + nameLen));
+      if (!name || name.charAt(0) === "/" || name.indexOf("\\") >= 0 ||
+          name.indexOf("\u0000") >= 0 || /(^|\/)\.\.(\/|$)/.test(name))
+        throw xerr("suspicious zip entry name \"" + name + "\"; refused");
+      if (entries[name])
+        throw xerr("duplicate zip entry \"" + name + "\"; refused");
+      if (flags & 1) throw xerr("entry \"" + name + "\" is encrypted; refused");
+      if (method !== 0 && method !== 8)
+        throw xerr("entry \"" + name + "\" uses compression method " +
+          method + "; only stored/deflate are read");
+      if (usize > 33554432)
+        throw xerr("entry \"" + name + "\" expands to " + usize +
+          " bytes (limit 32 MB); refused before inflating");
+      total += usize;
+      if (total > 67108864)
+        throw xerr("workbook expands past 64 MB in total; refused before inflating");
+      if (usize > 16384 && (csize === 0 || usize > csize * 100))
+        throw xerr("entry \"" + name + "\" expands more than 100x; refused before inflating");
+      if (method === 0 && csize !== usize)
+        throw xerr("stored entry \"" + name + "\" size mismatch; refused");
+      if (localOff + 30 > cdOff || xu32(b, localOff) !== 67324752)
+        throw xerr("entry \"" + name + "\" local header is outside the file; refused");
+      var lnameLen = xu16(b, localOff + 26),
+          lextraLen = xu16(b, localOff + 28),
+          dataOff = localOff + 30 + lnameLen + lextraLen;
+      if (dataOff > cdOff || csize > cdOff - dataOff)
+        throw xerr("entry \"" + name + "\" data points outside the file; refused");
+      if (xname(b.subarray(localOff + 30, localOff + 30 + lnameLen)) !== name)
+        throw xerr("entry name mismatch between headers for \"" + name + "\"; refused");
+      if (xu16(b, localOff + 8) !== method)
+        throw xerr("entry \"" + name + "\" method mismatch between headers; refused");
+      var lcsize = xu32(b, localOff + 18), lusize = xu32(b, localOff + 22);
+      if ((lcsize && lcsize !== csize) || (lusize && lusize !== usize))
+        throw xerr("entry \"" + name + "\" size mismatch between headers; refused");
+      var entry = { name: name, method: method, crc: crc, csize: csize,
+                    usize: usize, off: dataOff, local: localOff,
+                    end: dataOff + csize };
+      entries[name] = entry; list.push(entry);
+      p += 46 + nameLen + extraLen + commentLen;
+    }
+    if (p !== cdEnd)
+      throw xerr("central directory size mismatch; refused");
+    list.sort(function (a, c) { return a.local - c.local; });
+    for (i = 1; i < list.length; i++)
+      if (list[i].local < list[i - 1].end)
+        throw xerr("zip entries overlap; refused");
+    return entries;
+  }
+
+  function xbytes(out, part) {
+    if (typeof ArrayBuffer !== "undefined" && ArrayBuffer.isView(out))
+      return new Uint8Array(out.buffer, out.byteOffset, out.byteLength);
+    if (out && Object.prototype.toString.call(out) === "[object ArrayBuffer]")
+      return new Uint8Array(out);
+    throw xerr(part + " inflate returned something that is not bytes");
+  }
+  function xread(b, entry, options) {
+    var comp = b.subarray(entry.off, entry.off + entry.csize);
+    function done(out) {
+      var u8 = xbytes(out, entry.name);
+      if (u8.length !== entry.usize)
+        throw xerr(entry.name + " expanded to " + u8.length +
+          " bytes, central directory said " + entry.usize + "; refused");
+      if (xcrc(u8) !== entry.crc)
+        throw xerr(entry.name + " fails its CRC check; the file is corrupt");
+      return u8;
+    }
+    function failed(e) {
+      if (e && e._ohgiXlsx) throw e;
+      throw xerr(entry.name + " could not be inflated (" +
+        (e && e.message ? e.message : e) + ")");
+    }
+    if (entry.method === 0)
+      return Promise.resolve().then(function () { return done(new Uint8Array(comp)); });
+    if (options && typeof options.inflate === "function")
+      return Promise.resolve()
+        .then(function () { return options.inflate(new Uint8Array(comp), entry.name); })
+        .then(done, failed);
+    if (typeof DecompressionStream === "undefined")
+      return Promise.reject(xerr("this browser has no DecompressionStream, " +
+        "so a deflated xlsx cannot be read here; " +
+        "xlsxかCSVで保存し直してください (or pass options.inflate)"));
+    var stream;
+    try {
+      var src = typeof Blob !== "undefined" && Blob.prototype.stream
+        ? new Blob([comp]).stream() : new Response(comp).body;
+      stream = src.pipeThrough(new DecompressionStream("deflate-raw"));
+    } catch (e) {
+      return Promise.reject(xerr("DecompressionStream(\"deflate-raw\") " +
+        "is unavailable here; xlsxかCSVで保存し直してください"));
+    }
+    var reader = stream.getReader(), chunks = [], got = 0;
+    function step() {
+      return reader.read().then(function (r) {
+        if (r.done) {
+          var out = new Uint8Array(got), pos = 0, i;
+          for (i = 0; i < chunks.length; i++) {
+            out.set(chunks[i], pos); pos += chunks[i].length;
+          }
+          return done(out);
+        }
+        got += r.value.length;
+        if (got > entry.usize) {
+          if (reader.cancel) reader.cancel();
+          throw xerr(entry.name + " expands past its declared size; refused");
+        }
+        chunks.push(r.value);
+        return step();
+      });
+    }
+    return step().then(null, failed);
+  }
+
+  function xshared(xml) {
+    var part = "xl/sharedStrings.xml", out = [], total = 0, m;
+    var head = xopenRe("sst").exec(xml);
+    var attrs = head ? xattrs(head[1], part) : {};
+    var re = xelemRe("si");
+    while ((m = re.exec(xml))) {
+      if (out.length >= 200000)
+        throw xerr(part + " has more than 200000 strings; refused");
+      var s = xstr(xrich(m[3] || "", part));
+      if (s.length > 40000)
+        throw xerr(part + " string " + out.length + " is " + s.length +
+          " characters (limit 40000); refused");
+      total += s.length;
+      if (total > 16000000)
+        throw xerr(part + " holds more than 16M characters in total; refused");
+      out.push(s);
+    }
+    if (attrs.uniqueCount != null && +attrs.uniqueCount !== out.length)
+      throw xerr(part + " declares uniqueCount=" + attrs.uniqueCount +
+        " but holds " + out.length + " strings; refused");
+    return out;
+  }
+
+  function xcell(inner, a, shared) {
+    var t = a.t || "n", vm = xelemRe("v").exec(inner),
+        v = vm ? xtext(vm[3] || "", "worksheet") : null;
+    if (t === "inlineStr") {
+      var im = xelemRe("is").exec(inner);
+      return im ? xstr(xrich(im[3] || "", "worksheet")) : "";
+    }
+    /* No cached value (styled blank, or a formula Excel never
+       calculated): blank. The formula itself is never read. */
+    if (v == null) return "";
+    if (t === "s") {
+      var s = v.replace(/^\s+|\s+$/g, "");
+      if (!/^\d+$/.test(s))
+        throw xerr("shared string index \"" + v + "\" is malformed; refused");
+      if (!shared || +s >= shared.length)
+        throw xerr("shared string index " + s +
+          " has no string (sharedStrings missing or short); refused");
+      return shared[+s];
+    }
+    if (t === "str" || t === "d") return xstr(v);
+    if (t === "b") {
+      if (v === "1" || /^true$/i.test(v)) return "TRUE";
+      if (v === "0" || /^false$/i.test(v)) return "FALSE";
+      throw xerr("boolean cell value \"" + v + "\" is malformed; refused");
+    }
+    if (t === "e") return { err: v || "#ERROR" };
+    if (t === "n") {
+      var num = v.replace(/^\s+|\s+$/g, "");
+      if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(num) ||
+          !isFinite(+num))
+        throw xerr("numeric cell value \"" + v + "\" is malformed; refused");
+      return String(+num);
+    }
+    throw xerr("cell type t=\"" + t + "\" is not read; refused");
+  }
+
+  function xsheet(xml, shared) {
+    var sd = xelemRe("sheetData"), m, body = null, count = 0;
+    while ((m = sd.exec(xml))) { count++; body = m[3] || ""; }
+    if (count !== 1)
+      throw xerr("worksheet has " + count + " sheetData elements; refused");
+    var grid = [], errCells = {}, cells = 0, lastRow = 0;
+    var rowRe = xelemRe("row"), rm;
+    while ((rm = rowRe.exec(body))) {
+      var rattrs = xattrs(rm[2], "worksheet"),
+          rnum = rattrs.r != null ? +rattrs.r : null;
+      if (rnum != null && (!isFinite(rnum) || rnum < 1 || rnum > 1048576 ||
+                           Math.floor(rnum) !== rnum))
+        throw xerr("worksheet row number \"" + rattrs.r + "\" is out of range; refused");
+      if (rnum != null && rnum <= lastRow)
+        throw xerr("worksheet rows are duplicated or out of order at row " + rnum + "; refused");
+      if (rnum != null) lastRow = rnum;
+      if (grid.length >= 100000)
+        throw xerr("worksheet has more than 100000 rows; refused");
+      var row = [], seen = {}, nextCol = 0, hasErr = false;
+      var cellRe = xelemRe("c"), cm;
+      while ((cm = cellRe.exec(rm[3] || ""))) {
+        if (++cells > 1000000)
+          throw xerr("worksheet has more than 1000000 cells; refused");
+        var a = xattrs(cm[2], "worksheet"), col = nextCol;
+        if (a.r != null) {
+          var ref = /^([A-Za-z]{1,3})(\d{1,7})$/.exec(a.r);
+          if (!ref)
+            throw xerr("cell reference \"" + a.r + "\" is malformed; refused");
+          col = 0;
+          for (var li = 0; li < ref[1].length; li++)
+            col = col * 26 + (ref[1].toUpperCase().charCodeAt(li) - 64);
+          col -= 1;
+          if (rnum != null && +ref[2] !== rnum)
+            throw xerr("cell " + a.r + " sits in row " + rnum + "; refused");
+        }
+        if (col >= 128)
+          throw xerr("worksheet uses column " + (col + 1) + " (limit 128); refused");
+        if (seen[col])
+          throw xerr("duplicate cell in column " + (col + 1) +
+            " of row " + (rnum || grid.length + 1) + "; refused");
+        seen[col] = 1; nextCol = col + 1;
+        var val = xcell(cm[3] || "", a, shared);
+        if (val && typeof val === "object") {
+          errCells[grid.length + "," + col] = val.err;
+          hasErr = true; val = "";
+        }
+        if (val.length > 40000)
+          throw xerr("cell text is " + val.length + " characters (limit 40000); refused");
+        while (row.length <= col) row.push("");
+        row[col] = val;
+      }
+      while (row.length && row[row.length - 1] === "" &&
+             !errCells[grid.length + "," + (row.length - 1)]) row.pop();
+      if (hasErr || row.join("") !== "") grid.push(row);
+    }
+    return { grid: grid, errCells: errCells };
+  }
+
+  function xtarget(t) {
+    if (t == null) return null;
+    t = String(t);
+    try { t = decodeURIComponent(t); } catch (e) { /* keep raw */ }
+    if (t.indexOf("\\") >= 0 || /^[a-z][a-z0-9+.-]*:/i.test(t))
+      throw xerr("workbook relationship target \"" + t + "\" points outside; refused");
+    if (t.charAt(0) === "/") t = t.slice(1);
+    else if (t.indexOf("xl/") !== 0) t = "xl/" + t;
+    var seg = t.split("/"), out = [], i;
+    for (i = 0; i < seg.length; i++) {
+      if (seg[i] === "" || seg[i] === ".") continue;
+      if (seg[i] === "..") {
+        if (!out.length)
+          throw xerr("workbook relationship target \"" + t + "\" escapes the package; refused");
+        out.pop();
+      } else out.push(seg[i]);
+    }
+    return out.join("/");
+  }
+
+  function xworkbook(xml, relsXml, entries, options) {
+    var sheets = [], m, re = xopenRe("sheet");
+    while ((m = re.exec(xml))) {
+      var a = xattrs(m[1], "xl/workbook.xml");
+      sheets.push({ name: a.name || "", state: a.state || "visible", rid: a.id });
+    }
+    if (!sheets.length) throw xerr("workbook.xml lists no sheets; refused");
+    if (sheets.length > 256)
+      throw xerr("workbook lists " + sheets.length + " sheets (limit 256); refused");
+    var rels = {}, rm;
+    if (relsXml != null) {
+      var rre = xopenRe("Relationship");
+      while ((rm = rre.exec(relsXml))) {
+        var ra = xattrs(rm[1], "xl/_rels/workbook.xml.rels");
+        if (ra.Type && /\/vbaProject$/.test(ra.Type))
+          throw xGuide(".xlsm（マクロ付き）");
+        if (ra.Id) rels[ra.Id] = ra;
+      }
+    }
+    var pick = null, i;
+    if (options.sheet != null) {
+      if (typeof options.sheet === "number") pick = sheets[options.sheet] || null;
+      else for (i = 0; i < sheets.length; i++)
+        if (sheets[i].name === String(options.sheet)) pick = sheets[i];
+      if (!pick)
+        throw xerr("no sheet \"" + options.sheet + "\" (sheets: " +
+          sheets.map(function (s) { return s.name; }).join(", ") + ")");
+    } else {
+      for (i = 0; i < sheets.length; i++)
+        if (sheets[i].state === "visible") { pick = sheets[i]; break; }
+      if (!pick) throw xerr("every sheet is hidden; refused");
+    }
+    var target = null;
+    if (pick.rid && rels[pick.rid]) {
+      var rel = rels[pick.rid];
+      if (rel.TargetMode && /^external$/i.test(rel.TargetMode))
+        throw xerr("sheet \"" + pick.name +
+          "\" points outside the workbook; external links are never followed");
+      target = xtarget(rel.Target);
+    }
+    if (!target) target = "xl/worksheets/sheet" + (sheets.indexOf(pick) + 1) + ".xml";
+    if (!/^xl\/worksheets\/sheet[^\/]*\.xml$/.test(target))
+      throw xerr("sheet \"" + pick.name + "\" resolves to \"" + target +
+        "\", not a worksheet part; refused");
+    if (!entries[target])
+      throw xerr("sheet part " + target + " is missing from the zip; refused");
+    return target;
+  }
+
+  function xinput(input) {
+    if (input && typeof input.arrayBuffer === "function" &&
+        !(typeof ArrayBuffer !== "undefined" && ArrayBuffer.isView(input)))
+      return Promise.resolve()
+        .then(function () { return input.arrayBuffer(); }).then(xinput);
+    return Promise.resolve().then(function () {
+      if (typeof ArrayBuffer !== "undefined" && ArrayBuffer.isView(input))
+        return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+      if (input && Object.prototype.toString.call(input) === "[object ArrayBuffer]")
+        return new Uint8Array(input);
+      throw xerr("needs an ArrayBuffer, Uint8Array or Blob/File; got " +
+        (input === null ? "null" : typeof input));
+    });
+  }
+
+  function fromXLSX(input, options) {
+    if (typeof Promise === "undefined")
+      throw xerr("needs Promise; this browser is too old for xlsx (CSV still works)");
+    options = options || {};
+    var fname = options.filename || options.name ||
+      (input && input.name) || "";
+    return xinput(input).then(function (b) {
+      var ext = /\.([a-z0-9]+)$/i.exec(String(fname));
+      if (ext && /^(xls|xlsm|xlsb)$/i.test(ext[1]))
+        throw xGuide("." + ext[1].toLowerCase() + " ファイル");
+      if (b.length >= 4 && b[0] === 0xD0 && b[1] === 0xCF &&
+          b[2] === 0x11 && b[3] === 0xE0)
+        throw xGuide(".xls ファイル（旧形式）");
+      var entries = xzip(b);
+      if (entries["xl/vbaProject.bin"]) throw xGuide(".xlsm（マクロ付き）");
+      if (entries["xl/workbook.bin"]) throw xGuide(".xlsb（バイナリ形式）");
+      if (!entries["xl/workbook.xml"])
+        throw xerr("zip has no xl/workbook.xml; not an xlsx workbook. " +
+          "xlsxかCSVで保存し直してください");
+      var ctx = { shared: null, sheet: null, workbook: null };
+      return xread(b, entries["xl/workbook.xml"], options)
+        .then(function (wb) {
+          ctx.workbook = xutf8(wb, "xl/workbook.xml");
+          var relEntry = entries["xl/_rels/workbook.xml.rels"];
+          return relEntry ? xread(b, relEntry, options) : null;
+        })
+        .then(function (relBytes) {
+          ctx.sheet = xworkbook(ctx.workbook,
+            relBytes ? xutf8(relBytes, "xl/_rels/workbook.xml.rels") : null,
+            entries, options);
+          var ss = entries["xl/sharedStrings.xml"];
+          return ss ? xread(b, ss, options) : null;
+        })
+        .then(function (ssBytes) {
+          if (ssBytes) ctx.shared = xshared(xutf8(ssBytes, "xl/sharedStrings.xml"));
+          return xread(b, entries[ctx.sheet], options);
+        })
+        .then(function (sheetBytes) {
+          var parsed = xsheet(xutf8(sheetBytes, ctx.sheet), ctx.shared);
+          if (!parsed.grid.length)
+            throw xerr("sheet is empty; no rows to read");
+          return gridToTree(parsed.grid, "fromXLSX", parsed.errCells);
+        });
+    }).then(null, function (e) {
+      if (e && e._ohgiXlsx) throw e;
+      throw xerr((e && e.message ? e.message : String(e))
+        .replace(/^ohgi\.\w+: /, ""));
+    });
+  }
 
   /* ----- composition diff (series spec, shared with holon) -----
      diffTrees(a, b) -> { tree, summary }: B with gone ghosts
@@ -282,6 +888,10 @@
     if (n.img) c.img = n.img;
     if (n.href) c.href = n.href;
     if (n.note) c.note = n.note;
+    if (n.kind != null) c.kind = n.kind;
+    if (n.group != null) c.group = n.group;
+    if (n.day != null) c.day = n.day;
+    if (n.code != null) c.code = n.code;
     var ch = n.children || [];
     if (ch.length) { c.children = []; for (var i = 0; i < ch.length; i++) c.children.push(cloneTree(ch[i])); }
     return c;
@@ -990,5 +1600,5 @@
     return fromEdges(data.nodes, data.edges);
   }
 
-  global.Ohgi = { render: render, layout: layout, fromKeifu: fromKeifu, fromEdges: fromEdges, fromRows: fromRows, fromCSV: fromCSV, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.10.0" };
+  global.Ohgi = { render: render, layout: layout, fromKeifu: fromKeifu, fromEdges: fromEdges, fromRows: fromRows, fromCSV: fromCSV, fromXLSX: fromXLSX, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.10.0" };
 })(typeof window !== "undefined" ? window : this);

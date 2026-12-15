@@ -73,6 +73,15 @@ Ohgi.render(el, tree);
 
 行の形は `Ohgi.fromRows([{ id, parent, name, value, img? }])` です。取り込み口は、知らない親、id の欠け、有限でない値、余分な CSV セルといった悪い入力を、部品を黙って落とさず名前付きで報告します。
 
+`.xlsx` のワークブックも取り込めます。ブラウザでの展開が非同期のため、取り込み口の中でこれだけが非同期です。
+
+```js
+var tree = await Ohgi.fromXLSX(await file.arrayBuffer(),
+  { filename: file.name });
+```
+
+見出しの語彙は CSV と同じで、`id,label,kind,group,day,parent,qty,code,note` の `ohgi-template.xlsx` を同梱しています（kind／group／day／code はノードにそのまま付いてきます）。読み取りは最小・読み取り専用です。最初に見えるシート（`options.sheet` で指定も可）を読み、数式はキャッシュ値だけを読み評価はせず、外部リンク・ハイパーリンク・マクロは開かず、zip と文字列の大きさは展開前に上限で止めます。`.xls`／`.xlsm`／`.xlsb` は名前付きで拒否しますので、`.xlsx` か CSV で保存し直してください。Node では `options.inflate`（生の deflate を受けてバイト列を返す関数、例 `zlib.inflateRawSync`）を渡し、ブラウザでは `DecompressionStream` を使います。
+
 ## 前版との差分
 
 ```js

@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+- `Ohgi.fromXLSX(arrayBuffer, options?)` — a minimal read-only
+  XLSX importer, the one async importer (browsers inflate via
+  `DecompressionStream`; Node injects `options.inflate`).
+  Same header vocabulary and row semantics as CSV;
+  `ohgi-template.xlsx` ships the
+  `id,label,kind,group,day,parent,qty,code,note` header with
+  one example row (regenerate with
+  `node tools/make-ohgi-template.mjs`). Formulas read as
+  cached values only; external links, hyperlinks and macros
+  are never opened; zip entry/size/ratio limits are judged
+  from the central directory before inflating; DOCTYPE/DTD
+  is refused on sight. `.xls` / `.xlsm` / `.xlsb` are refused
+  by name with save-as guidance.
+
 ## 0.10.0 — 2026-12-15
 
 - Budget: the series budget for ohgi is revised to 13.5 KB

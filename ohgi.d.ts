@@ -9,6 +9,10 @@ export interface OhgiNode {
   img?: string;
   href?: string;
   note?: string;
+  kind?: string;
+  group?: string;
+  day?: string | number;
+  code?: string;
   children?: OhgiNode[];
   [key: string]: unknown;
 }
@@ -22,6 +26,10 @@ export interface OhgiRow {
   img?: string;
   href?: string;
   note?: string;
+  kind?: string;
+  group?: string;
+  day?: string | number;
+  code?: string;
   [key: string]: unknown;
 }
 
@@ -133,6 +141,17 @@ export interface OhgiDecisionRow {
   share: number;
 }
 
+export interface OhgiXlsxOptions {
+  /** File name, used for the .xls / .xlsm / .xlsb refusal. */
+  filename?: string;
+  /** Sheet name or 0-based index; default is the first visible sheet. */
+  sheet?: string | number;
+  /** Raw-deflate inflater for Node / older browsers
+      (e.g. zlib.inflateRawSync). Browsers use DecompressionStream. */
+  inflate?: (bytes: Uint8Array, partName: string) =>
+    Promise<Uint8Array> | Uint8Array;
+}
+
 export interface OhgiApi {
   render(target: Element, data: OhgiNode, options?: OhgiOptions): OhgiHandle;
   layout(root: OhgiNode): OhgiLayout;
@@ -144,6 +163,13 @@ export interface OhgiApi {
   ): OhgiNode;
   fromRows(rows: OhgiRow[]): OhgiNode;
   fromCSV(text: string): OhgiNode;
+  /** The one async importer: read-only minimal XLSX.
+      Formulas read as cached values, never evaluated;
+      .xls / .xlsm / .xlsb are refused by name. */
+  fromXLSX(
+    input: ArrayBuffer | Uint8Array | Blob,
+    options?: OhgiXlsxOptions
+  ): Promise<OhgiNode>;
   diffTrees(a: OhgiNode, b: OhgiNode): { tree: OhgiNode; summary: OhgiDiffSummary };
   decisionList(tree: OhgiNode, marks?: Record<string, OhgiMark>): OhgiDecisionRow[];
   marksToCSV(rows: OhgiDecisionRow[]): string;

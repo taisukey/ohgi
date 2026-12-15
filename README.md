@@ -103,6 +103,26 @@ same rows as objects. Importers report bad input by name —
 unknown parents, missing ids, non-finite values, extra CSV
 cells — instead of silently dropping parts.
 
+An `.xlsx` workbook imports too — the one async importer,
+because inflating is async in browsers:
+
+```js
+var tree = await Ohgi.fromXLSX(await file.arrayBuffer(),
+  { filename: file.name });
+```
+
+Same header vocabulary as CSV (`id,label,kind,group,day,
+parent,qty,code,note` is the shipped `ohgi-template.xlsx`;
+kind/group/day/code ride along on the nodes). The reader is
+minimal and read-only: first visible sheet (or
+`options.sheet`), formulas read as their cached values and
+never evaluated, external links, hyperlinks and macros never
+opened, zip and string sizes capped before anything inflates.
+`.xls`, `.xlsm` and `.xlsb` are refused by name — save as
+`.xlsx` or CSV. In Node, pass `options.inflate` (raw deflate
+in, bytes out, e.g. `zlib.inflateRawSync`); browsers use
+`DecompressionStream`.
+
 ## Diff against a previous version
 
 ```js
