@@ -38,6 +38,9 @@ npm install @taisukey/ohgi
 
 `ohgi.js` をプロジェクトへコピーしても使えます。1ファイル、MIT ライセンスです。手書きの TypeScript 型定義 `ohgi.d.ts` も同梱しています。画面の言葉は日本語が既定で、英語にする場合は `ohgi.en.js` を読み込んで `{ strings: Ohgi.enStrings }` を渡してください。
 
+**コーディングエージェント向け:** スキルを同梱しています。`npx skills add taisukey/ohgi`
+で、辺／行データ／CSV 入力、扇とつららの使い分け、やらない事をエージェントへ教えられます。
+
 ## 使い方
 
 ```html

@@ -59,6 +59,10 @@ Handwritten TypeScript declarations ship as `ohgi.d.ts`. The UI
 words are Japanese by default; load `ohgi.en.js` after `ohgi.js`
 and pass `{ strings: Ohgi.enStrings }` for English.
 
+**For coding agents:** a skill is included — `npx skills add taisukey/ohgi`
+teaches your agent the edges/rows/CSV inputs, fan vs icicle, and the
+non-features, so it writes ohgi data without guessing.
+
 ## Use
 
 ```html
