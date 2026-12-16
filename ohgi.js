@@ -1697,5 +1697,5 @@
     return fromEdges(data.nodes, data.edges);
   }
 
-  global.Ohgi = { render: render, layout: layout, fromKeifu: fromKeifu, fromEdges: fromEdges, fromRows: fromRows, fromCSV: fromCSV, fromXLSX: fromXLSX, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.10.1" };
+  global.Ohgi = { render: render, layout: layout, fromKeifu: fromKeifu, fromEdges: fromEdges, fromRows: fromRows, fromCSV: fromCSV, fromXLSX: fromXLSX, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.11.0" };
 })(typeof window !== "undefined" ? window : this);

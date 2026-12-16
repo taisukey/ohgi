@@ -16,7 +16,7 @@
 > keifu-family：ビュー層・stable
 
 **一家での ohgi の席は「全体を一瞥」です。**「この木は何でできていて、どこが膨らんでいるか」に、静止した1枚の絵で答えます。部分を全体にして潜り、測り直すのは [holon](https://github.com/taisukey/holon) の席です。
-単一ファイル（`ohgi.js`、73.0 KB／gzip 21.1 KB、Excel リーダー込み）、一呼び出しで描けます。古いブラウザ（2012年の iPad 級）でも動く素の ES5 風コードで、依存ゼロです。
+単一ファイル（`ohgi.js`、78.0 KB／gzip 22.4 KB、Excel リーダー込み）、一呼び出しで描けます。古いブラウザ（2012年の iPad 級）でも動く素の ES5 風コードで、依存ゼロです。
 
 **サンバーストチャートのライブラリ**——階層データの可視化を、依存ゼロ・単一ファイルで。同じツリーはアイスシクルチャート（帯の積み重ね）でも描けます。
 
@@ -40,7 +40,7 @@ npm install @taisukey/ohgi
 ```
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.10.1/ohgi.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.11.0/ohgi.js"></script>
 ```
 
 `ohgi.js` をプロジェクトへコピーしても使えます。1ファイル、MIT ライセンスです。手書きの TypeScript 型定義 `ohgi.d.ts` も同梱しています。画面の言葉は日本語が既定で、英語にする場合は `ohgi.en.js` を読み込んで `{ strings: Ohgi.enStrings }` を渡してください。

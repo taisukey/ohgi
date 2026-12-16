@@ -30,9 +30,11 @@ that.
    requests that add a runtime dependency, or split the library
    into modules, will not be accepted. The layout must stay a pure
    function that never touches the DOM.
-5. Size is a feature: ohgi has a gzip budget (10 KB). If a change
-   grows the file, say so in the description and why it is worth
-   it.
+5. Size is a feature. The core (fan, icicle, importers) is held
+   to a gzip budget; the Excel reader rides in the same file and
+   is counted separately in the README's measured size. If a
+   change grows the file, say so in the description and why it
+   is worth it.
 
 ## AI-assisted contributions
 
