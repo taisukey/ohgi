@@ -16,11 +16,17 @@
 
   /* ----- pure layout (no DOM; testable) ----- */
 
-  function weightOf(node) {
+  /* placeholder: the stand-in weight for missing leaves, so
+     legend shares agree with the fan's angles. Without it a
+     missing leaf counts 1 (the pre-missing behaviour). */
+  function weightOf(node, placeholder) {
     var ch = node.children || [];
-    if (!ch.length) return typeof node.value === "number" && isFinite(node.value) ? Math.max(node.value, 0) : 1;
+    if (!ch.length) {
+      if (node.missing && placeholder != null) return placeholder;
+      return typeof node.value === "number" && isFinite(node.value) ? Math.max(node.value, 0) : 1;
+    }
     var s = 0;
-    for (var i = 0; i < ch.length; i++) s += weightOf(ch[i]);
+    for (var i = 0; i < ch.length; i++) s += weightOf(ch[i], placeholder);
     return s;
   }
 
@@ -39,6 +45,8 @@
       if (dup)
         throw new Error("ohgi." + who + ": cycle or shared subtree in tree at \"" + (n.name || "?") + "\"");
       if (seen.set) seen.set(n, 1); else seen.push(n);
+      if (n.missing != null && n.missing !== "unpriced" && n.missing !== "unweighed" && n.missing !== "unknown")
+        throw new Error("ohgi." + who + ": missing of \"" + (n.name || "?") + "\" is not unpriced / unweighed / unknown");
       if (n.value != null && (typeof n.value !== "number" || !isFinite(n.value)))
         throw new Error("ohgi." + who + ": value of \"" + (n.name || "?") + "\" is not a finite number");
       if (n.children != null) {
@@ -64,13 +72,44 @@
   /* Flatten a tree into segments with angles (radians, -PI/2 start).
      Weights are weighed once into a cache: recomputing subtree
      weights per node made deep trees quadratic. */
+  /* Missing values (prototype): a leaf may carry
+     missing: "unpriced" | "unweighed" | "unknown" instead of a
+     value. It keeps a place in the fan at a placeholder size
+     (half the median known leaf) and is drawn hatched, so the
+     unknown share of the whole stays visible and named. */
+  function missingStats(root) {
+    var known = 0, leaves = [], missing = 0;
+    (function walk(n) {
+      var ch = n.children || [];
+      if (!ch.length) {
+        if (n.missing) missing++;
+        else if (typeof n.value === "number") { known += Math.max(n.value, 0); leaves.push(Math.max(n.value, 0)); }
+        return;
+      }
+      for (var i = 0; i < ch.length; i++) walk(ch[i]);
+    })(root);
+    leaves.sort(function (a, b) { return a - b; });
+    var med = leaves.length ? leaves[Math.floor(leaves.length / 2)] : 0;
+    return { knownTotal: known, missingCount: missing,
+             placeholder: med ? med * 0.5 : 1 };
+  }
+  function countMissing(node) {
+    var ch = node.children || [];
+    if (!ch.length) return node.missing ? 1 : 0;
+    var s = 0;
+    for (var i = 0; i < ch.length; i++) s += countMissing(ch[i]);
+    return s;
+  }
+
   function layout(root) {
     checkTree(root, "layout");
+    var stats = missingStats(root);
     var cache = typeof WeakMap !== "undefined" ? new WeakMap() : null;
     function weigh(node) {
       if (cache && cache.get(node) != null) return cache.get(node);
       var ch = node.children || [], w;
-      if (!ch.length) w = typeof node.value === "number" ? Math.max(node.value, 0) : 1;
+      if (!ch.length) w = node.missing ? stats.placeholder
+        : typeof node.value === "number" ? Math.max(node.value, 0) : 1;
       else { w = 0; for (var i = 0; i < ch.length; i++) w += weigh(ch[i]); }
       if (cache) cache.set(node, w);
       return w;
@@ -81,7 +120,8 @@
       if (depth > 0) {
         segs.push({ node: node, name: node.name == null ? "" : node.name, depth: depth,
                     a0: a0, a1: a1, branch: branch, weight: w,
-                    share: total > 0 ? w / total : 0 });
+                    share: total > 0 ? w / total : 0,
+                    missing: node.missing || null });
       }
       var a = a0;
       for (var i = 0; i < ch.length; i++) {
@@ -93,7 +133,8 @@
     try {
       total = weigh(root);
       walk(root, 0, -Math.PI / 2, Math.PI * 1.5, -1);
-      return { segments: segs, total: total, depth: maxDepth(root, 0) };
+      return { segments: segs, total: total, depth: maxDepth(root, 0),
+               knownTotal: stats.knownTotal, missingCount: stats.missingCount };
     } catch (e) { tooDeep("layout", e); }
   }
 
@@ -107,6 +148,8 @@
         throw new Error("ohgi.fromEdges: node without id at index " + i);
       if (info[s.id])
         throw new Error("ohgi.fromEdges: duplicate node id \"" + s.id + "\"");
+      if (s.missing)
+        throw new Error("ohgi.fromEdges: \"" + s.id + "\" carries missing, but fromEdges composes quantities; missing belongs to value data (fromRows / fromCSV / tree)");
       info[s.id] = { id: s.id, name: s.label || s.name || String(s.id), img: s.img, href: s.href, note: s.note };
     }
     var childrenOf = {}, hasParent = {}, j, e;
@@ -182,6 +225,13 @@
         if (!isFinite(n.value) || n.value < 0)
           throw new Error("ohgi.fromRows: value of \"" + r.id + "\" is not a finite, non-negative number");
       }
+      if (r.missing) {
+        if (r.missing !== "unpriced" && r.missing !== "unweighed" && r.missing !== "unknown")
+          throw new Error("ohgi.fromRows: missing of \"" + r.id + "\" is not unpriced / unweighed / unknown");
+        if (n.value != null)
+          throw new Error("ohgi.fromRows: \"" + r.id + "\" has both value and missing; keep one");
+        n.missing = r.missing;
+      }
       if (r.img) n.img = r.img;
       if (r.href) n.href = r.href;
       if (r.note) n.note = r.note;
@@ -205,7 +255,7 @@
     function prune(node) {
       if (!node.children) return;
       if (!node.children.length) { delete node.children; return; }
-      delete node.value;
+      delete node.value; delete node.missing;
       for (var j = 0; j < node.children.length; j++) prune(node.children[j]);
     }
     for (i = 0; i < roots.length; i++) prune(roots[i]);
@@ -242,7 +292,7 @@
   function gridToTree(grid, who, errCells) {
     var head = null, start = 0, out = [], i, r;
     var HEADER_NAMES = {};
-    "id code parent parent_id parentid name label title value qty quantity count img image icon photo href url link note memo desc kind group day".split(" ").forEach(function (w) { HEADER_NAMES[w] = 1; });
+    "id code parent parent_id parentid name label title value qty quantity count img image icon photo href url link note memo desc kind group day missing".split(" ").forEach(function (w) { HEADER_NAMES[w] = 1; });
     if (grid.length) {
       /* header = a row of known column names (exact match, >= 2);
          a substring guess ate data rows containing "id" */
@@ -276,7 +326,9 @@
       href: colIdx(["href", "url", "link"], 5),
       note: colIdx(["note", "memo", "desc"], 6),
       kind: colIdx(["kind"], -1), group: colIdx(["group"], -1),
-      day: colIdx(["day"], -1)
+      day: colIdx(["day"], -1),
+      /* missing is header-only: headerless grids keep 7 columns */
+      missing: colIdx(["missing"], -1)
     };
     if (!head) F.id = 0;
     else if (F.id < 0) F.id = F.code;
@@ -303,6 +355,7 @@
         img: cell(r, i, F.img),
         href: cell(r, i, F.href),
         note: cell(r, i, F.note),
+        missing: cell(r, i, F.missing),
         kind: cell(r, i, F.kind),
         group: cell(r, i, F.group),
         day: cell(r, i, F.day),
@@ -461,15 +514,18 @@
       "(?=[\\s/>])((?:\"[^\"]*\"|'[^']*'|[^'\">])*)>", "g");
   }
   function xelemRe(name) {
+    /* attrs are lazy: greedy attrs eat the "/" of a self-closing
+       tag (<c r="B2" />) and the match then swallows the next
+       element as its inner text, shifting every later column */
     return new RegExp("<((?:[A-Za-z_][\\w.-]*:)?)" + name +
-      "(?=[\\s/>])((?:\"[^\"]*\"|'[^']*'|[^'\">])*)" +
+      "(?=[\\s/>])((?:\"[^\"]*\"|'[^']*'|[^'\">])*?)" +
       "(?:/>|>([\\s\\S]*?)</\\1" + name + "\\s*>)", "g");
   }
   /* Rich text: concatenate <t> runs, drop phonetic guides. */
   function xrich(inner, part) {
     var s = inner.replace(new RegExp(
       "<(?:[A-Za-z_][\\w.-]*:)?rPh(?=[\\s/>])" +
-      "(?:\"[^\"]*\"|'[^']*'|[^'\">])*" +
+      "(?:\"[^\"]*\"|'[^']*'|[^'\">])*?" +
       "(?:/>|>[\\s\\S]*?</(?:[A-Za-z_][\\w.-]*:)?rPh\\s*>)", "g"), "");
     var out = "", m, re = xelemRe("t");
     while ((m = re.exec(s))) out += xtext(m[3] || "", part);
@@ -976,7 +1032,10 @@
     markTitle: "印を付け替える（なし→要確認→決定→却下）",
     markTitleCurrent: "：現在は%s",
     decisions: "決定リスト（%s件）",
-    exportCSV: "CSV で書き出す", exportJSON: "JSON で書き出す"
+    exportCSV: "CSV で書き出す", exportJSON: "JSON で書き出す",
+    missingNote: "欠け %s件（大きさは仮）",
+    missingUnpriced: "未見積り", missingUnweighed: "未計量",
+    missingUnknown: "不明", missingIn: "（欠け%s）"
   };
   function fmt(tpl) {
     var args = arguments, i = 1;
@@ -1050,6 +1109,14 @@
       " A" + rIn + "," + rIn + " 0 " + large + " 0 " + p3[0].toFixed(1) + "," + p3[1].toFixed(1) + " Z";
   }
   function pct(x) { if (!isFinite(x)) x = 0; return (x * 100).toFixed(1).replace(/\.0$/, "") + "%"; }
+  var hatchId = "ohgi-hatch-" + Math.floor(Math.random() * 1e9);
+  function addHatch(svg) {
+    var defs = el("defs", {}, svg);
+    var pat = el("pattern", { id: hatchId, width: 6, height: 6,
+      patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+    el("rect", { x: 0, y: 0, width: 6, height: 6, fill: "#e8e8ea" }, pat);
+    el("rect", { x: 0, y: 0, width: 2, height: 6, fill: "#8a8a90" }, pat);
+  }
 
   function render(target, data, options) {
     checkTree(data, "render");
@@ -1063,6 +1130,11 @@
     var mode = options.mode === "icicle" ? "icicle" : "fan";
     var strings = {}, sk;
     for (sk in DEFAULT_STRINGS) strings[sk] = DEFAULT_STRINGS[sk];
+    function missingWord(node) {
+      return node.missing === "unpriced" ? strings.missingUnpriced
+        : node.missing === "unweighed" ? strings.missingUnweighed
+        : strings.missingUnknown;
+    }
     if (options.strings) for (sk in options.strings) strings[sk] = options.strings[sk];
     var markWord = options.strings && options.strings.markWords ? options.strings.markWords : MARK_WORD;
 
@@ -1222,7 +1294,7 @@
           var w = (seg.a1 - seg.a0) / (Math.PI * 2) * W;
           var y = rootH + (seg.depth - 1) * bandH;
           var r = el("rect", { x: x, y: y, width: Math.max(w - 1, 0.5), height: bandH - 1,
-            fill: colour(seg.branch, seg.depth), opacity: opacity(seg.depth) }, svg);
+            fill: seg.missing ? "url(#" + hatchId + ")" : colour(seg.branch, seg.depth), opacity: seg.missing ? 1 : opacity(seg.depth) }, svg);
           if (seg.node._diff === "new") {
             r.setAttribute("stroke", "#e8481f"); r.setAttribute("stroke-width", 2.5);
           } else if (seg.node._diff === "gone") {
@@ -1239,8 +1311,10 @@
             });
           }
           var title = el("title", {}, r);
-          title.textContent = seg.name + " — " + pct(seg.weight / lay.total) +
-            (seg.node._diff === "new" ? strings.added : seg.node._diff === "gone" ? strings.removed : "");
+          title.textContent = seg.missing
+            ? seg.name + " — " + missingWord(seg.node)
+            : seg.name + " — " + pct(seg.weight / lay.total) +
+              (seg.node._diff === "new" ? strings.added : seg.node._diff === "gone" ? strings.removed : "");
           var textLen = seg.name.length * fontSize * 0.62;
           if (seg.node._diff !== "gone" && w >= textLen + 14 && bandH >= fontSize + 8) {
             var tx = el("text", { x: x + 7, y: y + bandH / 2 + fontSize * 0.35,
@@ -1283,7 +1357,7 @@
           var h = (seg.a1 - seg.a0) / (Math.PI * 2) * H;
           var x = rootW + (seg.depth - 1) * colW;
           var r = el("rect", { x: x, y: y, width: colW - 1, height: Math.max(h - 1, 0.5),
-            fill: colour(seg.branch, seg.depth), opacity: opacity(seg.depth) }, svg);
+            fill: seg.missing ? "url(#" + hatchId + ")" : colour(seg.branch, seg.depth), opacity: seg.missing ? 1 : opacity(seg.depth) }, svg);
           if (seg.node._diff === "new") {
             r.setAttribute("stroke", "#e8481f"); r.setAttribute("stroke-width", 2.5);
           } else if (seg.node._diff === "gone") {
@@ -1300,8 +1374,10 @@
             });
           }
           var title = el("title", {}, r);
-          title.textContent = seg.name + " — " + pct(seg.weight / lay.total) +
-            (seg.node._diff === "new" ? strings.added : seg.node._diff === "gone" ? strings.removed : "");
+          title.textContent = seg.missing
+            ? seg.name + " — " + missingWord(seg.node)
+            : seg.name + " — " + pct(seg.weight / lay.total) +
+              (seg.node._diff === "new" ? strings.added : seg.node._diff === "gone" ? strings.removed : "");
           /* Labels use real vertical writing (writing-mode);
              length is estimated per character (approximate). */
           var estH = seg.name.length * (fontSize + 2);
@@ -1329,6 +1405,7 @@
 
     function draw() {
       while (svg.firstChild) svg.removeChild(svg.firstChild);
+      addHatch(svg);
       var lay = layout(focusNode);
       if (mode === "icicle") { drawIcicle(lay); drawLegend(); return; }
       var cx = size / 2, cy = size / 2;
@@ -1341,8 +1418,10 @@
         (function (seg) {
           var rIn = R0 + (seg.depth - 1) * RW, rOut = R0 + seg.depth * RW;
           var p = el("path", { d: arcPath(cx, cy, rIn, rOut, seg.a0, seg.a1),
-            fill: colour(seg.branch, seg.depth), opacity: opacity(seg.depth),
-            stroke: PAPER, "stroke-width": 1.5 }, svg);
+            fill: seg.missing ? "url(#" + hatchId + ")" : colour(seg.branch, seg.depth),
+            opacity: seg.missing ? 1 : opacity(seg.depth),
+            stroke: seg.missing ? INK : PAPER, "stroke-width": 1.5,
+            "stroke-dasharray": seg.missing ? "4 3" : "none" }, svg);
           if (seg.node._diff === "new") {
             p.setAttribute("stroke", "#e8481f"); p.setAttribute("stroke-width", 2.5);
           } else if (seg.node._diff === "gone") {
@@ -1359,8 +1438,10 @@
             });
           }
           var title = el("title", {}, p);
-          title.textContent = seg.name + " — " + pct(seg.weight / lay.total) +
-            (seg.node._diff === "new" ? strings.added : seg.node._diff === "gone" ? strings.removed : "");
+          title.textContent = seg.missing
+            ? seg.name + " — " + missingWord(seg.node)
+            : seg.name + " — " + pct(seg.weight / lay.total) +
+              (seg.node._diff === "new" ? strings.added : seg.node._diff === "gone" ? strings.removed : "");
           /* label: tangential, only when the arc can hold the text */
           var mid = (seg.a0 + seg.a1) / 2, rm = (rIn + rOut) / 2;
           var arcLen = rm * (seg.a1 - seg.a0);
@@ -1374,7 +1455,8 @@
               "text-anchor": "middle", "font-size": fontSize, fill: PAPER,
               transform: "rotate(" + deg.toFixed(1) + " " + pos[0] + " " + pos[1] + ")",
               "pointer-events": "none" }, svg);
-            t.textContent = seg.name;
+            t.setAttribute("fill", seg.missing ? INK : PAPER);
+            t.textContent = seg.missing ? seg.name + " ?" : seg.name;
           }
           /* mark glyph: one character, just past the label's end */
           if (marks && seg.node._diff !== "gone") {
@@ -1440,9 +1522,17 @@
         head.style.cssText = "font-weight:600;margin-bottom:6px;";
         head.textContent = fmt(strings.breakdown, focusNode.name);
         legend.appendChild(head);
+        var missN = countMissing(focusNode);
+        if (missN) {
+          var mn = mkEl("div");
+          mn.style.cssText = "color:#55555c;margin-bottom:6px;";
+          mn.textContent = fmt(strings.missingNote, missN);
+          legend.appendChild(mn);
+        }
         var ch = (focusNode.children || []).slice();
-        var totalW = weightOf(focusNode);
-        ch.sort(function (a, b) { return weightOf(b) - weightOf(a); });
+        var ph = missingStats(focusNode).placeholder;
+        var totalW = weightOf(focusNode, ph);
+        ch.sort(function (a, b) { return weightOf(b, ph) - weightOf(a, ph); });
         for (i = 0; i < ch.length; i++) {
           (function (child, idx) {
             var row = mkEl("div");
@@ -1453,7 +1543,8 @@
             /* branch index for colour: recompute from layout order */
             var order = (focusNode.children || []).indexOf(child);
             chip.style.cssText = "flex:none;width:10px;height:10px;display:inline-block;background:" +
-              (focusNode === root ? colour(order, 1) : colourOfNode(child)) + ";";
+              (child.missing ? "repeating-linear-gradient(45deg,#8a8a90 0 2px,#e8e8ea 2px 6px)"
+                : (focusNode === root ? colour(order, 1) : colourOfNode(child))) + ";";
             var nm = mkEl("span"); nm.textContent = child.name;
             var pc = mkEl("span");
             pc.style.cssText = "margin-left:auto;color:#55555c;";
@@ -1465,10 +1556,14 @@
                 pct(focusNode._totalB ? (child._totalB || 0) / focusNode._totalB : 0),
                 pct(focusNode._prevTotal ? (child._prevTotal || 0) / focusNode._prevTotal : 0));
             } else if (diffSummary) {
-              pc.textContent = pct(weightOf(child) / totalW) +
+              pc.textContent = pct(weightOf(child, ph) / totalW) +
                 (child._diff === "new" ? strings.added : "");
+            } else if (child.missing) {
+              pc.textContent = missingWord(child);
             } else {
-              pc.textContent = pct(weightOf(child) / totalW);
+              var cm = countMissing(child);
+              pc.textContent = pct(weightOf(child, ph) / totalW) +
+                (cm ? fmt(strings.missingIn, cm) : "");
             }
             row.appendChild(chip);
             if (child.img) {

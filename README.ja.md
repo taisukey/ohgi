@@ -77,7 +77,7 @@ var tree = Ohgi.fromEdges(
 Ohgi.render(el, tree, { size: 520 });
 ```
 
-動く例は `demo.html` にあります（例1＝エンジンASSYの構成、例2＝同じエンジンの icicle 表示、例7＝人員構成）。[Playground](https://taisukey.github.io/ohgi/playground.html) ではサンプル（エンジン BOM、自転車、洗濯機、椅子、IoTセンサー）を切り替えて描け、CSV／JSON をダウンロードできます（実ファイルは `sample-bom.csv` 等）。
+動く例は `demo.html` にあります（例1＝エンジンASSYの構成、例2＝同じエンジンの icicle 表示、例7＝人員構成）。[Playground](https://taisukey.github.io/ohgi/playground.html) ではサンプル（エンジン BOM、自転車、洗濯機、椅子、IoTセンサー）を切り替えて描け、CSV／JSON をダウンロードできます（実ファイルは `samples/sample-bom.csv` 等）。
 
 ## 親子表と CSV から
 

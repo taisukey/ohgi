@@ -15,6 +15,9 @@
     markNone: "none", markTitle: "Cycle mark (none \u2192 flag \u2192 decided \u2192 rejected)",
     markTitleCurrent: ": now %s", decisions: "Decision list (%s)",
     exportCSV: "Export CSV", exportJSON: "Export JSON",
+    missingNote: "%s missing (size is a placeholder)",
+    missingUnpriced: "unpriced", missingUnweighed: "unweighed",
+    missingUnknown: "unknown", missingIn: " (%s missing)",
     markWords: { flag: "flag", decided: "decided", rejected: "rejected" }
   };
   if (typeof module !== "undefined" && module.exports) module.exports = STRINGS_EN;

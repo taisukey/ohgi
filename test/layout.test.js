@@ -191,5 +191,26 @@ eq("marksToCSV head", Ohgi.marksToCSV(dlist).split("\n")[0], "key,name,path,mark
     Ohgi.fromEdges(nodes, edges);
   }, /expand past/);
 
+  // missing values: placeholder segment, named reason, no share
+  var ml = Ohgi.layout({ name: "r", children: [
+    { name: "a", value: 100 }, { name: "b", value: 60 },
+    { name: "c", missing: "unpriced" }] });
+  eq("missing knownTotal", ml.knownTotal, 160);
+  eq("missing count", ml.missingCount, 1);
+  eq("missing placeholder is half the median leaf",
+     ml.segments[2].weight, 50);
+  eq("missing segment carries reason", ml.segments[2].missing, "unpriced");
+  var mc = Ohgi.fromCSV("id,parent,name,value,missing\nr,,R,,\na,r,A,10,\nb,r,B,,unweighed\n");
+  eq("fromCSV missing column", mc.children[1].missing, "unweighed");
+  throws("value and missing both", function () {
+    Ohgi.fromRows([{ id: "a", value: 1, missing: "unknown" }]);
+  }, /both value and missing/);
+  throws("missing typo", function () {
+    Ohgi.fromRows([{ id: "a", missing: "unweidhed" }]);
+  }, /not unpriced/);
+  throws("fromEdges rejects missing", function () {
+    Ohgi.fromEdges([{ id: "a", missing: "unknown" }], []);
+  }, /composes quantities/);
+
 console.log(fail ? fail + " FAILURES (incl. M3)" : "all ok (incl. M3)");
 process.exit(fail ? 1 : 0);

@@ -1,11 +1,15 @@
 export type OhgiId = string | number;
 export type OhgiMark = "flag" | "decided" | "rejected";
+/** Why a leaf's value is not known yet (docs/missing.md). */
+export type OhgiMissing = "unpriced" | "unweighed" | "unknown";
 
 export interface OhgiNode {
   id?: OhgiId;
   name?: string;
   label?: string;
   value?: number;
+  /** Leaf only; mutually exclusive with value. */
+  missing?: OhgiMissing;
   img?: string;
   href?: string;
   note?: string;
@@ -23,6 +27,7 @@ export interface OhgiRow {
   name?: string;
   label?: string;
   value?: number | string | null;
+  missing?: OhgiMissing | string | null;
   img?: string;
   href?: string;
   note?: string;
@@ -65,12 +70,17 @@ export interface OhgiSegment {
   branch: number;
   weight: number;
   share: number;
+  /** Set on missing leaves; weight is then a placeholder. */
+  missing: OhgiMissing | null;
 }
 
 export interface OhgiLayout {
   segments: OhgiSegment[];
   total: number;
   depth: number;
+  /** Sum of known leaf values, placeholders excluded. */
+  knownTotal: number;
+  missingCount: number;
 }
 
 export interface OhgiOptions {
@@ -115,6 +125,11 @@ export interface OhgiStrings {
   decisions: string;
   exportCSV: string;
   exportJSON: string;
+  missingNote: string;
+  missingUnpriced: string;
+  missingUnweighed: string;
+  missingUnknown: string;
+  missingIn: string;
   markWords: Record<OhgiMark, string>;
 }
 

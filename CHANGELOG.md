@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+- Missing values: a leaf whose value is not known yet can say
+  why — `missing: "unpriced" | "unweighed" | "unknown"` — and is
+  drawn as a hatched placeholder segment with no share, instead
+  of vanishing like a zero or a blank. Accepted by trees,
+  `fromRows`, `fromCSV`, and `fromXLSX` (a `missing` column;
+  header row required); `fromEdges` / `fromKeifu` refuse it by
+  name, since quantities need a different grammar. Guide:
+  `docs/missing.md` / `docs/missing.en.md`, including a map of
+  what each kind of blank does.
+- Fix: self-closing blank cells in XLSX (`<c r="B2" />`, as
+  openpyxl and styled blanks write them) no longer swallow the
+  next cell and shift every later column.
+- Sample datasets move to `samples/` (20 files); the playground
+  embeds its copies, so downloads are unchanged.
+
 ## 0.10.1 — 2026-12-15
 
 - Expression review fixes across README and demo pages; English UI

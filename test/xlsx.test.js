@@ -208,6 +208,28 @@ const HEAD = ["id", "label", "kind", "group", "day", "parent", "qty", "code", "n
   eq("inlineStr rich text + headerless", [iTree.children[0].name, Ohgi.layout(iTree).total],
     ["部品（改）", 5]);
 
+  /* --- self-closing blank cells must not swallow the next cell
+     (openpyxl writes empty strings this way; styled blanks too),
+     and the missing column reads through the same grid path --- */
+  const mSheet = sheetData(
+    '<row r="1"><c r="A1" t="inlineStr"><is><t>id</t></is></c>' +
+    '<c r="B1" t="inlineStr"><is><t>parent</t></is></c>' +
+    '<c r="C1" t="inlineStr"><is><t>name</t></is></c>' +
+    '<c r="D1" t="inlineStr"><is><t>value</t></is></c>' +
+    '<c r="E1" t="inlineStr"><is><t>missing</t></is></c></row>' +
+    '<row r="2"><c r="A2" t="inlineStr"><is><t>eng</t></is></c>' +
+    '<c r="B2" t="inlineStr" /><c r="C2" t="inlineStr"><is><t>Engine</t></is></c>' +
+    '<c r="D2" t="inlineStr" /><c r="E2" t="inlineStr" /></row>' +
+    '<row r="3"><c r="A3" t="inlineStr"><is><t>carb</t></is></c>' +
+    '<c r="B3" t="inlineStr"><is><t>eng</t></is></c>' +
+    '<c r="C3" t="inlineStr"><is><t>Carb</t></is></c>' +
+    '<c r="D3" t="inlineStr" />' +
+    '<c r="E3" t="inlineStr"><is><t>unpriced</t></is></c></row>');
+  const mTree = await Ohgi.fromXLSX(workbook(mSheet));
+  eq("self-closing blanks + missing column",
+    [mTree.name, mTree.children[0].name, mTree.children[0].missing],
+    ["Engine", "Carb", "unpriced"]);
+
   /* --- sheet selection: first visible, or by name --- */
   const twoSheets = workbook(gridSheet(grid, shared), { shared, sheets: [
     { name: "隠し", target: "worksheets/sheet1.xml", state: "hidden",
