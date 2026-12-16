@@ -5,7 +5,10 @@
 # ohgi
 
 <p align="center">
-  <img src="assets/logo-b-fan.svg" alt="ohgi — 開く折り扇" width="180">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-b-fan-dark.svg">
+    <img src="assets/logo-b-fan.svg" alt="ohgi — 開く折り扇" width="180">
+  </picture>
 </p>
 
 ツリー構造の構成比を、中心から同心円状に広がる弧（サンバースト）で一望する表示ライブラリです。

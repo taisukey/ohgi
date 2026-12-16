@@ -5,7 +5,10 @@
 # ohgi
 
 <p align="center">
-  <img src="assets/logo-b-fan.svg" alt="ohgi — a folding fan opening" width="180">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-b-fan-dark.svg">
+    <img src="assets/logo-b-fan.svg" alt="ohgi — a folding fan opening" width="180">
+  </picture>
 </p>
 
 A sunburst viewer for the composition of a tree — pass it a tree,
