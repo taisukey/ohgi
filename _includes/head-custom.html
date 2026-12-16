@@ -1,0 +1,37 @@
+<!-- Light/dark toggle: system by default, remembered once chosen.
+     Runs before paint so a saved choice does not flash. -->
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("theme"); } catch (e) {}
+  if (saved === "light" || saved === "dark")
+    document.documentElement.setAttribute("data-theme", saved);
+  function current() {
+    return document.documentElement.getAttribute("data-theme") ||
+      (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  }
+  function swapLogo(theme) {
+    var img = document.querySelector('img[src*="logo-b-fan"]');
+    if (img) img.src = img.src.replace(/logo-b-fan(-dark)?\.svg/,
+      theme === "dark" ? "logo-b-fan-dark.svg" : "logo-b-fan.svg");
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var b = document.createElement("button");
+    b.id = "theme-toggle";
+    b.type = "button";
+    function label() {
+      var dark = current() === "dark";
+      b.textContent = dark ? "\u2600 Light" : "\u263e Dark";
+      b.setAttribute("aria-label", dark ? "Switch to light" : "Switch to dark");
+    }
+    b.addEventListener("click", function () {
+      var next = current() === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      swapLogo(next); label();
+    });
+    document.body.appendChild(b);
+    swapLogo(current()); label();
+  });
+})();
+</script>
