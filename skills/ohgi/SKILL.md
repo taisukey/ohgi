@@ -15,6 +15,30 @@ One file, 21.1 KB gzip (KB = 1,024 bytes; includes the Excel reader), zero depen
 (verified on a 2012 iPad-class device). Current version: 0.10.1. MIT
 licensed.
 
+## When to use / when not to
+
+keifu-family: view layer, stable. Its seat is the whole at a
+glance.
+
+Use ohgi when:
+
+- The composition of one tree — a BOM, parts list, budget, or any
+  nested breakdown — should read in a single static picture, bulges
+  included (sunburst fan or icicle).
+- The input arrives as parent-child rows, CSV, XLSX, or keifu
+  nodes/edges, and one render call with no build step is wanted.
+
+Do not use ohgi when:
+
+- The reader needs to drill in, making one part the whole and
+  re-measuring shares against it — that is holon's seat. The
+  reverse is also wrong: do not send a one-picture question to
+  holon.
+- The data is a lineage over days — who came from whom, what
+  changed between two dates — that is keifu's seat.
+- The subject is a landscape of conversation threads — that is
+  chatmap's seat.
+
 ## Install
 
 ```sh

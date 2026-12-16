@@ -11,6 +11,8 @@
 A sunburst viewer for the composition of a tree — pass it a tree,
 it opens as a fan.
 
+> keifu-family: view layer · stable
+
 **ohgi's seat in the family: the whole at a glance.** It answers
 "what is this tree made of, and where does it bulge?" in one static
 picture. For drilling in — making one part the whole and re-measuring
