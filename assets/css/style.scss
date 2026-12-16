@@ -36,6 +36,10 @@ body {
   font-family: inherit;
   font-size: 12px;
 }
+/* Primer paints table rows white; in dark mode the ink text
+   vanishes on them. Rows follow the paper instead. */
+.markdown-body table tr { background: var(--paper); border-top-color: var(--line); }
+.markdown-body table tr:nth-child(2n) { background: light-dark(#f0f0f2, #1e1e21); }
 .markdown-body table th, .markdown-body table td { border-color: var(--line); }
 .markdown-body hr { background: var(--line); }
 .markdown-body blockquote { color: var(--muted); border-left-color: var(--line); }
