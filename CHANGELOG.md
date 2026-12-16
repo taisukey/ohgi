@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Conformance fixture synced with keifu-tui (missing-qty cases).
+  An edge carrying `missing` is now refused by name in
+  `fromEdges` / `fromKeifu` instead of silently composing as
+  qty 1; missing quantities belong to keifu-tui / keifu-mcp.
+
 - Missing values: a leaf whose value is not known yet can say
   why — `missing: "unpriced" | "unweighed" | "unknown"` — and is
   drawn as a hatched placeholder segment with no share, instead

@@ -157,6 +157,8 @@
       e = edges[j];
       var from = e.from != null ? e.from : e[0], to = e.to != null ? e.to : e[1],
           qty = e.qty != null ? e.qty : (e[2] != null ? e[2] : 1);
+      if (e.missing != null)
+        throw new Error("ohgi.fromEdges: edge \"" + from + "\" -> \"" + to + "\" carries missing, but fromEdges composes quantities; missing-qty belongs to keifu-tui / keifu-mcp");
       if (!info[from] || !info[to])
         throw new Error("ohgi.fromEdges: edge references unknown node \"" + (!info[from] ? from : to) + "\"");
       qty = +qty;

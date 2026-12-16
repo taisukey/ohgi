@@ -9,7 +9,7 @@ import assert from "node:assert";
 const here = dirname(fileURLToPath(import.meta.url));
 const raw = readFileSync(join(here, "conformance.json"), "utf8");
 assert.equal(createHash("sha256").update(raw).digest("hex"),
-  "08c1535a278f9713d6b94b6073c09b711e86ddec5643cf818fe458fb01427d44", "fixture copy stale vs canonical");
+  "57c357eaadb59882c3a63bc3924f5ce1d2896ba6f9e0d37707a07e71df512d89", "fixture copy stale vs canonical");
 const doc = JSON.parse(raw);
 function load(path, name) {
   const sandbox = { console, module: { exports: {} } };
@@ -20,6 +20,7 @@ function load(path, name) {
 }
 const Ohgi = load(join(here, "..", "ohgi.js"), "Ohgi");
 for (const c of doc.cases) {
+  if (c.appliesTo && !c.appliesTo.includes("ohgi")) continue;
   let ok = true;
   try { Ohgi.fromKeifu(JSON.parse(JSON.stringify(c.data))); } catch (e) { ok = false; }
   assert.equal(ok, c.expect === "accept", "ohgi " + c.name);
