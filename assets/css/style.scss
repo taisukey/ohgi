@@ -30,12 +30,22 @@ body {
 .markdown-body h2 { font-size: 13px; border-bottom: 1px solid var(--line); }
 .markdown-body h3, .markdown-body h4 { font-size: 13px; }
 .markdown-body a { color: var(--ink); text-decoration: underline; }
-.markdown-body code, .markdown-body pre {
+.markdown-body code {
   background: var(--line);
   color: var(--ink);
   font-family: inherit;
   font-size: 12px;
 }
+/* Code blocks stay a light card in both modes: the syntax
+   palette is drawn for a light ground, and plain punctuation
+   inherits the page ink, which vanishes on it in dark mode. */
+.markdown-body pre, .markdown-body .highlight {
+  background: #f0f0f2;
+  color: #151516;
+  font-family: inherit;
+  font-size: 12px;
+}
+.markdown-body pre code { background: transparent; color: inherit; }
 /* Primer paints table rows white; in dark mode the ink text
    vanishes on them. Rows follow the paper instead. */
 .markdown-body table tr { background: var(--paper); border-top-color: var(--line); }
