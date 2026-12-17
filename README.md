@@ -1,6 +1,7 @@
 [English](README.md) · [日本語](README.ja.md)
 
 - DeepWiki (AI-generated overview): https://deepwiki.com/taisukey/ohgi
+[![Ask DeepWiki](https://devin.ai/assets/askdeepwiki.png)](https://deepwiki.com/taisukey/ohgi)
 
 [← Studio Tico](https://taisukey.github.io/)
 
