@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ohgi — meetings and API usage (fictional sample)</title>
+<style>
+  * { box-sizing: border-box; }
+  :root{color-scheme:light dark;
+    --ink:light-dark(#151516,#f7f7f8);--paper:light-dark(#f7f7f8,#151516);
+    --line:light-dark(#e8e8ea,#333338);--muted:light-dark(#6d6d72,#a1a1a6)}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+    font-size:13px;line-height:22px;-webkit-font-smoothing:antialiased}
+  .col{max-width:880px;margin:0 auto;padding:40px 20px 56px}
+  h1{font-size:20px;margin:0 0 6px}
+  h2{font-size:15px;margin:40px 0 4px}
+  .lede,.note{color:var(--muted);font-size:12.5px;line-height:1.7;margin:0 0 14px}
+  .chart{border:1px solid var(--line);border-radius:8px;padding:12px}
+</style>
+</head>
+<body>
+<div class="col">
+  <h1>Meetings and API usage</h1>
+  <p class="lede">A fictional sample; no real data.
+  The ohgi fan shows not only part composition but any
+  "who, on what, how much" share. <a href="sample-meeting.html">日本語</a></p>
+
+  <h2>1. Speaking time — agenda &rarr; speaker (seconds)</h2>
+  <p class="note">Product meeting No. 2, 60 minutes. Who spoke, on which
+  agenda item, for how long. A missing transcript stays as a hatched
+  "unknown" instead of vanishing.</p>
+  <div class="chart" id="meeting"></div>
+
+  <h2>2. API usage — service &rarr; endpoint (calls)</h2>
+  <p class="note">One month of calls. Which entrance carries the volume
+  is visible at a glance. An unmeasured entrance stays "unknown".</p>
+  <div class="chart" id="api"></div>
+
+  <h2>3. Time share — month &rarr; week &rarr; meeting (minutes)</h2>
+  <p class="note">Where meeting time sits. A week with no record is
+  "unknown", not zero. Separating zero from unmeasured is the job of
+  the missing-value grammar.</p>
+  <div class="chart" id="period"></div>
+</div>
+
+<script src="ohgi.js"></script>
+<script src="ohgi.en.js"></script>
+<script>
+  var S = { strings: Ohgi.enStrings, size: 520 };
+  Ohgi.render(document.getElementById("meeting"), {
+    name: "Product meeting No. 2",
+    children: [
+      { name: "Release date", children: [
+        { name: "Tanaka", value: 420 }, { name: "Sato", value: 260 },
+        { name: "Suzuki", value: 90 } ]},
+      { name: "Pricing", children: [
+        { name: "Sato", value: 540 }, { name: "Tanaka", value: 380 },
+        { name: "Takahashi", value: 210 },
+        { name: "Transcript missing", missing: "unknown" } ]},
+      { name: "Stock report", children: [
+        { name: "Takahashi", value: 300 }, { name: "Suzuki", value: 140 } ]},
+      { name: "Next actions", children: [
+        { name: "Tanaka", value: 180 }, { name: "Sato", value: 120 },
+        { name: "Suzuki", value: 60 } ]}
+    ]
+  }, S);
+  Ohgi.render(document.getElementById("api"), {
+    name: "API usage (December)",
+    children: [
+      { name: "Part search", children: [
+        { name: "GET /parts", value: 48200 },
+        { name: "GET /parts/:id", value: 31500 },
+        { name: "POST /parts/search", value: 12800 } ]},
+      { name: "Stock", children: [
+        { name: "GET /stock", value: 19400 },
+        { name: "POST /stock/move", value: 2600 } ]},
+      { name: "Photos", children: [
+        { name: "POST /photos", value: 5300 },
+        { name: "GET /photos/similar", missing: "unknown" } ]},
+      { name: "Auth", children: [
+        { name: "POST /login", value: 4100 },
+        { name: "POST /refresh", value: 9800 } ]}
+    ]
+  }, S);
+  Ohgi.render(document.getElementById("period"), {
+    name: "December meeting time",
+    children: [
+      { name: "Week 1", children: [
+        { name: "Product meeting", value: 60 },
+        { name: "Stock check", value: 30 } ]},
+      { name: "Week 2", children: [
+        { name: "Product meeting", value: 75 },
+        { name: "Pricing", value: 45 },
+        { name: "Customer meeting", value: 90 } ]},
+      { name: "Week 3", children: [
+        { name: "No record", missing: "unknown" } ]},
+      { name: "Week 4", children: [
+        { name: "Product meeting", value: 60 },
+        { name: "Retrospective", value: 40 } ]}
+    ]
+  }, S);
+</script>
+</body>
+</html>

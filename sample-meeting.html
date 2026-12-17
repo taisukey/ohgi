@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ohgi — 会議と API 利用の見本（架空サンプル）</title>
+<style>
+  * { box-sizing: border-box; }
+  :root{color-scheme:light dark;
+    --ink:light-dark(#151516,#f7f7f8);--paper:light-dark(#f7f7f8,#151516);
+    --line:light-dark(#e8e8ea,#333338);--muted:light-dark(#6d6d72,#a1a1a6)}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Monaco,Consolas,"Hiragino Kaku Gothic ProN",monospace;
+    font-size:13px;line-height:22px;-webkit-font-smoothing:antialiased}
+  .col{max-width:880px;margin:0 auto;padding:40px 20px 56px}
+  h1{font-size:20px;margin:0 0 6px}
+  h2{font-size:15px;margin:40px 0 4px}
+  .lede,.note{color:var(--muted);font-size:12.5px;line-height:1.7;margin:0 0 14px}
+  .chart{border:1px solid var(--line);border-radius:8px;padding:12px}
+</style>
+</head>
+<body>
+<div class="col">
+  <h1>会議と API 利用の見本</h1>
+  <p class="lede">架空サンプルです。実データは入っていません。
+  ohgi の扇は、部品の構成比だけでなく「誰が・何に・どれだけ」の占有にも使えます。
+  <a href="sample-meeting.en.html">English</a></p>
+
+  <h2>1. 会議の発話量 — 議題 → 話者（秒）</h2>
+  <p class="note">第2回 製品会議、60分。議題ごとに、誰がどれだけ話したか。
+  文字起こしが欠けた部分は消さず、斜線の「不明」として残します。</p>
+  <div class="chart" id="meeting"></div>
+
+  <h2>2. API 利用の内訳 — サービス → エンドポイント（呼び出し回数）</h2>
+  <p class="note">1か月分の呼び出し。どの入口が量を占めているか、ひと目で分かります。
+  計測が始まっていない入口は「不明」のまま置きます。</p>
+  <div class="chart" id="api"></div>
+
+  <h2>3. 期間の占有 — 月 → 週 → 会議（分）</h2>
+  <p class="note">会議時間の置き場所。記録の無い週は、ゼロではなく「不明」です。
+  ゼロと未計測を分けるのが、欠けの文法の仕事です。</p>
+  <div class="chart" id="period"></div>
+</div>
+
+<script src="ohgi.js"></script>
+<script>
+  // 1. 会議の発話量（秒）
+  Ohgi.render(document.getElementById("meeting"), {
+    name: "第2回 製品会議",
+    children: [
+      { name: "発売日の確認", children: [
+        { name: "田中", value: 420 },
+        { name: "佐藤", value: 260 },
+        { name: "鈴木", value: 90 }
+      ]},
+      { name: "価格の相談", children: [
+        { name: "佐藤", value: 540 },
+        { name: "田中", value: 380 },
+        { name: "高橋", value: 210 },
+        { name: "文字起こし欠落", missing: "unknown" }
+      ]},
+      { name: "在庫の報告", children: [
+        { name: "高橋", value: 300 },
+        { name: "鈴木", value: 140 }
+      ]},
+      { name: "次の宿題", children: [
+        { name: "田中", value: 180 },
+        { name: "佐藤", value: 120 },
+        { name: "鈴木", value: 60 }
+      ]}
+    ]
+  }, { size: 520 });
+
+  // 2. API 利用の内訳（呼び出し回数）
+  Ohgi.render(document.getElementById("api"), {
+    name: "API 利用（12月）",
+    children: [
+      { name: "部品検索", children: [
+        { name: "GET /parts", value: 48200 },
+        { name: "GET /parts/:id", value: 31500 },
+        { name: "POST /parts/search", value: 12800 }
+      ]},
+      { name: "在庫", children: [
+        { name: "GET /stock", value: 19400 },
+        { name: "POST /stock/move", value: 2600 }
+      ]},
+      { name: "写真", children: [
+        { name: "POST /photos", value: 5300 },
+        { name: "GET /photos/similar", missing: "unknown" }
+      ]},
+      { name: "認証", children: [
+        { name: "POST /login", value: 4100 },
+        { name: "POST /refresh", value: 9800 }
+      ]}
+    ]
+  }, { size: 520 });
+
+  // 3. 期間の占有（分）
+  Ohgi.render(document.getElementById("period"), {
+    name: "12月の会議時間",
+    children: [
+      { name: "第1週", children: [
+        { name: "製品会議", value: 60 },
+        { name: "在庫確認", value: 30 }
+      ]},
+      { name: "第2週", children: [
+        { name: "製品会議", value: 75 },
+        { name: "価格相談", value: 45 },
+        { name: "顧客打ち合わせ", value: 90 }
+      ]},
+      { name: "第3週", children: [
+        { name: "記録なし", missing: "unknown" }
+      ]},
+      { name: "第4週", children: [
+        { name: "製品会議", value: 60 },
+        { name: "振り返り", value: 40 }
+      ]}
+    ]
+  }, { size: 520 });
+</script>
+</body>
+</html>

@@ -119,6 +119,8 @@ example 7: a staffing composition). The
 [playground](https://taisukey.github.io/ohgi/playground.en.html)
 switches sample datasets — engine BOM, bicycle, washing machine,
 chair, IoT sensor — and downloads their CSV / JSON.
+Beyond parts, the [meeting / API usage sample](https://taisukey.github.io/ohgi/sample-meeting.en.html)
+shows speaking time, endpoint share, and time share with missing values.
 
 ## Rows and CSV
 
