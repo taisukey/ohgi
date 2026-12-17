@@ -49,6 +49,7 @@ npm install @taisukey/ohgi
 
 **コーディングエージェント向け:** スキルを同梱しています。`npx skills add taisukey/ohgi`
 で、辺／行データ／CSV 入力、扇とつららの使い分け、やらない事をエージェントへ教えられます。
+エージェント向けの要約は [llms.txt](https://taisukey.github.io/ohgi/llms.txt) と [llms-full.txt](https://taisukey.github.io/ohgi/llms-full.txt) にあります。
 
 ## 使い方
 

@@ -71,6 +71,7 @@ and pass `{ strings: Ohgi.enStrings }` for English.
 **For coding agents:** a skill is included — `npx skills add taisukey/ohgi`
 teaches your agent the edges/rows/CSV inputs, fan vs icicle, and the
 non-features, so it writes ohgi data without guessing.
+Agent-readable summary: [llms.txt](https://taisukey.github.io/ohgi/llms.txt) · [llms-full.txt](https://taisukey.github.io/ohgi/llms-full.txt)
 
 ## Use
 

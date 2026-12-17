@@ -12,10 +12,16 @@
   "keywords": [
     "sunburst",
     "icicle",
-    "bom",
+    "data-visualization",
+    "tree-visualization",
     "visualization",
-    "svg",
-    "tree"
+    "bom",
+    "bill-of-materials",
+    "csv",
+    "excel",
+    "dependency-free",
+    "single-file",
+    "svg"
   ],
   "license": "MIT",
   "main": "ohgi.js",

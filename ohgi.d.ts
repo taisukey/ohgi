@@ -188,6 +188,8 @@ export interface OhgiApi {
   diffTrees(a: OhgiNode, b: OhgiNode): { tree: OhgiNode; summary: OhgiDiffSummary };
   decisionList(tree: OhgiNode, marks?: Record<string, OhgiMark>): OhgiDecisionRow[];
   marksToCSV(rows: OhgiDecisionRow[]): string;
+  /** English UI words; present after loading ohgi.en.js. */
+  enStrings?: OhgiStrings;
   version: string;
 }
 
