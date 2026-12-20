@@ -192,8 +192,8 @@ ohgi が意図的に入れないもの——仕様のもう半分です：
 - [keifu-quicklook](https://github.com/taisukey/keifu-quicklook) — Finder の Quick Look、ひと目で見るため
 - ohgi — 同じ木のサンバースト／icicle 表示 （この repo）
 - [holon](https://github.com/taisukey/holon) — どの部分も全体になれる木の探索
+- [chatmap](https://github.com/taisukey/chatmap) — チャットのスレッドを地図にするスキル
 
-文法は1つ。道具は小さく、それぞれ1つの仕事。データはそのまま渡ります。
 
 ## ライセンス
 
