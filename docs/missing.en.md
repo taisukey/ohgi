@@ -4,6 +4,10 @@ How to keep a part whose value is not known yet in the picture,
 instead of letting it vanish as zero. Written so holon can take
 the same words later.
 
+The family's one spec for the grammar is
+[keifu grammar 1](https://taisukey.github.io/keifu/grammar.md);
+this guide is its missing-value part, for leaf values.
+
 ## The idea
 
 - **Missing is not zero.** Zero means "known to be nothing";
