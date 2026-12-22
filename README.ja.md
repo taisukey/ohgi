@@ -190,6 +190,7 @@ ohgi が意図的に入れないもの——仕様のもう半分です：
 - [keifu-3d](https://github.com/taisukey/keifu-3d) — 3D、眺めるため
 - [keifu-tui](https://github.com/taisukey/keifu-tui) — ターミナル、シェルから確認するため
 - [keifu-mcp](https://github.com/taisukey/keifu-mcp) — AI ツールが系譜を問い合わせるため（Model Context Protocol）
+- [keifu-balloon](https://github.com/taisukey/keifu-balloon) — 吹き出しの表現層、流すため
 - [keifu-quicklook](https://github.com/taisukey/keifu-quicklook) — Finder の Quick Look、ひと目で見るため
 - ohgi — 同じ木のサンバースト／icicle 表示 （この repo）
 - [holon](https://github.com/taisukey/holon) — どの部分も全体になれる木の探索

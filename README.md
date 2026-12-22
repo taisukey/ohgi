@@ -280,6 +280,7 @@ One grammar, a renderer for each role:
 - [keifu-3d](https://github.com/taisukey/keifu-3d) — 3D, to look at
 - [keifu-tui](https://github.com/taisukey/keifu-tui) — the terminal, to check from a shell
 - [keifu-mcp](https://github.com/taisukey/keifu-mcp) — for AI tools to query the lineage (Model Context Protocol)
+- [keifu-balloon](https://github.com/taisukey/keifu-balloon) — the expression layer, to play back
 - [keifu-quicklook](https://github.com/taisukey/keifu-quicklook) — Quick Look in Finder, to glance
 - ohgi — sunburst / icicle views of the same trees (this repo)
 - [holon](https://github.com/taisukey/holon) — tree exploration where every part can become the whole
