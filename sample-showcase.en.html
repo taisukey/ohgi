@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ohgi — subjects that suit the fan</title>
+<style>
+  * { box-sizing: border-box; }
+  :root{color-scheme:light dark;
+    --ink:light-dark(#151516,#f7f7f8);--paper:light-dark(#f7f7f8,#151516);
+    --line:light-dark(#e8e8ea,#333338);--muted:light-dark(#6d6d72,#a1a1a6)}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Monaco,Consolas,"Hiragino Kaku Gothic ProN",monospace;
+    font-size:13px;line-height:22px;-webkit-font-smoothing:antialiased}
+  .col{max-width:920px;margin:0 auto;padding:40px 20px 56px}
+  h1{font-size:21px;margin:0 0 6px}
+  h2{font-size:15px;margin:44px 0 4px}
+  .lede,.note{color:var(--muted);font-size:12.5px;line-height:1.7;margin:0 0 14px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:16px}
+  .photo{width:100%;height:300px;object-fit:cover;border-radius:8px;display:block;margin-bottom:12px}
+  .swatches{display:flex;gap:6px;margin:8px 0 0}
+  .sw{width:22px;height:22px;border-radius:50%;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="col">
+  <h1>Subjects that suit the fan live outside parts, too</h1>
+  <p class="note"><a href="sample-showcase.html">日本語版</a></p>
+  <p class="lede">All data is fictional; the photos are generated images.
+  The fan shines when there is a whole and the shares are real:
+  weight, price, cost — any measurable share opens into a fan.</p>
+
+  <h2>1. Camping kit — weight (grams)</h2>
+  <p class="note">In the ultralight world, every gram needs a visible place.
+  Shelter and sleep are half of it — visible at a glance.</p>
+  <div class="card">
+    <img class="photo" src="demo-img/showcase/camp.jpg" alt="キャンプ道具一式">
+    <div id="camp"></div>
+    <div class="swatches" id="camp-sw"></div>
+  </div>
+
+  <h2>2. Camera kit — price (yen)</h2>
+  <p class="note">Lenses over body — the photographer's wallet, as it is.
+  The fan also shows where the next lens would sit before you buy it.</p>
+  <div class="card">
+    <img class="photo" src="demo-img/showcase/camera.jpg" alt="カメラ機材一式">
+    <div id="camera"></div>
+    <div class="swatches" id="camera-sw"></div>
+  </div>
+
+  <h2>3. One cup of coffee — cost (yen)</h2>
+  <p class="note">The smaller the whole, the more honest the fan. Beans are 60%; water and power are a few yen.
+  Pricing talks can start from this picture.</p>
+  <div class="card">
+    <img class="photo" src="demo-img/showcase/coffee.jpg" alt="コーヒー抽出の道具">
+    <div id="coffee"></div>
+    <div class="swatches" id="coffee-sw"></div>
+  </div>
+</div>
+
+<script src="ohgi.js"></script>
+<script src="ohgi.en.js"></script>
+<script>
+  function sw(id, colors) {
+    var el = document.getElementById(id);
+    colors.forEach(function (c) {
+      var s = document.createElement("span");
+      s.className = "sw"; s.style.background = c; s.title = c;
+      el.appendChild(s);
+    });
+  }
+
+  var CAMP = ["#c96f2e", "#5d7a3a", "#7a6a53", "#4f7d7a", "#8a5a72", "#64748b"];
+  Ohgi.render(document.getElementById("camp"), {
+    name: "Camping kit 4,860 g", img: "demo-img/showcase/camp.jpg",
+    children: [
+      { name: "Shelter & sleep", children: [
+        { name: "Tent", value: 1180 }, { name: "Sleeping bag", value: 720 },
+        { name: "Mat", value: 410 } ]},
+      { name: "Carry", children: [
+        { name: "Pack 50L", value: 1250 } ]},
+      { name: "Cooking", children: [
+        { name: "Stove", value: 280 }, { name: "Cooker", value: 190 },
+        { name: "Cutlery", value: 60 } ]},
+      { name: "Clothing", children: [
+        { name: "Rainwear", value: 320 }, { name: "Insulation", value: 260 } ]},
+      { name: "Small gear", children: [
+        { name: "Headlamp", value: 85 }, { name: "Poles", value: 105 } ]}
+    ]
+  }, { size: 520, palette: CAMP, strings: Ohgi.enStrings });
+  sw("camp-sw", CAMP);
+
+  var CAMERA = ["#3e5c76", "#748cab", "#5d7a3a", "#a3762a", "#8a6472", "#4f7d7a"];
+  Ohgi.render(document.getElementById("camera"), {
+    name: "Camera kit ¥612,000", img: "demo-img/showcase/camera.jpg",
+    children: [
+      { name: "Lenses", children: [
+        { name: "24-70mm F2.8", value: 168000 },
+        { name: "50mm F1.4", value: 72000 },
+        { name: "70-200mm F4", value: 118000 } ]},
+      { name: "Body", children: [
+        { name: "Mirrorless body", value: 198000 } ]},
+      { name: "Carry", children: [
+        { name: "Camera bag", value: 24000 },
+        { name: "Tripod", value: 18000 } ]},
+      { name: "Media & power", children: [
+        { name: "Memory cards", value: 8000 },
+        { name: "Spare batteries", value: 6000 } ]}
+    ]
+  }, { size: 520, palette: CAMERA, strings: Ohgi.enStrings });
+  sw("camera-sw", CAMERA);
+
+  var COFFEE = ["#8a5a2b", "#b08968", "#6d8155", "#5f7d95", "#8a6472"];
+  Ohgi.render(document.getElementById("coffee"), {
+    name: "One cup ¥96",
+    children: [
+      { name: "Beans 15 g", value: 58 },
+      { name: "Milk", value: 22 },
+      { name: "Water & power", value: 6 },
+      { name: "Filter", value: 4 },
+      { name: "Cup & lid", value: 6 }
+    ]
+  }, { size: 520, palette: COFFEE, strings: Ohgi.enStrings });
+  sw("coffee-sw", COFFEE);
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+{
+  "id": "camp",
+  "name": "キャンプ道具一式 4,860g",
+  "img": "demo-img/showcase/camp.jpg",
+  "children": [
+    {
+      "id": "shelter",
+      "name": "幕と寝具",
+      "children": [
+        {
+          "id": "tent",
+          "name": "テント",
+          "value": 1180
+        },
+        {
+          "id": "bag",
+          "name": "シュラフ",
+          "value": 720
+        },
+        {
+          "id": "mat",
+          "name": "マット",
+          "value": 410
+        }
+      ]
+    },
+    {
+      "id": "carry",
+      "name": "背負う物",
+      "children": [
+        {
+          "id": "pack",
+          "name": "ザック 50L",
+          "value": 1250
+        }
+      ]
+    },
+    {
+      "id": "cook",
+      "name": "調理",
+      "children": [
+        {
+          "id": "stove",
+          "name": "バーナー",
+          "value": 280
+        },
+        {
+          "id": "pot",
+          "name": "クッカー",
+          "value": 190
+        },
+        {
+          "id": "cutlery",
+          "name": "カトラリー",
+          "value": 60
+        }
+      ]
+    },
+    {
+      "id": "wear",
+      "name": "衣類",
+      "children": [
+        {
+          "id": "rain",
+          "name": "レインウェア",
+          "value": 320
+        },
+        {
+          "id": "warm",
+          "name": "防寒着",
+          "value": 260
+        }
+      ]
+    },
+    {
+      "id": "small",
+      "name": "小物",
+      "children": [
+        {
+          "id": "lamp",
+          "name": "ヘッドランプ",
+          "value": 85
+        },
+        {
+          "id": "pole",
+          "name": "ポール",
+          "value": 105
+        }
+      ]
+    }
+  ]
+}

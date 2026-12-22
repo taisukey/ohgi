@@ -78,8 +78,10 @@ html[data-sttheme="dark"] .st-lockup .tagline{color:#9a9aa0}
     <select id="ds">
       <option value="bom">エンジン BOM（写真つき）</option>
       <option value="bike">自転車</option>
+      <option value="camp">キャンプ道具（重さ）</option>
       <option value="bom-en">Engine BOM (EN, with photos)</option>
       <option value="bike-en">Bicycle (EN)</option>
+      <option value="camp-en">Camping kit (EN, weight)</option>
       <option value="washer">洗濯機（家電）</option>
       <option value="chair">椅子（家具）</option>
       <option value="sensor">IoTセンサー</option>
@@ -1676,6 +1678,234 @@ draw(true);
     b.setAttribute("aria-pressed", n === "dark" ? "true" : "false");
   };
 })();
+</script>
+<script type="text/plain" id="data-sample-camp.csv">
+id,parent,name,value,img,href,note
+camp,,キャンプ道具一式 4,860g,,demo-img/showcase/camp.jpg,,
+shelter,camp,幕と寝具,,,,
+tent,shelter,テント,1180,,,
+bag,shelter,シュラフ,720,,,
+mat,shelter,マット,410,,,
+carry,camp,背負う物,,,,
+pack,carry,ザック 50L,1250,,,
+cook,camp,調理,,,,
+stove,cook,バーナー,280,,,
+pot,cook,クッカー,190,,,
+cutlery,cook,カトラリー,60,,,
+wear,camp,衣類,,,,
+rain,wear,レインウェア,320,,,
+warm,wear,防寒着,260,,,
+small,camp,小物,,,,
+lamp,small,ヘッドランプ,85,,,
+pole,small,ポール,105,,,
+</script>
+<script type="text/plain" id="data-sample-camp.json">
+{
+  "id": "camp",
+  "name": "キャンプ道具一式 4,860g",
+  "img": "demo-img/showcase/camp.jpg",
+  "children": [
+    {
+      "id": "shelter",
+      "name": "幕と寝具",
+      "children": [
+        {
+          "id": "tent",
+          "name": "テント",
+          "value": 1180
+        },
+        {
+          "id": "bag",
+          "name": "シュラフ",
+          "value": 720
+        },
+        {
+          "id": "mat",
+          "name": "マット",
+          "value": 410
+        }
+      ]
+    },
+    {
+      "id": "carry",
+      "name": "背負う物",
+      "children": [
+        {
+          "id": "pack",
+          "name": "ザック 50L",
+          "value": 1250
+        }
+      ]
+    },
+    {
+      "id": "cook",
+      "name": "調理",
+      "children": [
+        {
+          "id": "stove",
+          "name": "バーナー",
+          "value": 280
+        },
+        {
+          "id": "pot",
+          "name": "クッカー",
+          "value": 190
+        },
+        {
+          "id": "cutlery",
+          "name": "カトラリー",
+          "value": 60
+        }
+      ]
+    },
+    {
+      "id": "wear",
+      "name": "衣類",
+      "children": [
+        {
+          "id": "rain",
+          "name": "レインウェア",
+          "value": 320
+        },
+        {
+          "id": "warm",
+          "name": "防寒着",
+          "value": 260
+        }
+      ]
+    },
+    {
+      "id": "small",
+      "name": "小物",
+      "children": [
+        {
+          "id": "lamp",
+          "name": "ヘッドランプ",
+          "value": 85
+        },
+        {
+          "id": "pole",
+          "name": "ポール",
+          "value": 105
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="text/plain" id="data-sample-camp.en.csv">
+id,parent,name,value,img,href,note
+camp,,Camping kit 4,860 g,,demo-img/showcase/camp.jpg,,
+shelter,camp,Shelter & sleep,,,,
+tent,shelter,Tent,1180,,,
+bag,shelter,Sleeping bag,720,,,
+mat,shelter,Mat,410,,,
+carry,camp,Carry,,,,
+pack,carry,Pack 50L,1250,,,
+cook,camp,Cooking,,,,
+stove,cook,Stove,280,,,
+pot,cook,Cooker,190,,,
+cutlery,cook,Cutlery,60,,,
+wear,camp,Clothing,,,,
+rain,wear,Rainwear,320,,,
+warm,wear,Insulation,260,,,
+small,camp,Small gear,,,,
+lamp,small,Headlamp,85,,,
+pole,small,Poles,105,,,
+</script>
+<script type="text/plain" id="data-sample-camp.en.json">
+{
+  "id": "camp",
+  "name": "Camping kit 4,860 g",
+  "img": "demo-img/showcase/camp.jpg",
+  "children": [
+    {
+      "id": "shelter",
+      "name": "Shelter & sleep",
+      "children": [
+        {
+          "id": "tent",
+          "name": "Tent",
+          "value": 1180
+        },
+        {
+          "id": "bag",
+          "name": "Sleeping bag",
+          "value": 720
+        },
+        {
+          "id": "mat",
+          "name": "Mat",
+          "value": 410
+        }
+      ]
+    },
+    {
+      "id": "carry",
+      "name": "Carry",
+      "children": [
+        {
+          "id": "pack",
+          "name": "Pack 50L",
+          "value": 1250
+        }
+      ]
+    },
+    {
+      "id": "cook",
+      "name": "Cooking",
+      "children": [
+        {
+          "id": "stove",
+          "name": "Stove",
+          "value": 280
+        },
+        {
+          "id": "pot",
+          "name": "Cooker",
+          "value": 190
+        },
+        {
+          "id": "cutlery",
+          "name": "Cutlery",
+          "value": 60
+        }
+      ]
+    },
+    {
+      "id": "wear",
+      "name": "Clothing",
+      "children": [
+        {
+          "id": "rain",
+          "name": "Rainwear",
+          "value": 320
+        },
+        {
+          "id": "warm",
+          "name": "Insulation",
+          "value": 260
+        }
+      ]
+    },
+    {
+      "id": "small",
+      "name": "Small gear",
+      "children": [
+        {
+          "id": "lamp",
+          "name": "Headlamp",
+          "value": 85
+        },
+        {
+          "id": "pole",
+          "name": "Poles",
+          "value": 105
+        }
+      ]
+    }
+  ]
+}
 </script>
 </body>
 </html>
