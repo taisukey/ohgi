@@ -19,7 +19,19 @@ export default defineConfig({
     'missing.en.md': 'docs/missing.en.md',
     'logo.md': 'docs/logo.md'
   },
-  head: [['link', { rel: 'icon', href: '/ohgi/assets/logo-d-appicon.svg' }]],
+  head: [
+    ['link', { rel: 'icon', href: '/ohgi/assets/logo-d-appicon.svg' }],
+    // Cloudflare Web Analytics: the family shares one beacon
+    // (same token as the portal entrance, taisukey.github.io).
+    [
+      'script',
+      {
+        type: 'module',
+        src: 'https://static.cloudflareinsights.com/beacon.min.js',
+        'data-cf-beacon': '{"token": "19c172fd8ada47ccb23fe0aa09e2aa4d"}'
+      }
+    ]
+  ],
   themeConfig: {
     logo: { light: '/assets/logo-b-fan.svg', dark: '/assets/logo-b-fan-dark.svg' },
     search: { provider: 'local' },
