@@ -1,0 +1,1683 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="assets/logo-d-appicon.svg">
+<title>ohgi — Playground</title>
+<style>
+  body { margin: 0; background: #f7f7f8; color: #151516;
+    font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  .col { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
+  .split { display: flex; gap: 16px; align-items: flex-start; }
+  .pane { flex: 1; min-width: 0; }
+  .pane-label { font-size: 11px; letter-spacing: .08em; color: #55555c; margin: 0 0 6px; }
+  #src { width: 100%; height: 600px; box-sizing: border-box; font-family: ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.6; color: inherit; background: #fff; border: 1px solid #e2e2e6; border-radius: 12px; padding: 12px; }
+  #src-err { font-size: 12px; color: #b00020; min-height: 1.4em; margin: 6px 0 0; }
+  @media (max-width: 760px) { .split { flex-direction: column; } .pane { width: 100%; } #src { height: 320px; } }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  .lede { color: #55555c; font-size: 13.5px; margin: 0 0 18px; line-height: 1.6; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }
+  .bar label { font-size: 12.5px; color: #55555c; }
+  select, button { font: inherit; font-size: 13px; padding: 6px 10px;
+    border: 1px solid #c9c9ce; border-radius: 8px; background: #fff; color: #151516; cursor: pointer; }
+  select { padding-right: 28px; }
+  button.dl { border-color: #151516; }
+  #stage { background: #fff; border: 1px solid #e2e2e6; border-radius: 12px; padding: 10px; overflow-x: auto; }
+  a { color: #151516; }
+.st-lockup{display:flex;align-items:center;gap:16px;color:#151516;text-decoration:none;margin:0 0 22px}
+.st-lockup .mark{flex:none;color:#151516}
+.st-lockup .mark svg{height:52px;width:auto;display:block}
+.st-lockup .wordcol{display:flex;flex-direction:column;gap:2px}
+.st-lockup .word{font-weight:700;font-size:15px;letter-spacing:.06em;white-space:nowrap}
+.st-lockup .tagline{color:#55555c;font-size:13px}
+.st-lockup .cursor{animation:stblink 1.1s steps(1) infinite}
+@keyframes stblink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.st-lockup .cursor{animation:none}}
+@media (max-width:560px){.st-lockup .mark svg{height:44px}}
+
+.st-themerow{display:flex;margin:0 0 4px}
+.st-themebtn{margin-left:auto;background:none;border:0;padding:10px 8px;min-height:36px;color:#55555c;cursor:pointer;display:inline-flex;align-items:center}
+.st-themebtn:hover{color:#151516}
+.st-themebtn svg{width:15px;height:15px;display:block}
+html[data-sttheme="dark"]{--color-fg:#e8e8ea;--color-fg3:#9a9aa0}
+html[data-sttheme="dark"] body{background:#151516;color:#e8e8ea}
+html[data-sttheme="dark"] p,html[data-sttheme="dark"] li{color:#d8d8dc}
+html[data-sttheme="dark"] a{color:#e8e8ea}
+html[data-sttheme="dark"] .st-themebtn{color:#b9b9be}
+html[data-sttheme="dark"] .st-themebtn:hover{color:#e8e8ea}
+html[data-sttheme="dark"] img{border-color:#333336}
+html[data-sttheme="dark"] pre{border:1px solid #333336}
+
+html[data-sttheme="dark"] #src{background:#1d1d1f;border-color:#333336;color:#e8e8ea}
+html[data-sttheme="dark"] .pane-label{color:#b9b9be}
+html[data-sttheme="dark"] p.lead{color:#b9b9be}
+html[data-sttheme="dark"] .row button,html[data-sttheme="dark"] .row select{background:#1d1d1f;color:#e8e8ea;border-color:#333336}
+html[data-sttheme="dark"] .row button[aria-pressed="true"]{background:#e8e8ea;color:#151516}
+html[data-sttheme="dark"] #stage{background:#f7f7f8;color:#151516;border-radius:12px;padding:10px}
+html[data-sttheme="dark"] .partpage{background:#1d1d1f;border-color:#333336}
+
+html[data-sttheme="dark"] select,html[data-sttheme="dark"] button{background:#1d1d1f;color:#e8e8ea;border-color:#333336}
+html[data-sttheme="dark"] #stThemeBtn{background:none;border:0}
+
+html[data-sttheme="dark"] .st-lockup{color:#e8e8ea}
+html[data-sttheme="dark"] .st-lockup .mark{color:#e8e8ea}
+html[data-sttheme="dark"] .st-lockup .tagline{color:#9a9aa0}
+</style>
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("stico-theme");if(t!=="light"&&t!=="dark")t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.style.colorScheme=t;document.documentElement.setAttribute("data-sttheme",t);}catch(e){}</script>
+</head>
+<body>
+<div class="col">
+<a class="st-lockup" href="https://taisukey.github.io/"><span class="mark" role="img" aria-label="Studio Tico vehicle mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="291 201 99 86.5" aria-hidden="true" focusable="false"><defs><clipPath id="stcut-h"><rect x="270" y="190" width="150" height="95.02"/></clipPath></defs><g clip-path="url(#stcut-h)"><path pathLength="1" fill-rule="nonzero" fill="currentColor" d="M 334.40625 270.980469 L 343.476562 270.980469 C 344.984375 277.402344 349.578125 282.621094 355.605469 285.019531 L 322.277344 285.019531 C 328.300781 282.621094 332.898438 277.402344 334.40625 270.980469 M 320.886719 266.375 C 320.886719 269.703125 318.191406 272.394531 314.867188 272.394531 C 311.542969 272.394531 308.847656 269.703125 308.847656 266.375 C 308.847656 263.050781 311.542969 260.355469 314.867188 260.355469 C 318.191406 260.355469 320.886719 263.050781 320.886719 266.375 M 300.660156 249.429688 C 299.726562 244.527344 300.664062 242.066406 302.910156 240.667969 C 303.792969 240.117188 304.828125 239.855469 306.035156 239.566406 C 306.105469 239.59375 306.203125 239.601562 306.339844 239.582031 L 329.96875 236.414062 C 330.410156 236.355469 330.996094 236.019531 331.273438 235.667969 L 338.53125 226.476562 C 338.808594 226.125 338.667969 225.839844 338.222656 225.839844 L 323.332031 225.839844 C 324.003906 224.882812 324.691406 223.90625 325.433594 222.917969 C 326.5625 221.402344 328.082031 220.492188 329.816406 220.488281 L 358.558594 220.488281 C 368.214844 220.523438 371.171875 226.96875 371.195312 237.328125 C 371.195312 240.214844 370.914062 243.34375 370.015625 247.554688 C 367.835938 246.746094 365.476562 246.300781 363.015625 246.300781 C 353.597656 246.300781 345.695312 252.789062 343.53125 261.542969 L 334.351562 261.542969 C 332.1875 252.789062 324.285156 246.300781 314.867188 246.300781 C 309.664062 246.300781 304.925781 248.277344 301.359375 251.523438 C 300.972656 250.4375 300.699219 249.628906 300.660156 249.429688 M 357 266.375 C 357 263.050781 359.691406 260.355469 363.015625 260.355469 C 366.339844 260.355469 369.035156 263.050781 369.035156 266.375 C 369.035156 269.703125 366.339844 272.394531 363.015625 272.394531 C 359.691406 272.394531 357 269.703125 357 266.375 M 370.433594 285.019531 C 377.84375 282.070312 383.09375 274.84375 383.09375 266.375 C 383.09375 260.851562 380.859375 255.847656 377.25 252.21875 C 378.128906 246.296875 378.488281 241.113281 378.488281 237.328125 C 378.507812 228.71875 376.554688 220.667969 370.808594 216.390625 C 371.277344 215.488281 371.898438 214.5625 372.648438 213.699219 C 373.976562 212.15625 375.6875 210.820312 377.546875 210.089844 C 378.21875 211.382812 379.460938 212.363281 381.007812 212.625 C 383.628906 213.074219 386.117188 211.316406 386.5625 208.695312 C 387.011719 206.074219 385.25 203.585938 382.628906 203.140625 C 380.011719 202.691406 377.523438 204.453125 377.074219 207.074219 C 376.996094 207.542969 376.988281 208.007812 377.042969 208.457031 C 374.808594 209.304688 372.859375 210.847656 371.355469 212.585938 C 370.566406 213.507812 369.898438 214.476562 369.371094 215.449219 C 366.863281 214.007812 363.746094 213.1875 359.894531 213.195312 L 331.851562 213.195312 C 321.890625 213.183594 318.296875 218.101562 314.457031 224.890625 C 312.269531 228.820312 307.359375 233.039062 303.855469 233.707031 C 297.574219 234.832031 293.371094 239.828125 293.359375 247.703125 C 293.359375 252.109375 294.722656 256.03125 296.125 259.175781 C 295.265625 261.410156 294.789062 263.835938 294.789062 266.375 C 294.789062 274.84375 300.035156 282.070312 307.449219 285.019531 L 244.023438 285.019531 L 244.023438 335.980469 L 416.726562 335.980469 L 416.726562 285.019531 Z M 370.433594 285.019531"/></g></svg></span><span class="wordcol"><span class="word">STUDIO&nbsp;TICO</span><span class="tagline" aria-hidden="true">&gt; makes small things better.<span class="cursor">█</span></span></span></a>
+<div class="st-themerow"><button type="button" class="st-themebtn" id="stThemeBtn" hidden aria-pressed="false" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button></div>
+  <h1>ohgi — Playground</h1>
+<p style="font-size:13px;"><a href="playground.html">日本語</a></p>
+  <p class="lede">A place to try ohgi on sample BOMs. Switch the dataset and the view; the sample CSV / JSON download as-is — swap in your own data in the same shape and it draws.</p>
+  <div class="bar">
+    <label for="ds">Data</label>
+    <select id="ds">
+      <option value="bom">Engine BOM (JA, with photos)</option>
+      <option value="bike">Bicycle (JA)</option>
+      <option value="bom-en" selected>Engine BOM (EN, with photos)</option>
+      <option value="bike-en">Bicycle (EN)</option>
+      <option value="washer">Washing machine (JA)</option>
+      <option value="chair">Chair (JA)</option>
+      <option value="sensor">IoT sensor (JA)</option>
+      <option value="washer-en">Washing machine (EN)</option>
+      <option value="chair-en">Chair (EN)</option>
+      <option value="sensor-en">IoT sensor (EN)</option>
+    </select>
+    <label for="mode">View</label>
+    <select id="mode">
+      <option value="fan">Fan (sunburst)</option>
+      <option value="icicle">Icicle</option>
+    </select>
+    <button class="dl" id="dl-csv" type="button">Download CSV</button>
+    <button class="dl" id="dl-json" type="button">Download JSON</button>
+  </div>
+  <p class="lede" id="ds-question"></p>
+  <p class="lede">keifu family · the whole at a glance — for drilling in, see <a href="https://github.com/taisukey/holon">holon</a>; for multi-parent lineage, see <a href="https://github.com/taisukey/keifu">keifu</a>.</p>
+  <div class="split">
+    <div class="pane">
+      <p class="pane-label">DATA (CSV)</p>
+      <textarea id="src" spellcheck="false" aria-label="DATA (CSV)"></textarea>
+      <p id="src-err" aria-live="polite"></p>
+    </div>
+    <div class="pane">
+      <p class="pane-label">RESULT</p>
+      <div id="stage"></div>
+    </div>
+  </div>
+</div>
+<script type="text/plain" id="data-sample-bom.csv">
+id,parent,name,value,img,href,note
+engine,,エンジン ASSY,,demo-img/engine.jpg,#part-engine,2ストローク単気筒（試作データ）
+cylinder,engine,シリンダー,,demo-img/cylinder.jpg,,
+piston,cylinder,ピストン φ52,,demo-img/piston.jpg,#part-piston,単リング、KT 互換（仮）
+ring,piston,リングセット,1,demo-img/ring.jpg,#part-ring,φ52 用、1 本リング
+pin,piston,ピストンピン,1,demo-img/pin.jpg,#part-pin,
+circlip,piston,サークリップ,2,demo-img/circlip.jpg,#part-circlip,
+gasket,cylinder,ガスケット,1,demo-img/gasket.jpg,#part-gasket,
+head,engine,ヘッド,3,demo-img/head.jpg,#part-head,
+crank,engine,クランク,,demo-img/crank.jpg,#part-crank,
+conrod,crank,コンロッド,1,demo-img/conrod.jpg,#part-conrod,
+bearing,crank,ベアリング,2,demo-img/bearing.jpg,#part-bearing,
+case,engine,ケース,4,demo-img/case.jpg,#part-case,
+</script>
+<script type="text/plain" id="data-sample-bom.json">
+{
+  "id": "engine",
+  "name": "エンジン ASSY",
+  "img": "demo-img/engine.jpg",
+  "href": "#part-engine",
+  "note": "2ストローク単気筒（試作データ）",
+  "children": [
+    {
+      "id": "cylinder",
+      "name": "シリンダー",
+      "img": "demo-img/cylinder.jpg",
+      "children": [
+        {
+          "id": "piston",
+          "name": "ピストン φ52",
+          "img": "demo-img/piston.jpg",
+          "href": "#part-piston",
+          "note": "単リング、KT 互換（仮）",
+          "children": [
+            {
+              "id": "ring",
+              "name": "リングセット",
+              "value": 1,
+              "img": "demo-img/ring.jpg",
+              "href": "#part-ring",
+              "note": "φ52 用、1 本リング"
+            },
+            {
+              "id": "pin",
+              "name": "ピストンピン",
+              "img": "demo-img/pin.jpg",
+              "value": 1,
+              "href": "#part-pin"
+            },
+            {
+              "id": "circlip",
+              "name": "サークリップ",
+              "img": "demo-img/circlip.jpg",
+              "value": 2,
+              "href": "#part-circlip"
+            }
+          ]
+        },
+        {
+          "id": "gasket",
+          "name": "ガスケット",
+          "value": 1,
+          "img": "demo-img/gasket.jpg",
+          "href": "#part-gasket"
+        }
+      ]
+    },
+    {
+      "id": "head",
+      "name": "ヘッド",
+      "img": "demo-img/head.jpg",
+      "value": 3,
+      "href": "#part-head"
+    },
+    {
+      "id": "crank",
+      "name": "クランク",
+      "img": "demo-img/crank.jpg",
+      "href": "#part-crank",
+      "children": [
+        {
+          "id": "conrod",
+          "name": "コンロッド",
+          "value": 1,
+          "img": "demo-img/conrod.jpg",
+          "href": "#part-conrod"
+        },
+        {
+          "id": "bearing",
+          "name": "ベアリング",
+          "value": 2,
+          "img": "demo-img/bearing.jpg",
+          "href": "#part-bearing"
+        }
+      ]
+    },
+    {
+      "id": "case",
+      "name": "ケース",
+      "img": "demo-img/case.jpg",
+      "value": 4,
+      "href": "#part-case"
+    }
+  ]
+}
+</script>
+<script type="text/plain" id="data-sample-bicycle.csv">
+id,parent,name,value,img,href,note
+bike,,自転車,,,,
+frame,bike,車体,,,,
+frm,frame,フレーム,1,,,
+fork,frame,フロントフォーク,1,,,
+drive,bike,駆動系,,,,
+crank,drive,クランクセット,1,,,
+chain,drive,チェーン,1,,,
+gear,drive,変速機,1,,,
+pedal,drive,ペダル,2,,,
+wheel,bike,車輪,,,,
+wf,wheel,前輪,,,,
+rim_f,wf,リム,1,,,
+tire_f,wf,タイヤ,1,,,
+spoke_f,wf,スポーク,28,,,
+hub_f,wf,ハブ,1,,,
+wr,wheel,後輪,,,,
+rim_r,wr,リム,1,,,
+tire_r,wr,タイヤ,1,,,
+spoke_r,wr,スポーク,28,,,
+hub_r,wr,ハブ,1,,,
+brake,bike,ブレーキ,,,,
+lever,brake,ブレーキレバー,2,,,
+caliper,brake,キャリパー,2,,,
+pad,brake,ブレーキパッド,4,,,
+cockpit,bike,ハンドルまわり,,,,
+bar,cockpit,ハンドルバー,1,,,
+stem,cockpit,ステム,1,,,
+grip,cockpit,グリップ,2,,,
+seat,bike,座席,,,,
+saddle,seat,サドル,1,,,
+post,seat,シートポスト,1,,,
+</script>
+<script type="text/plain" id="data-sample-bicycle.json">
+{
+  "id": "bike",
+  "name": "自転車",
+  "children": [
+    {
+      "id": "frame",
+      "name": "車体",
+      "children": [
+        {
+          "id": "frm",
+          "name": "フレーム",
+          "value": 1
+        },
+        {
+          "id": "fork",
+          "name": "フロントフォーク",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "name": "駆動系",
+      "children": [
+        {
+          "id": "crank",
+          "name": "クランクセット",
+          "value": 1
+        },
+        {
+          "id": "chain",
+          "name": "チェーン",
+          "value": 1
+        },
+        {
+          "id": "gear",
+          "name": "変速機",
+          "value": 1
+        },
+        {
+          "id": "pedal",
+          "name": "ペダル",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "wheel",
+      "name": "車輪",
+      "children": [
+        {
+          "id": "wf",
+          "name": "前輪",
+          "children": [
+            {
+              "id": "rim_f",
+              "name": "リム",
+              "value": 1
+            },
+            {
+              "id": "tire_f",
+              "name": "タイヤ",
+              "value": 1
+            },
+            {
+              "id": "spoke_f",
+              "name": "スポーク",
+              "value": 28
+            },
+            {
+              "id": "hub_f",
+              "name": "ハブ",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "wr",
+          "name": "後輪",
+          "children": [
+            {
+              "id": "rim_r",
+              "name": "リム",
+              "value": 1
+            },
+            {
+              "id": "tire_r",
+              "name": "タイヤ",
+              "value": 1
+            },
+            {
+              "id": "spoke_r",
+              "name": "スポーク",
+              "value": 28
+            },
+            {
+              "id": "hub_r",
+              "name": "ハブ",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brake",
+      "name": "ブレーキ",
+      "children": [
+        {
+          "id": "lever",
+          "name": "ブレーキレバー",
+          "value": 2
+        },
+        {
+          "id": "caliper",
+          "name": "キャリパー",
+          "value": 2
+        },
+        {
+          "id": "pad",
+          "name": "ブレーキパッド",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "cockpit",
+      "name": "ハンドルまわり",
+      "children": [
+        {
+          "id": "bar",
+          "name": "ハンドルバー",
+          "value": 1
+        },
+        {
+          "id": "stem",
+          "name": "ステム",
+          "value": 1
+        },
+        {
+          "id": "grip",
+          "name": "グリップ",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "name": "座席",
+      "children": [
+        {
+          "id": "saddle",
+          "name": "サドル",
+          "value": 1
+        },
+        {
+          "id": "post",
+          "name": "シートポスト",
+          "value": 1
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="text/plain" id="data-sample-bicycle.en.csv">
+id,parent,name,value,img,href,note
+bike,,Bicycle,,,,
+frame,bike,Frame set,,,,
+frm,frame,Frame,1,,,
+fork,frame,Fork,1,,,
+drive,bike,Drivetrain,,,,
+crank,drive,Crankset,1,,,
+chain,drive,Chain,1,,,
+gear,drive,Derailleur,1,,,
+pedal,drive,Pedals,2,,,
+wheel,bike,Wheels,,,,
+wf,wheel,Front wheel,,,,
+rim_f,wf,Rim,1,,,
+tire_f,wf,Tire,1,,,
+spoke_f,wf,Spokes,28,,,
+hub_f,wf,Hub,1,,,
+wr,wheel,Rear wheel,,,,
+rim_r,wr,Rim,1,,,
+tire_r,wr,Tire,1,,,
+spoke_r,wr,Spokes,28,,,
+hub_r,wr,Hub,1,,,
+brake,bike,Brakes,,,,
+lever,brake,Brake levers,2,,,
+caliper,brake,Calipers,2,,,
+pad,brake,Brake pads,4,,,
+cockpit,bike,Cockpit,,,,
+bar,cockpit,Handlebar,1,,,
+stem,cockpit,Stem,1,,,
+grip,cockpit,Grips,2,,,
+seat,bike,Seat,,,,
+saddle,seat,Saddle,1,,,
+post,seat,Seatpost,1,,,
+</script>
+<script type="text/plain" id="data-sample-bicycle.en.json">
+{
+  "id": "bike",
+  "name": "Bicycle",
+  "children": [
+    {
+      "id": "frame",
+      "name": "Frame set",
+      "children": [
+        {
+          "id": "frm",
+          "name": "Frame",
+          "value": 1
+        },
+        {
+          "id": "fork",
+          "name": "Fork",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "name": "Drivetrain",
+      "children": [
+        {
+          "id": "crank",
+          "name": "Crankset",
+          "value": 1
+        },
+        {
+          "id": "chain",
+          "name": "Chain",
+          "value": 1
+        },
+        {
+          "id": "gear",
+          "name": "Derailleur",
+          "value": 1
+        },
+        {
+          "id": "pedal",
+          "name": "Pedals",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "wheel",
+      "name": "Wheels",
+      "children": [
+        {
+          "id": "wf",
+          "name": "Front wheel",
+          "children": [
+            {
+              "id": "rim_f",
+              "name": "Rim",
+              "value": 1
+            },
+            {
+              "id": "tire_f",
+              "name": "Tire",
+              "value": 1
+            },
+            {
+              "id": "spoke_f",
+              "name": "Spokes",
+              "value": 28
+            },
+            {
+              "id": "hub_f",
+              "name": "Hub",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "wr",
+          "name": "Rear wheel",
+          "children": [
+            {
+              "id": "rim_r",
+              "name": "Rim",
+              "value": 1
+            },
+            {
+              "id": "tire_r",
+              "name": "Tire",
+              "value": 1
+            },
+            {
+              "id": "spoke_r",
+              "name": "Spokes",
+              "value": 28
+            },
+            {
+              "id": "hub_r",
+              "name": "Hub",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brake",
+      "name": "Brakes",
+      "children": [
+        {
+          "id": "lever",
+          "name": "Brake levers",
+          "value": 2
+        },
+        {
+          "id": "caliper",
+          "name": "Calipers",
+          "value": 2
+        },
+        {
+          "id": "pad",
+          "name": "Brake pads",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "cockpit",
+      "name": "Cockpit",
+      "children": [
+        {
+          "id": "bar",
+          "name": "Handlebar",
+          "value": 1
+        },
+        {
+          "id": "stem",
+          "name": "Stem",
+          "value": 1
+        },
+        {
+          "id": "grip",
+          "name": "Grips",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "name": "Seat",
+      "children": [
+        {
+          "id": "saddle",
+          "name": "Saddle",
+          "value": 1
+        },
+        {
+          "id": "post",
+          "name": "Seatpost",
+          "value": 1
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="text/plain" id="data-sample-bom.en.csv">
+id,parent,name,value,img,href,note
+engine,,Engine assembly,,demo-img/engine.jpg,#part-engine,2-stroke single (sample data)
+cylinder,engine,Cylinder,,demo-img/cylinder.jpg,,
+piston,cylinder,Piston φ52,,demo-img/piston.jpg,#part-piston,"Single ring, KT-compatible (provisional)"
+ring,piston,Ring set,1,demo-img/ring.jpg,#part-ring,"For φ52, one ring"
+pin,piston,Piston pin,1,demo-img/pin.jpg,#part-pin,
+circlip,piston,Circlips,2,demo-img/circlip.jpg,#part-circlip,
+gasket,cylinder,Gasket,1,demo-img/gasket.jpg,#part-gasket,
+head,engine,Head,3,demo-img/head.jpg,#part-head,
+crank,engine,Crankshaft,,demo-img/crank.jpg,#part-crank,
+conrod,crank,Connecting rod,1,demo-img/conrod.jpg,#part-conrod,
+bearing,crank,Bearings,2,demo-img/bearing.jpg,#part-bearing,
+case,engine,Crankcase,4,demo-img/case.jpg,#part-case,
+</script>
+<script type="text/plain" id="data-sample-bom.en.json">
+{
+  "id": "engine",
+  "name": "Engine assembly",
+  "img": "demo-img/engine.jpg",
+  "href": "#part-engine",
+  "note": "2-stroke single (sample data)",
+  "children": [
+    {
+      "id": "cylinder",
+      "name": "Cylinder",
+      "img": "demo-img/cylinder.jpg",
+      "children": [
+        {
+          "id": "piston",
+          "name": "Piston φ52",
+          "img": "demo-img/piston.jpg",
+          "href": "#part-piston",
+          "note": "Single ring",
+          "children": [
+            {
+              "id": "ring",
+              "name": "Ring set",
+              "img": "demo-img/ring.jpg",
+              "href": "#part-ring",
+              "note": "For φ52",
+              "value": 1
+            },
+            {
+              "id": "pin",
+              "name": "Piston pin",
+              "img": "demo-img/pin.jpg",
+              "href": "#part-pin",
+              "value": 1
+            },
+            {
+              "id": "circlip",
+              "name": "Circlips",
+              "img": "demo-img/circlip.jpg",
+              "href": "#part-circlip",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": "gasket",
+          "name": "Gasket",
+          "img": "demo-img/gasket.jpg",
+          "href": "#part-gasket",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "head",
+      "name": "Head",
+      "img": "demo-img/head.jpg",
+      "href": "#part-head",
+      "value": 3
+    },
+    {
+      "id": "crank",
+      "name": "Crankshaft",
+      "img": "demo-img/crank.jpg",
+      "href": "#part-crank",
+      "children": [
+        {
+          "id": "conrod",
+          "name": "Connecting rod",
+          "img": "demo-img/conrod.jpg",
+          "href": "#part-conrod",
+          "value": 1
+        },
+        {
+          "id": "bearing",
+          "name": "Bearings",
+          "img": "demo-img/bearing.jpg",
+          "href": "#part-bearing",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "case",
+      "name": "Crankcase",
+      "img": "demo-img/case.jpg",
+      "href": "#part-case",
+      "value": 4
+    }
+  ]
+}
+</script>
+<script type="text/plain" id="data-sample-washer.csv">
+id,parent,name,value,img,href,note
+washer,,洗濯機,,,,試作データ。値は点数です
+cabinet,washer,筐体,,,,
+body,cabinet,本体ケース,1,,,
+lid,cabinet,蓋,1,,,
+panel,cabinet,操作パネル,1,,,
+tub,washer,洗濯槽まわり,,,,
+outer_tub,tub,外槽,1,,,
+inner_tub,tub,内槽（脱水槽）,1,,,
+pulsator,tub,パルセーター,1,,,
+balance_ring,tub,バランスリング,1,,,
+drive,washer,駆動系,,,,
+motor,drive,モーター,1,,,
+belt,drive,ベルト,1,,,
+clutch,drive,クラッチ,1,,,
+damper,drive,防振ダンパー,4,,,
+water,washer,水まわり,,,,
+inlet_valve,water,給水弁,1,,,
+drain_pump,water,排水ポンプ,1,,,
+hose,water,ホース,3,,,
+filter,water,糸くずフィルター,1,,,
+electric,washer,電装,,,,
+main_board,electric,メイン基板,1,,,
+harness,electric,ワイヤーハーネス,1,,,
+sensor,electric,水位センサー,1,,,
+switch,electric,蓋スイッチ,1,,,
+screws,washer,ねじ類,24,,,
+</script>
+<script type="text/plain" id="data-sample-washer.json">
+{
+  "id": "washer",
+  "name": "洗濯機",
+  "note": "試作データ。値は点数です",
+  "children": [
+    {
+      "id": "cabinet",
+      "name": "筐体",
+      "children": [
+        {
+          "id": "body",
+          "name": "本体ケース",
+          "value": 1
+        },
+        {
+          "id": "lid",
+          "name": "蓋",
+          "value": 1
+        },
+        {
+          "id": "panel",
+          "name": "操作パネル",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "tub",
+      "name": "洗濯槽まわり",
+      "children": [
+        {
+          "id": "outer_tub",
+          "name": "外槽",
+          "value": 1
+        },
+        {
+          "id": "inner_tub",
+          "name": "内槽（脱水槽）",
+          "value": 1
+        },
+        {
+          "id": "pulsator",
+          "name": "パルセーター",
+          "value": 1
+        },
+        {
+          "id": "balance_ring",
+          "name": "バランスリング",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "name": "駆動系",
+      "children": [
+        {
+          "id": "motor",
+          "name": "モーター",
+          "value": 1
+        },
+        {
+          "id": "belt",
+          "name": "ベルト",
+          "value": 1
+        },
+        {
+          "id": "clutch",
+          "name": "クラッチ",
+          "value": 1
+        },
+        {
+          "id": "damper",
+          "name": "防振ダンパー",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "name": "水まわり",
+      "children": [
+        {
+          "id": "inlet_valve",
+          "name": "給水弁",
+          "value": 1
+        },
+        {
+          "id": "drain_pump",
+          "name": "排水ポンプ",
+          "value": 1
+        },
+        {
+          "id": "hose",
+          "name": "ホース",
+          "value": 3
+        },
+        {
+          "id": "filter",
+          "name": "糸くずフィルター",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "electric",
+      "name": "電装",
+      "children": [
+        {
+          "id": "main_board",
+          "name": "メイン基板",
+          "value": 1
+        },
+        {
+          "id": "harness",
+          "name": "ワイヤーハーネス",
+          "value": 1
+        },
+        {
+          "id": "sensor",
+          "name": "水位センサー",
+          "value": 1
+        },
+        {
+          "id": "switch",
+          "name": "蓋スイッチ",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "screws",
+      "name": "ねじ類",
+      "value": 24
+    }
+  ]
+}
+</script>
+<script type="text/plain" id="data-sample-washer.en.csv">
+id,parent,name,value,img,href,note
+washer,,Washing machine,,,,Prototype data. Values are part counts
+cabinet,washer,Cabinet,,,,
+body,cabinet,Body case,1,,,
+lid,cabinet,Lid,1,,,
+panel,cabinet,Control panel,1,,,
+tub,washer,Tub assembly,,,,
+outer_tub,tub,Outer tub,1,,,
+inner_tub,tub,Inner tub,1,,,
+pulsator,tub,Pulsator,1,,,
+balance_ring,tub,Balance ring,1,,,
+drive,washer,Drive,,,,
+motor,drive,Motor,1,,,
+belt,drive,Belt,1,,,
+clutch,drive,Clutch,1,,,
+damper,drive,Dampers,4,,,
+water,washer,Water system,,,,
+inlet_valve,water,Inlet valve,1,,,
+drain_pump,water,Drain pump,1,,,
+hose,water,Hoses,3,,,
+filter,water,Lint filter,1,,,
+electric,washer,Electrics,,,,
+main_board,electric,Main board,1,,,
+harness,electric,Wire harness,1,,,
+sensor,electric,Water-level sensor,1,,,
+switch,electric,Lid switch,1,,,
+screws,washer,Screws,24,,,
+</script>
+<script type="text/plain" id="data-sample-washer.en.json">
+{
+  "id": "washer",
+  "name": "Washing machine",
+  "note": "Prototype data. Values are part counts",
+  "children": [
+    {
+      "id": "cabinet",
+      "name": "Cabinet",
+      "children": [
+        {
+          "id": "body",
+          "name": "Body case",
+          "value": 1
+        },
+        {
+          "id": "lid",
+          "name": "Lid",
+          "value": 1
+        },
+        {
+          "id": "panel",
+          "name": "Control panel",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "tub",
+      "name": "Tub assembly",
+      "children": [
+        {
+          "id": "outer_tub",
+          "name": "Outer tub",
+          "value": 1
+        },
+        {
+          "id": "inner_tub",
+          "name": "Inner tub",
+          "value": 1
+        },
+        {
+          "id": "pulsator",
+          "name": "Pulsator",
+          "value": 1
+        },
+        {
+          "id": "balance_ring",
+          "name": "Balance ring",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "name": "Drive",
+      "children": [
+        {
+          "id": "motor",
+          "name": "Motor",
+          "value": 1
+        },
+        {
+          "id": "belt",
+          "name": "Belt",
+          "value": 1
+        },
+        {
+          "id": "clutch",
+          "name": "Clutch",
+          "value": 1
+        },
+        {
+          "id": "damper",
+          "name": "Dampers",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "name": "Water system",
+      "children": [
+        {
+          "id": "inlet_valve",
+          "name": "Inlet valve",
+          "value": 1
+        },
+        {
+          "id": "drain_pump",
+          "name": "Drain pump",
+          "value": 1
+        },
+        {
+          "id": "hose",
+          "name": "Hoses",
+          "value": 3
+        },
+        {
+          "id": "filter",
+          "name": "Lint filter",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "electric",
+      "name": "Electrics",
+      "children": [
+        {
+          "id": "main_board",
+          "name": "Main board",
+          "value": 1
+        },
+        {
+          "id": "harness",
+          "name": "Wire harness",
+          "value": 1
+        },
+        {
+          "id": "sensor",
+          "name": "Water-level sensor",
+          "value": 1
+        },
+        {
+          "id": "switch",
+          "name": "Lid switch",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "screws",
+      "name": "Screws",
+      "value": 24
+    }
+  ]
+}
+</script>
+<script type="text/plain" id="data-sample-chair.csv">
+id,parent,name,value,img,href,note
+chair,,椅子,,,,試作データ。値は点数です
+frame,chair,骨組み,,,,
+front_leg,frame,前脚,2,,,
+rear_leg,frame,後脚（背もたれ一体）,2,,,
+side_rail,frame,幕板（横）,2,,,
+front_rail,frame,幕板（前）,1,,,
+stretcher,frame,貫（ぬき）,3,,,
+seat,chair,座面,,,,
+seat_board,seat,座板,1,,,
+cushion,seat,クッション,1,,,
+fabric,seat,張り地,1,,,
+back,chair,背もたれ,,,,
+top_rail,back,笠木,1,,,
+slat,back,背板,3,,,
+hardware,chair,金具,,,,
+bolt,hardware,ボルト,8,,,
+screw,hardware,木ねじ,16,,,
+glide,hardware,脚先キャップ,4,,,
+finish,chair,仕上げ,,,,
+oil,finish,オイル塗装,1,,,
+felt,finish,フェルトパッド,4,,,
+</script>
+<script type="text/plain" id="data-sample-chair.json">
+{
+  "id": "chair",
+  "name": "椅子",
+  "note": "試作データ。値は点数です",
+  "children": [
+    {
+      "id": "frame",
+      "name": "骨組み",
+      "children": [
+        {
+          "id": "front_leg",
+          "name": "前脚",
+          "value": 2
+        },
+        {
+          "id": "rear_leg",
+          "name": "後脚（背もたれ一体）",
+          "value": 2
+        },
+        {
+          "id": "side_rail",
+          "name": "幕板（横）",
+          "value": 2
+        },
+        {
+          "id": "front_rail",
+          "name": "幕板（前）",
+          "value": 1
+        },
+        {
+          "id": "stretcher",
+          "name": "貫（ぬき）",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "name": "座面",
+      "children": [
+        {
+          "id": "seat_board",
+          "name": "座板",
+          "value": 1
+        },
+        {
+          "id": "cushion",
+          "name": "クッション",
+          "value": 1
+        },
+        {
+          "id": "fabric",
+          "name": "張り地",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "name": "背もたれ",
+      "children": [
+        {
+          "id": "top_rail",
+          "name": "笠木",
+          "value": 1
+        },
+        {
+          "id": "slat",
+          "name": "背板",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "name": "金具",
+      "children": [
+        {
+          "id": "bolt",
+          "name": "ボルト",
+          "value": 8
+        },
+        {
+          "id": "screw",
+          "name": "木ねじ",
+          "value": 16
+        },
+        {
+          "id": "glide",
+          "name": "脚先キャップ",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "name": "仕上げ",
+      "children": [
+        {
+          "id": "oil",
+          "name": "オイル塗装",
+          "value": 1
+        },
+        {
+          "id": "felt",
+          "name": "フェルトパッド",
+          "value": 4
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="text/plain" id="data-sample-chair.en.csv">
+id,parent,name,value,img,href,note
+chair,,Chair,,,,Prototype data. Values are part counts
+frame,chair,Frame,,,,
+front_leg,frame,Front legs,2,,,
+rear_leg,frame,Rear legs with back posts,2,,,
+side_rail,frame,Side rails,2,,,
+front_rail,frame,Front rail,1,,,
+stretcher,frame,Stretchers,3,,,
+seat,chair,Seat,,,,
+seat_board,seat,Seat board,1,,,
+cushion,seat,Cushion,1,,,
+fabric,seat,Upholstery fabric,1,,,
+back,chair,Backrest,,,,
+top_rail,back,Top rail,1,,,
+slat,back,Back slats,3,,,
+hardware,chair,Hardware,,,,
+bolt,hardware,Bolts,8,,,
+screw,hardware,Wood screws,16,,,
+glide,hardware,Floor glides,4,,,
+finish,chair,Finish,,,,
+oil,finish,Oil finish,1,,,
+felt,finish,Felt pads,4,,,
+</script>
+<script type="text/plain" id="data-sample-chair.en.json">
+{
+  "id": "chair",
+  "name": "Chair",
+  "note": "Prototype data. Values are part counts",
+  "children": [
+    {
+      "id": "frame",
+      "name": "Frame",
+      "children": [
+        {
+          "id": "front_leg",
+          "name": "Front legs",
+          "value": 2
+        },
+        {
+          "id": "rear_leg",
+          "name": "Rear legs with back posts",
+          "value": 2
+        },
+        {
+          "id": "side_rail",
+          "name": "Side rails",
+          "value": 2
+        },
+        {
+          "id": "front_rail",
+          "name": "Front rail",
+          "value": 1
+        },
+        {
+          "id": "stretcher",
+          "name": "Stretchers",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "name": "Seat",
+      "children": [
+        {
+          "id": "seat_board",
+          "name": "Seat board",
+          "value": 1
+        },
+        {
+          "id": "cushion",
+          "name": "Cushion",
+          "value": 1
+        },
+        {
+          "id": "fabric",
+          "name": "Upholstery fabric",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "name": "Backrest",
+      "children": [
+        {
+          "id": "top_rail",
+          "name": "Top rail",
+          "value": 1
+        },
+        {
+          "id": "slat",
+          "name": "Back slats",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "name": "Hardware",
+      "children": [
+        {
+          "id": "bolt",
+          "name": "Bolts",
+          "value": 8
+        },
+        {
+          "id": "screw",
+          "name": "Wood screws",
+          "value": 16
+        },
+        {
+          "id": "glide",
+          "name": "Floor glides",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "name": "Finish",
+      "children": [
+        {
+          "id": "oil",
+          "name": "Oil finish",
+          "value": 1
+        },
+        {
+          "id": "felt",
+          "name": "Felt pads",
+          "value": 4
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="text/plain" id="data-sample-sensor.csv">
+id,parent,name,value,img,href,note
+device,,IoTセンサー,,,,試作データ。値は点数です
+board,device,基板まわり,,,,
+pcb,board,プリント基板,1,,,
+mcu,board,マイコン,1,,,
+radio,board,無線モジュール,1,,,
+temp_sensor,board,温湿度センサー,1,,,
+passive,board,抵抗・コンデンサ類,32,,,
+power,device,電源,,,,
+battery,power,電池,1,,,
+holder,power,電池ホルダー,1,,,
+regulator,power,電源IC,1,,,
+enclosure,device,筐体,,,,
+case_top,enclosure,上ケース,1,,,
+case_bottom,enclosure,下ケース,1,,,
+gasket,enclosure,防水パッキン,1,,,
+screw,enclosure,ねじ,4,,,
+software,device,ソフトウェア,,,,
+firmware,software,ファームウェア,1,,,
+bootloader,software,ブートローダー,1,,,
+config,software,設定データ,1,,,
+</script>
+<script type="text/plain" id="data-sample-sensor.json">
+{
+  "id": "device",
+  "name": "IoTセンサー",
+  "note": "試作データ。値は点数です",
+  "children": [
+    {
+      "id": "board",
+      "name": "基板まわり",
+      "children": [
+        {
+          "id": "pcb",
+          "name": "プリント基板",
+          "value": 1
+        },
+        {
+          "id": "mcu",
+          "name": "マイコン",
+          "value": 1
+        },
+        {
+          "id": "radio",
+          "name": "無線モジュール",
+          "value": 1
+        },
+        {
+          "id": "temp_sensor",
+          "name": "温湿度センサー",
+          "value": 1
+        },
+        {
+          "id": "passive",
+          "name": "抵抗・コンデンサ類",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "name": "電源",
+      "children": [
+        {
+          "id": "battery",
+          "name": "電池",
+          "value": 1
+        },
+        {
+          "id": "holder",
+          "name": "電池ホルダー",
+          "value": 1
+        },
+        {
+          "id": "regulator",
+          "name": "電源IC",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "enclosure",
+      "name": "筐体",
+      "children": [
+        {
+          "id": "case_top",
+          "name": "上ケース",
+          "value": 1
+        },
+        {
+          "id": "case_bottom",
+          "name": "下ケース",
+          "value": 1
+        },
+        {
+          "id": "gasket",
+          "name": "防水パッキン",
+          "value": 1
+        },
+        {
+          "id": "screw",
+          "name": "ねじ",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "software",
+      "name": "ソフトウェア",
+      "children": [
+        {
+          "id": "firmware",
+          "name": "ファームウェア",
+          "value": 1
+        },
+        {
+          "id": "bootloader",
+          "name": "ブートローダー",
+          "value": 1
+        },
+        {
+          "id": "config",
+          "name": "設定データ",
+          "value": 1
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script type="text/plain" id="data-sample-sensor.en.csv">
+id,parent,name,value,img,href,note
+device,,IoT sensor,,,,Prototype data. Values are part counts
+board,device,Board,,,,
+pcb,board,PCB,1,,,
+mcu,board,Microcontroller,1,,,
+radio,board,Radio module,1,,,
+temp_sensor,board,Temperature/humidity sensor,1,,,
+passive,board,Resistors and capacitors,32,,,
+power,device,Power,,,,
+battery,power,Battery,1,,,
+holder,power,Battery holder,1,,,
+regulator,power,Voltage regulator,1,,,
+enclosure,device,Enclosure,,,,
+case_top,enclosure,Top case,1,,,
+case_bottom,enclosure,Bottom case,1,,,
+gasket,enclosure,Waterproof gasket,1,,,
+screw,enclosure,Screws,4,,,
+software,device,Software,,,,
+firmware,software,Firmware,1,,,
+bootloader,software,Bootloader,1,,,
+config,software,Configuration data,1,,,
+</script>
+<script type="text/plain" id="data-sample-sensor.en.json">
+{
+  "id": "device",
+  "name": "IoT sensor",
+  "note": "Prototype data. Values are part counts",
+  "children": [
+    {
+      "id": "board",
+      "name": "Board",
+      "children": [
+        {
+          "id": "pcb",
+          "name": "PCB",
+          "value": 1
+        },
+        {
+          "id": "mcu",
+          "name": "Microcontroller",
+          "value": 1
+        },
+        {
+          "id": "radio",
+          "name": "Radio module",
+          "value": 1
+        },
+        {
+          "id": "temp_sensor",
+          "name": "Temperature/humidity sensor",
+          "value": 1
+        },
+        {
+          "id": "passive",
+          "name": "Resistors and capacitors",
+          "value": 32
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "name": "Power",
+      "children": [
+        {
+          "id": "battery",
+          "name": "Battery",
+          "value": 1
+        },
+        {
+          "id": "holder",
+          "name": "Battery holder",
+          "value": 1
+        },
+        {
+          "id": "regulator",
+          "name": "Voltage regulator",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "enclosure",
+      "name": "Enclosure",
+      "children": [
+        {
+          "id": "case_top",
+          "name": "Top case",
+          "value": 1
+        },
+        {
+          "id": "case_bottom",
+          "name": "Bottom case",
+          "value": 1
+        },
+        {
+          "id": "gasket",
+          "name": "Waterproof gasket",
+          "value": 1
+        },
+        {
+          "id": "screw",
+          "name": "Screws",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "software",
+      "name": "Software",
+      "children": [
+        {
+          "id": "firmware",
+          "name": "Firmware",
+          "value": 1
+        },
+        {
+          "id": "bootloader",
+          "name": "Bootloader",
+          "value": 1
+        },
+        {
+          "id": "config",
+          "name": "Configuration data",
+          "value": 1
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script src="ohgi.js"></script>
+<script src="ohgi.en.js"></script>
+<script>
+var EN_STRINGS = Ohgi.enStrings;
+var FILES = {
+  "bom":     { csv: "sample-bom.csv",        json: "sample-bom.json" },
+  "bike":    { csv: "sample-bicycle.csv",    json: "sample-bicycle.json" },
+  "bom-en":  { csv: "sample-bom.en.csv",     json: "sample-bom.en.json" },
+  "bike-en": { csv: "sample-bicycle.en.csv", json: "sample-bicycle.en.json" },
+  "sensor": { csv: "sample-sensor.csv", json: "sample-sensor.json", q: "問い：部品点数の大半は、基板の上の小さな部品か。" },
+  "sensor-en": { csv: "sample-sensor.en.csv", json: "sample-sensor.en.json", q: "Question: are most parts the tiny ones on the board?" },
+  "chair": { csv: "sample-chair.csv", json: "sample-chair.json", q: "問い：金具は何点あって、全体の何割か。" },
+  "chair-en": { csv: "sample-chair.en.csv", json: "sample-chair.en.json", q: "Question: how much of a chair is hardware?" },
+  "washer": { csv: "sample-washer.csv", json: "sample-washer.json", q: "問い：点数の大半を占めるのは、機械か、ねじか。" },
+  "washer-en": { csv: "sample-washer.en.csv", json: "sample-washer.en.json", q: "Question: do the screws outnumber the machine?" }
+};
+function dataOf(name) {
+  var el = document.getElementById("data-" + name);
+  return el ? el.textContent.replace(/^\n+|\n+$/g, "") + "\n" : "";
+}
+function download(name, text, type) {
+  var blob = new Blob([text], { type: type });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+}
+function current() { return FILES[document.getElementById("ds").value]; }
+function draw(reset) {
+  var f = current();
+  var mode = document.getElementById("mode").value;
+  var opts = { size: 560, strings: EN_STRINGS };
+  if (mode === "icicle") opts.mode = "icicle";
+  document.getElementById("ds-question").textContent = f.q || "";
+  var srcEl = document.getElementById("src");
+  if (reset) srcEl.value = dataOf(f.csv);
+  try {
+    var tree = Ohgi.fromCSV(srcEl.value);
+    if (!tree) throw new Error("empty");
+    Ohgi.render(document.getElementById("stage"), tree, opts);
+    document.getElementById("src-err").textContent = "";
+  } catch (e) {
+    document.getElementById("src-err").textContent = "Could not read that CSV — the last good picture stays.";
+  }
+}
+document.getElementById("ds").onchange = function () { draw(true); };
+document.getElementById("mode").onchange = function () { draw(false); };
+var srcTimer = null;
+document.getElementById("src").addEventListener("input", function () {
+  if (srcTimer) clearTimeout(srcTimer);
+  srcTimer = setTimeout(function () { draw(false); }, 250);
+});
+document.getElementById("dl-csv").onclick = function () {
+  var f = current(); download(f.csv, document.getElementById("src").value, "text/csv");
+};
+document.getElementById("dl-json").onclick = function () {
+  var f = current();
+  var srcText = document.getElementById("src").value;
+  var jsonText = srcText === dataOf(f.csv) ? dataOf(f.json)
+    : JSON.stringify(Ohgi.fromCSV(srcText), null, 2) + "\n";
+  download(f.json, jsonText, "application/json");
+};
+draw(true);
+</script>
+<script>
+(function () {
+  var b = document.getElementById("stThemeBtn");
+  if (!b) return;
+  b.hidden = false;
+  function cur() { return document.documentElement.getAttribute("data-sttheme") || "light"; }
+  b.setAttribute("aria-pressed", cur() === "dark" ? "true" : "false");
+  b.onclick = function () {
+    var n = cur() === "dark" ? "light" : "dark";
+    document.documentElement.style.colorScheme = n;
+    document.documentElement.setAttribute("data-sttheme", n);
+    try { localStorage.setItem("stico-theme", n); } catch (e) {}
+    b.setAttribute("aria-pressed", n === "dark" ? "true" : "false");
+  };
+})();
+</script>
+</body>
+</html>

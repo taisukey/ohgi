@@ -1,0 +1,164 @@
+{
+  "id": "bike",
+  "name": "自転車",
+  "children": [
+    {
+      "id": "frame",
+      "name": "車体",
+      "children": [
+        {
+          "id": "frm",
+          "name": "フレーム",
+          "value": 1
+        },
+        {
+          "id": "fork",
+          "name": "フロントフォーク",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "name": "駆動系",
+      "children": [
+        {
+          "id": "crank",
+          "name": "クランクセット",
+          "value": 1
+        },
+        {
+          "id": "chain",
+          "name": "チェーン",
+          "value": 1
+        },
+        {
+          "id": "gear",
+          "name": "変速機",
+          "value": 1
+        },
+        {
+          "id": "pedal",
+          "name": "ペダル",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "wheel",
+      "name": "車輪",
+      "children": [
+        {
+          "id": "wf",
+          "name": "前輪",
+          "children": [
+            {
+              "id": "rim_f",
+              "name": "リム",
+              "value": 1
+            },
+            {
+              "id": "tire_f",
+              "name": "タイヤ",
+              "value": 1
+            },
+            {
+              "id": "spoke_f",
+              "name": "スポーク",
+              "value": 28
+            },
+            {
+              "id": "hub_f",
+              "name": "ハブ",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "wr",
+          "name": "後輪",
+          "children": [
+            {
+              "id": "rim_r",
+              "name": "リム",
+              "value": 1
+            },
+            {
+              "id": "tire_r",
+              "name": "タイヤ",
+              "value": 1
+            },
+            {
+              "id": "spoke_r",
+              "name": "スポーク",
+              "value": 28
+            },
+            {
+              "id": "hub_r",
+              "name": "ハブ",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brake",
+      "name": "ブレーキ",
+      "children": [
+        {
+          "id": "lever",
+          "name": "ブレーキレバー",
+          "value": 2
+        },
+        {
+          "id": "caliper",
+          "name": "キャリパー",
+          "value": 2
+        },
+        {
+          "id": "pad",
+          "name": "ブレーキパッド",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "cockpit",
+      "name": "ハンドルまわり",
+      "children": [
+        {
+          "id": "bar",
+          "name": "ハンドルバー",
+          "value": 1
+        },
+        {
+          "id": "stem",
+          "name": "ステム",
+          "value": 1
+        },
+        {
+          "id": "grip",
+          "name": "グリップ",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "name": "座席",
+      "children": [
+        {
+          "id": "saddle",
+          "name": "サドル",
+          "value": 1
+        },
+        {
+          "id": "post",
+          "name": "シートポスト",
+          "value": 1
+        }
+      ]
+    }
+  ]
+}

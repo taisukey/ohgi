@@ -1,0 +1,38 @@
+{
+  "author": "Taisuke Yanase",
+  "description": "A sunburst & icicle viewer for the composition of a tree — one file, 21.1 KB gzipped (including the Excel reader), runs on browsers back to a 2012 iPad. Zero dependencies. Pass it a tree, it opens as a fan.",
+  "files": [
+    "ohgi.js",
+    "ohgi.en.js",
+    "ohgi.d.ts",
+    "ohgi-template.xlsx",
+    "README.ja.md"
+  ],
+  "homepage": "https://taisukey.github.io/ohgi/",
+  "keywords": [
+    "sunburst",
+    "icicle",
+    "data-visualization",
+    "tree-visualization",
+    "visualization",
+    "bom",
+    "bill-of-materials",
+    "csv",
+    "excel",
+    "dependency-free",
+    "single-file",
+    "svg"
+  ],
+  "license": "MIT",
+  "main": "ohgi.js",
+  "name": "@taisukey/ohgi",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/taisukey/ohgi.git"
+  },
+  "types": "ohgi.d.ts",
+  "version": "0.11.0"
+}

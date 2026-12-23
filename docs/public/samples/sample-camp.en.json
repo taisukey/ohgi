@@ -1,0 +1,92 @@
+{
+  "id": "camp",
+  "name": "Camping kit 4,860 g",
+  "img": "demo-img/showcase/camp.jpg",
+  "children": [
+    {
+      "id": "shelter",
+      "name": "Shelter & sleep",
+      "children": [
+        {
+          "id": "tent",
+          "name": "Tent",
+          "value": 1180
+        },
+        {
+          "id": "bag",
+          "name": "Sleeping bag",
+          "value": 720
+        },
+        {
+          "id": "mat",
+          "name": "Mat",
+          "value": 410
+        }
+      ]
+    },
+    {
+      "id": "carry",
+      "name": "Carry",
+      "children": [
+        {
+          "id": "pack",
+          "name": "Pack 50L",
+          "value": 1250
+        }
+      ]
+    },
+    {
+      "id": "cook",
+      "name": "Cooking",
+      "children": [
+        {
+          "id": "stove",
+          "name": "Stove",
+          "value": 280
+        },
+        {
+          "id": "pot",
+          "name": "Cooker",
+          "value": 190
+        },
+        {
+          "id": "cutlery",
+          "name": "Cutlery",
+          "value": 60
+        }
+      ]
+    },
+    {
+      "id": "wear",
+      "name": "Clothing",
+      "children": [
+        {
+          "id": "rain",
+          "name": "Rainwear",
+          "value": 320
+        },
+        {
+          "id": "warm",
+          "name": "Insulation",
+          "value": 260
+        }
+      ]
+    },
+    {
+      "id": "small",
+      "name": "Small gear",
+      "children": [
+        {
+          "id": "lamp",
+          "name": "Headlamp",
+          "value": 85
+        },
+        {
+          "id": "pole",
+          "name": "Poles",
+          "value": 105
+        }
+      ]
+    }
+  ]
+}
