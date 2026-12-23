@@ -1,0 +1,112 @@
+{
+  "id": "chair",
+  "name": "椅子",
+  "note": "試作データ。値は点数です",
+  "children": [
+    {
+      "id": "frame",
+      "name": "骨組み",
+      "children": [
+        {
+          "id": "front_leg",
+          "name": "前脚",
+          "value": 2
+        },
+        {
+          "id": "rear_leg",
+          "name": "後脚（背もたれ一体）",
+          "value": 2
+        },
+        {
+          "id": "side_rail",
+          "name": "幕板（横）",
+          "value": 2
+        },
+        {
+          "id": "front_rail",
+          "name": "幕板（前）",
+          "value": 1
+        },
+        {
+          "id": "stretcher",
+          "name": "貫（ぬき）",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "name": "座面",
+      "children": [
+        {
+          "id": "seat_board",
+          "name": "座板",
+          "value": 1
+        },
+        {
+          "id": "cushion",
+          "name": "クッション",
+          "value": 1
+        },
+        {
+          "id": "fabric",
+          "name": "張り地",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "name": "背もたれ",
+      "children": [
+        {
+          "id": "top_rail",
+          "name": "笠木",
+          "value": 1
+        },
+        {
+          "id": "slat",
+          "name": "背板",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "name": "金具",
+      "children": [
+        {
+          "id": "bolt",
+          "name": "ボルト",
+          "value": 8
+        },
+        {
+          "id": "screw",
+          "name": "木ねじ",
+          "value": 16
+        },
+        {
+          "id": "glide",
+          "name": "脚先キャップ",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "name": "仕上げ",
+      "children": [
+        {
+          "id": "oil",
+          "name": "オイル塗装",
+          "value": 1
+        },
+        {
+          "id": "felt",
+          "name": "フェルトパッド",
+          "value": 4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": "engine",
+  "name": "エンジン ASSY",
+  "img": "demo-img/engine.jpg",
+  "href": "#part-engine",
+  "note": "2ストローク単気筒（試作データ）",
+  "children": [
+    {
+      "id": "cylinder",
+      "name": "シリンダー",
+      "children": [
+        {
+          "id": "piston",
+          "name": "ピストン φ52",
+          "img": "demo-img/piston.jpg",
+          "href": "#part-piston",
+          "note": "単リング、KT 互換（仮）",
+          "children": [
+            {
+              "id": "ring",
+              "name": "リングセット",
+              "value": 1,
+              "img": "demo-img/ring.jpg",
+              "href": "#part-ring",
+              "note": "φ52 用、1 本リング"
+            },
+            {
+              "id": "pin",
+              "name": "ピストンピン",
+              "value": 1,
+              "href": "#part-pin",
+              "img": "demo-img/pin.jpg"
+            },
+            {
+              "id": "circlip",
+              "name": "サークリップ",
+              "value": 2,
+              "href": "#part-circlip",
+              "img": "demo-img/circlip.jpg"
+            }
+          ]
+        },
+        {
+          "id": "gasket",
+          "name": "ガスケット",
+          "value": 1,
+          "img": "demo-img/gasket.jpg",
+          "href": "#part-gasket"
+        }
+      ],
+      "img": "demo-img/cylinder.jpg"
+    },
+    {
+      "id": "head",
+      "name": "ヘッド",
+      "value": 3,
+      "href": "#part-head",
+      "img": "demo-img/head.jpg"
+    },
+    {
+      "id": "crank",
+      "name": "クランク",
+      "img": "demo-img/crank.jpg",
+      "href": "#part-crank",
+      "children": [
+        {
+          "id": "conrod",
+          "name": "コンロッド",
+          "value": 1,
+          "img": "demo-img/conrod.jpg",
+          "href": "#part-conrod"
+        },
+        {
+          "id": "bearing",
+          "name": "ベアリング",
+          "value": 2,
+          "img": "demo-img/bearing.jpg",
+          "href": "#part-bearing"
+        }
+      ]
+    },
+    {
+      "id": "case",
+      "name": "ケース",
+      "value": 4,
+      "href": "#part-case",
+      "img": "demo-img/case.jpg"
+    }
+  ]
+}

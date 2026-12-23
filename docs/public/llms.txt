@@ -1,0 +1,70 @@
+# ohgi
+
+> A dependency-free sunburst chart library in a single file. ohgi draws the composition of a tree as a fan (sunburst) or stacked bands (icicle): pass it a tree, it opens as a fan. One file, 22.4 KB gzip including a read-only Excel reader, zero dependencies, no build step, runs on old browsers (verified on a 2012 iPad-class device). MIT licensed.
+
+keifu-family: view layer, stable. ohgi's seat is the whole at a glance — "what is this tree made of, and where does it bulge?" For drilling in, that is holon's seat. It speaks the keifu grammar directly: `Ohgi.fromKeifu(data)` takes `{ nodes, edges }` exactly as keifu, keifu-tui and keifu-mcp speak it.
+
+## Install
+
+- npm: `npm install @taisukey/ohgi`
+- CDN:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.11.0/ohgi.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.11.0/ohgi.en.js"></script>
+```
+
+- UI words are Japanese by default; load `ohgi.en.js` after `ohgi.js` and pass `{ strings: Ohgi.enStrings }` for English.
+- Handwritten TypeScript declarations ship as `ohgi.d.ts`.
+- For coding agents: `npx skills add taisukey/ohgi` teaches the edges/rows/CSV inputs and the non-features.
+
+## Minimal example
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.11.0/ohgi.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.11.0/ohgi.en.js"></script>
+<div id="stage"></div>
+<script>
+  Ohgi.render(document.getElementById("stage"), {
+    name: "All",
+    children: [
+      { name: "A", value: 3 },
+      { name: "B", children: [ { name: "B1", value: 1 }, { name: "B2", value: 1 } ] }
+    ]
+  }, { strings: Ohgi.enStrings });
+</script>
+```
+
+## Data format
+
+- Tree node: `name` (or `label`), `children`, leaf `value` (default 1). An inner arc's weight is the sum of the leaves under it. Optional `id`, `img`, `href`, `note`, `kind`, `group`, `day`, `code`.
+- Missing values are a grammar: a leaf may carry `missing: "unpriced" | "unweighed" | "unknown"` instead of `value`; blank, 0, and missing-with-reason are distinct, never silently zero.
+- BOM in: `Ohgi.fromEdges(nodes, edges, rootId)` builds the tree from parts × quantities; a leaf's weight is the product of quantities along its path.
+- Rows/CSV: `Ohgi.fromRows([{ id, parent, name, value }])`, `Ohgi.fromCSV(text)` — parent-child rows, the shape of a spreadsheet BOM. Bad input is reported by name, never silently dropped.
+- Excel: `await Ohgi.fromXLSX(arrayBuffer, { filename })` — minimal read-only XLSX; formulas read as cached values, never evaluated; `.xls` / `.xlsm` / `.xlsb` refused by name.
+
+## API summary
+
+- `Ohgi.render(target, data, options?)` returns `{ focus(node), back(), toSVG(), destroy(), layout }`. Options: `size`, `palette`, `monochrome`, `legend`, `fontSize`, `mode: "fan" | "icicle"`, `width`/`height`/`bandHeight`, `orientation`, `diff` (previous tree), `marks`/`onMark`, `onFocus`, `strings`.
+- `Ohgi.layout(root)` — pure layout (weights, angles, depths), no DOM.
+- Importers: `fromKeifu`, `fromEdges`, `fromRows`, `fromCSV`, `fromXLSX`.
+- Diff and decisions: `Ohgi.diffTrees(a, b)`, `Ohgi.decisionList(tree, marks)`, `Ohgi.marksToCSV(rows)`. Marks cycle none → flag → decided → rejected.
+- Clicking an arc or a breakdown row focuses that part; clicking the centre goes one level back.
+
+## What it does not do
+
+- No finished documents, no framework skin in the core, no fetching/servers/tracking, no silent data loss, no multi-parent graphs (single-parent trees only; that is keifu's seat), no forced labels.
+
+## Links
+
+- [Live demo](https://taisukey.github.io/ohgi/demo.en.html)
+- [Playground](https://taisukey.github.io/ohgi/playground.en.html): sample datasets (engine BOM, bicycle, washing machine, chair, IoT sensor)
+- [Meeting / API usage sample](https://taisukey.github.io/ohgi/sample-meeting.en.html): speaking time, endpoint share, time share with missing values (fictional data)
+- [README (English)](https://github.com/taisukey/ohgi/blob/main/README.md)
+- [README (Japanese)](https://github.com/taisukey/ohgi/blob/main/README.ja.md)
+- [npm](https://www.npmjs.com/package/@taisukey/ohgi)
+- [DeepWiki (AI-generated overview)](https://deepwiki.com/taisukey/ohgi)
+
+## Optional
+
+- [llms-full.txt](https://taisukey.github.io/ohgi/llms-full.txt): fuller API and data-format reference for agents

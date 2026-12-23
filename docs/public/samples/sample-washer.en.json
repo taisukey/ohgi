@@ -1,0 +1,137 @@
+{
+  "id": "washer",
+  "name": "Washing machine",
+  "note": "Prototype data. Values are part counts",
+  "children": [
+    {
+      "id": "cabinet",
+      "name": "Cabinet",
+      "children": [
+        {
+          "id": "body",
+          "name": "Body case",
+          "value": 1
+        },
+        {
+          "id": "lid",
+          "name": "Lid",
+          "value": 1
+        },
+        {
+          "id": "panel",
+          "name": "Control panel",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "tub",
+      "name": "Tub assembly",
+      "children": [
+        {
+          "id": "outer_tub",
+          "name": "Outer tub",
+          "value": 1
+        },
+        {
+          "id": "inner_tub",
+          "name": "Inner tub",
+          "value": 1
+        },
+        {
+          "id": "pulsator",
+          "name": "Pulsator",
+          "value": 1
+        },
+        {
+          "id": "balance_ring",
+          "name": "Balance ring",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "name": "Drive",
+      "children": [
+        {
+          "id": "motor",
+          "name": "Motor",
+          "value": 1
+        },
+        {
+          "id": "belt",
+          "name": "Belt",
+          "value": 1
+        },
+        {
+          "id": "clutch",
+          "name": "Clutch",
+          "value": 1
+        },
+        {
+          "id": "damper",
+          "name": "Dampers",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "name": "Water system",
+      "children": [
+        {
+          "id": "inlet_valve",
+          "name": "Inlet valve",
+          "value": 1
+        },
+        {
+          "id": "drain_pump",
+          "name": "Drain pump",
+          "value": 1
+        },
+        {
+          "id": "hose",
+          "name": "Hoses",
+          "value": 3
+        },
+        {
+          "id": "filter",
+          "name": "Lint filter",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "electric",
+      "name": "Electrics",
+      "children": [
+        {
+          "id": "main_board",
+          "name": "Main board",
+          "value": 1
+        },
+        {
+          "id": "harness",
+          "name": "Wire harness",
+          "value": 1
+        },
+        {
+          "id": "sensor",
+          "name": "Water-level sensor",
+          "value": 1
+        },
+        {
+          "id": "switch",
+          "name": "Lid switch",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "screws",
+      "name": "Screws",
+      "value": 24
+    }
+  ]
+}
