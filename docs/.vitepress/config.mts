@@ -176,6 +176,30 @@ const sidebarByKey: Record<string, typeof sidebarEn> = {}
 
 export default defineConfig({
   base: '/ohgi/',
+  // Per-page <html lang>, resolved centrally at build time from the
+  // same pair map as the sidebars: VitePress derives the attribute
+  // only from locale path prefixes, which this filename-pair scheme
+  // does not use, so every page would ship the site-wide default.
+  // ctx.pageData.relativePath is a source path; langMap values are
+  // served paths, so the rewritten docs are bridged via sourceMap,
+  // exactly as PairLink bridges them at runtime. LangNav.vue keeps
+  // the attribute correct after SPA navigation.
+  transformHtml(html, _id, ctx) {
+    const rel = ctx.pageData.relativePath
+    const servedRel = sourceMap[rel] ?? rel
+    for (const langs of Object.values(langMap)) {
+      for (const lang of ['en', 'ja'] as const) {
+        if (
+          langs[lang] === servedRel ||
+          langs[lang] === rel ||
+          langs[lang] === ctx.page
+        ) {
+          return html.replace(/<html lang="[^"]*"/, `<html lang="${lang}"`)
+        }
+      }
+    }
+    return html
+  },
   title: 'ohgi',
   description: 'A sunburst & icicle viewer for the composition of a tree.',
   // Markdown under public/ is verbatim cargo (it preserves the .md
