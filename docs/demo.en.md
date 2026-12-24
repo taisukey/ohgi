@@ -59,7 +59,6 @@ title: "ohgi — demo"
 <div class="col">
 <header>
   
-  <p class="st-practice">INDEPENDENT PRACTICE — ENGINEERING / LANGUAGE / SOFTWARE</p>
   <div class="st-themerow"><button type="button" class="st-themebtn" id="stThemeBtn" hidden aria-pressed="false" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button></div>
 </header>
 
