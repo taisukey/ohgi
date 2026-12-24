@@ -1,9 +1,148 @@
 import { defineConfig } from 'vitepress'
+import { readdirSync, statSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-// ohgi Pages, built with VitePress (migration branch).
+// ohgi Pages, built with VitePress.
 // Language scheme: filename pairs, no locale routing —
 // demo.md -> demo.html (JA), demo.en.md -> demo.en.html (EN),
 // so every URL stays exactly as it was before the migration.
+
+const srcDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+
+// The repo's own docs/ folder sits at the root of this VitePress
+// tree; rewrites keep its pages at their long-standing /docs/ URLs
+// without moving the source files.
+const REWRITES: Record<string, string> = {
+  'missing.md': 'docs/missing.md',
+  'missing.en.md': 'docs/missing.en.md',
+  'logo.md': 'docs/logo.md'
+}
+const servedPath = (rel: string) => REWRITES[rel] ?? rel
+
+// --- language pair map ---------------------------------------------------
+// A page's language is derived from the actual set of source files,
+// never from the filename alone: the bare stem is Japanese when it has
+// an ".en" sibling, English otherwise. One explicit exception, folded
+// in below: the entrance pair spans two stems (index.md is the English
+// README face, README.ja.md its Japanese pair). Values in the map are
+// served paths (rewrites applied), so PairLink links and sidebar keys
+// use the URLs the pages are actually on.
+const EXCLUDED_DIRS = new Set(['public', '.vitepress', 'node_modules'])
+
+function scanMarkdown(dir: string, out: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    if (EXCLUDED_DIRS.has(name)) continue
+    const full = join(dir, name)
+    if (statSync(full).isDirectory()) scanMarkdown(full, out)
+    else if (name.endsWith('.md'))
+      out.push(relative(srcDir, full).split('\\').join('/'))
+  }
+  return out
+}
+
+type LangMap = Record<string, { en?: string; ja?: string }>
+const langMap: LangMap = {}
+const bareFiles: string[] = []
+for (const rel of scanMarkdown(srcDir)) {
+  const suffixed = rel.match(/^(.*)\.(ja|en)\.md$/)
+  if (suffixed) {
+    ;(langMap[suffixed[1]] ??= {})[suffixed[2] as 'en' | 'ja'] =
+      servedPath(rel)
+  } else {
+    bareFiles.push(rel)
+  }
+}
+for (const rel of bareFiles) {
+  const stem = rel.replace(/\.md$/, '')
+  const entry = (langMap[stem] ??= {})
+  // A bare file next to an ".en" sibling is the Japanese page; a bare
+  // file with no pair (ACCESSIBILITY / CHANGELOG / SECURITY / the
+  // rewritten logo guide / SKILL) is English.
+  if (entry.en && !entry.ja) entry.ja = servedPath(rel)
+  else if (!entry.en && !entry.ja) entry.en = servedPath(rel)
+  else if (!entry.en) entry.en = servedPath(rel)
+}
+// The entrance exception: index.md (EN) and README.ja.md (JA) are one
+// pair across two stems. Fold them into a single entry so the switcher
+// offers both on both pages; the sidebar keys below are generated from
+// the entry's values, so both URLs still resolve to their sidebars.
+if (langMap['index']?.en && langMap['README']?.ja) {
+  langMap['index'].ja = langMap['README'].ja
+  delete langMap['README']
+}
+
+// PairLink matches page.relativePath (a source path) against the map's
+// served paths; this source -> served table bridges the rewritten docs.
+const sourceMap: Record<string, string> = { ...REWRITES }
+
+// --- per-language sidebars -----------------------------------------------
+// The same sections and items as the old single sidebar, split by
+// language: a page lists only pages of its own language. (The old
+// sidebar's English labels pointed at the Japanese URLs; each side
+// now links its own language's pages.) The Docs section differs: the
+// missing-values guide exists in both languages, while Logo,
+// Accessibility, Changelog and Security are English only, so the
+// Japanese Docs section holds the missing-values guide alone.
+// VitePress resolves the multi-sidebar object by '/'-segment count and,
+// among keys of equal length, in config order (first prefix match wins),
+// so keys are emitted longest-first within each segment group: suffixed
+// keys ('/demo-photo.en') precede the bare stem keys they would also
+// prefix-match, and '/demo-photo' precedes '/demo'.
+const sidebarEn = [
+  {
+    text: 'ohgi',
+    items: [
+      { text: 'Top — README', link: '/' },
+      { text: 'Demo', link: '/demo.en.html' },
+      { text: 'Showcase', link: '/sample-showcase.en.html' },
+      { text: 'Meeting sample', link: '/sample-meeting.en.html' }
+    ]
+  },
+  {
+    text: 'Docs',
+    items: [
+      { text: 'Missing values', link: '/docs/missing.en' },
+      { text: 'Logo', link: '/docs/logo' },
+      { text: 'Accessibility', link: '/ACCESSIBILITY' },
+      { text: 'Changelog', link: '/CHANGELOG' },
+      { text: 'Security', link: '/SECURITY' }
+    ]
+  }
+]
+const sidebarJa = [
+  {
+    text: 'ohgi',
+    items: [
+      { text: '日本語 README', link: '/README.ja' },
+      { text: 'デモ（日本語）', link: '/demo' },
+      { text: '見本帳', link: '/sample-showcase' },
+      { text: '会議の見本', link: '/sample-meeting' }
+    ]
+  },
+  {
+    text: 'Docs',
+    items: [{ text: '欠けの文法', link: '/docs/missing' }]
+  }
+]
+
+const sidebarByKey: Record<string, typeof sidebarEn> = {}
+{
+  const entries: [string, typeof sidebarEn][] = []
+  for (const langs of Object.values(langMap)) {
+    if (langs.en) entries.push(['/' + langs.en.replace(/\.md$/, ''), sidebarEn])
+    if (langs.ja) entries.push(['/' + langs.ja.replace(/\.md$/, ''), sidebarJa])
+  }
+  // The entrance's route is '/', which no stem key prefix-matches; the
+  // bare '/' key is its catch-all and sorts last (fewest segments).
+  entries.push(['/', sidebarEn])
+  entries.sort((a, b) => {
+    const seg = b[0].split('/').length - a[0].split('/').length
+    return seg !== 0 ? seg : b[0].length - a[0].length
+  })
+  for (const [key, sidebar] of entries) sidebarByKey[key] = sidebar
+}
+
 export default defineConfig({
   base: '/ohgi/',
   title: 'ohgi',
@@ -11,14 +150,7 @@ export default defineConfig({
   // Markdown under public/ is verbatim cargo (it preserves the .md
   // URLs), never a page source.
   srcExclude: ['public/**/*.md'],
-  // The repo's own docs/ folder sits at the root of this VitePress
-  // tree; rewrites keep its pages at their long-standing /docs/ URLs
-  // without moving the source files.
-  rewrites: {
-    'missing.md': 'docs/missing.md',
-    'missing.en.md': 'docs/missing.en.md',
-    'logo.md': 'docs/logo.md'
-  },
+  rewrites: REWRITES,
   head: [
     ['link', { rel: 'icon', href: '/ohgi/assets/logo-d-appicon.svg' }],
     // Cloudflare Web Analytics: the family shares one beacon
@@ -35,37 +167,16 @@ export default defineConfig({
   themeConfig: {
     logo: { light: '/assets/logo-b-fan.svg', dark: '/assets/logo-b-fan-dark.svg' },
     search: { provider: 'local' },
+    // Custom fields: the language pair map and the source -> served
+    // path table, built above and read by PairLink.
+    langMap,
+    sourceMap,
     nav: [
       { text: 'Home', link: 'https://taisukey.github.io/' },
       { text: 'Demo', link: '/demo.html' },
       { text: 'Playground', link: '/playground.html' },
       { text: 'studiotico.com', link: 'https://studiotico.com' }
     ],
-    sidebar: [
-      {
-        text: 'ohgi',
-        items: [
-          { text: 'Top — README', link: '/' },
-          { text: '日本語 README', link: '/README.ja' },
-          { text: 'Demo', link: '/demo.html' },
-          { text: 'デモ（日本語）', link: '/demo' },
-          { text: 'Showcase', link: '/sample-showcase.html' },
-          { text: '見本帳', link: '/sample-showcase' },
-          { text: 'Meeting sample', link: '/sample-meeting.html' },
-          { text: '会議の見本', link: '/sample-meeting' }
-        ]
-      },
-      {
-        text: 'Docs',
-        items: [
-          { text: '欠けの文法', link: '/docs/missing' },
-          { text: 'Missing values', link: '/docs/missing.en' },
-          { text: 'Logo', link: '/docs/logo' },
-          { text: 'Accessibility', link: '/ACCESSIBILITY' },
-          { text: 'Changelog', link: '/CHANGELOG' },
-          { text: 'Security', link: '/SECURITY' }
-        ]
-      }
-    ]
+    sidebar: sidebarByKey
   }
 })
