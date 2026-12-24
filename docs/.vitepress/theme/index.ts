@@ -2,12 +2,15 @@ import DefaultTheme from 'vitepress/theme'
 import { h } from 'vue'
 import './custom.css'
 import Footer from './Footer.vue'
+import LangNav from './LangNav.vue'
 import PairLink from './PairLink.vue'
 import PageScript from './PageScript.vue'
 export default {
   extends: DefaultTheme,
   Layout() {
     return h(DefaultTheme.Layout, null, {
+      // Renderless: swaps theme.nav to the current page's language.
+      'layout-top': () => h(LangNav),
       'doc-after': () => h(Footer),
       // The language switcher sits at the top of the sidebar, so every
       // page that has a sidebar offers the languages it exists in.
