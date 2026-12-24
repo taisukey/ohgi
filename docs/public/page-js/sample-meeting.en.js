@@ -54,26 +54,6 @@ var S = { strings: Ohgi.enStrings, size: 520 };
     ]
   }, S);
 
-(function () {
-  var lock = document.querySelector(".lockup");
-  if (!lock) return;
-  var t = lock.querySelector(".typed");
-  if (!t) return;
-  var MSG = " makes small things better.", timer = null;
-  var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function type() {
-    var i = 0; clearInterval(timer);
-    if (reduced) { t.textContent = MSG; return; }
-    timer = setInterval(function () { i++; t.textContent = MSG.slice(0, i); if (i >= MSG.length) clearInterval(timer); }, 55);
-  }
-  function erase() {
-    var i = t.textContent.length; clearInterval(timer);
-    if (reduced) { t.textContent = ""; return; }
-    timer = setInterval(function () { i--; t.textContent = MSG.slice(0, Math.max(i, 0)); if (i <= 0) { clearInterval(timer); t.textContent = ""; } }, 14);
-  }
-  lock.addEventListener("mouseenter", type);
-  lock.addEventListener("mouseleave", erase);
-})();
 
 (function () {
   var b = document.getElementById("stThemeBtn");
