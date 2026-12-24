@@ -14,7 +14,7 @@ const { page, theme } = useData()
 type LangMap = Record<string, { en?: string; ja?: string }>
 const NOTES = {
   en: 'Visits are counted without cookies or personal data.',
-  ja: '\u8a2a\u554f\u306f\u3001\u30af\u30c3\u30ad\u30fc\u3082\u500b\u4eba\u60c5\u5831\u3082\u4f7f\u308f\u305a\u306b\u6570\u3048\u3066\u3044\u307e\u3059\u3002'
+  ja: '\u8a2a\u554f\u8005\u6570\u306f\u3001\u30af\u30c3\u30ad\u30fc\u3082\u500b\u4eba\u60c5\u5831\u3082\u4f7f\u308f\u305a\u306b\u6570\u3048\u3066\u3044\u307e\u3059\u3002'
 } as const
 
 const note = computed(() => {
