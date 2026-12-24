@@ -81,9 +81,9 @@ html[data-sttheme="dark"] .pg-sample-meeting.en pre {border:1px solid #333336}
   the missing-value grammar.</p>
   <div class="chart" id="period"></div>
   <p class="note" style="margin-top:40px">The same meeting data, through sibling tools:
-  <a href="https://taisukey.github.io/holon/sample-meeting.en.html">holon (dive in and inspect)</a> /
-  <a href="https://taisukey.github.io/keifu-tui/sample-meeting.en.html">keifu-tui (walk it in the terminal)</a> /
-  <a href="https://taisukey.github.io/chatmap/sample-quote-drawer.en.html">chatmap (trace the provenance)</a></p>
+  <a href="https://taisukey.github.io/holon/sample-meeting.en.html" target="_blank" rel="noreferrer">holon (dive in and inspect)</a> /
+  <a href="https://taisukey.github.io/keifu-tui/sample-meeting.en.html" target="_blank" rel="noreferrer">keifu-tui (walk it in the terminal)</a> /
+  <a href="https://taisukey.github.io/chatmap/sample-quote-drawer.en.html" target="_blank" rel="noreferrer">chatmap (trace the provenance)</a></p>
 </div>
 </div>
 

@@ -79,9 +79,9 @@ html[data-sttheme="dark"] .pg-sample-meeting pre {border:1px solid #333336}
   ゼロと未計測を分けるのが、欠けの文法の仕事です。</p>
   <div class="chart" id="period"></div>
   <p class="note" style="margin-top:40px">同じ会議データを、兄弟の道具でも見られます。
-  <a href="https://taisukey.github.io/holon/sample-meeting.html">holon（潜って調べる）</a>／
-  <a href="https://taisukey.github.io/keifu-tui/sample-meeting.html">keifu-tui（端末で辿る）</a>／
-  <a href="https://taisukey.github.io/chatmap/sample-quote-drawer.html">chatmap（来歴を辿る）</a></p>
+  <a href="https://taisukey.github.io/holon/sample-meeting.html" target="_blank" rel="noreferrer">holon（潜って調べる）</a>／
+  <a href="https://taisukey.github.io/keifu-tui/sample-meeting.html" target="_blank" rel="noreferrer">keifu-tui（端末で辿る）</a>／
+  <a href="https://taisukey.github.io/chatmap/sample-quote-drawer.html" target="_blank" rel="noreferrer">chatmap（来歴を辿る）</a></p>
 </div>
 </div>
 
