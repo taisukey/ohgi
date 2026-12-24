@@ -174,7 +174,7 @@ export default defineConfig({
     nav: [
       { text: 'Home', link: 'https://taisukey.github.io/' },
       { text: 'Demo', link: '/demo.html' },
-      { text: 'Playground', link: '/playground.html' },
+      { text: 'Playground', link: 'https://taisukey.github.io/ohgi/playground.html' },
       { text: 'studiotico.com', link: 'https://studiotico.com' }
     ],
     sidebar: sidebarByKey
