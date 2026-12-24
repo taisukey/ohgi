@@ -36,6 +36,7 @@ export default defineConfig({
     logo: { light: '/assets/logo-b-fan.svg', dark: '/assets/logo-b-fan-dark.svg' },
     search: { provider: 'local' },
     nav: [
+      { text: 'Home', link: 'https://taisukey.github.io/' },
       { text: 'Demo', link: '/demo.html' },
       { text: 'Playground', link: '/playground.html' },
       { text: 'studiotico.com', link: 'https://studiotico.com' }
