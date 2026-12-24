@@ -13,6 +13,8 @@
 
 ツリー構造の構成比を、中心から同心円状に広がる弧（サンバースト）で一望する表示ライブラリです。
 
+**ライブデモ： https://taisukey.github.io/ohgi/demo.html**
+
 > keifu-family：ビュー・レイヤー・stable
 
 **一家での ohgi の席は「全体を一瞥」です。**「この木は何でできていて、どこが膨らんでいるか」に、静止した1枚の絵で答えます。部分を全体にして潜り、測り直すのは [holon](https://github.com/taisukey/holon) の席です。

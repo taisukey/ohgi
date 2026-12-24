@@ -14,6 +14,8 @@
 A sunburst viewer for the composition of a tree — pass it a tree,
 it opens as a fan.
 
+**Live demo: https://taisukey.github.io/ohgi/demo.html**
+
 > keifu-family: view layer · stable
 
 **ohgi's seat in the family: the whole at a glance.** It answers
