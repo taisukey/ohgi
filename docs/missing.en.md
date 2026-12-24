@@ -5,7 +5,7 @@ instead of letting it vanish as zero. Written so holon can take
 the same words later.
 
 The family's one spec for the grammar is
-[keifu grammar 1](https://taisukey.github.io/keifu/grammar.md);
+[keifu grammar 1](https://taisukey.github.io/keifu/grammar.html);
 this guide is its missing-value part, for leaf values.
 
 ## The idea

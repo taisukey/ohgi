@@ -3,7 +3,7 @@
 値がまだ分からない部品を、ゼロとして消さずに図へ残すための
 約束事。holon へも同じ言葉で持ち込む前提で書く。
 
-一家の文法の仕様（正本）は [keifu 文法 1](https://taisukey.github.io/keifu/grammar.ja.md) にあります。この文書は、そのうち葉の値の欠けについての手引きです。
+一家の文法の仕様（正本）は [keifu 文法 1](https://taisukey.github.io/keifu/grammar.ja.html) にあります。この文書は、そのうち葉の値の欠けについての手引きです。
 
 ## 概念
 
