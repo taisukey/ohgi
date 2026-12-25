@@ -23,7 +23,6 @@ title: "ohgi — subjects that suit the fan"
 <div class="pg pg-sample-showcase.en">
 <div class="col">
   <h1>Subjects that suit the fan live outside parts, too</h1>
-  <PairLink />
   <p class="lede">All data is fictional; the photos are generated images.
   The fan shines when there is a whole and the shares are real:
   weight, price, cost — any measurable share opens into a fan.</p>

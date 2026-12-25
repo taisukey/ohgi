@@ -1,4 +1,3 @@
-<PairLink />
 
 [← Studio Tico](https://taisukey.github.io/)
 

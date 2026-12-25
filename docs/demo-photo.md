@@ -39,7 +39,6 @@ html[data-sttheme="dark"] .pg-demo-photo pre {background:#1d1d1f;color:#e8e8ea}
 <div class="pg pg-demo-photo">
 <div class="st-themerow"><button type="button" class="st-themebtn" id="stThemeBtn" hidden aria-pressed="false" aria-label="テーマを切り替える" title="テーマを切り替える"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button></div>
 <h1>ohgi — 写真つき BOM 試作</h1>
-<PairLink />
 <p class="note">各ノードに img / href / note を持たせた試作。凡例の行のサムネイル、または中心の写真を押すと「すぐ見る」が開きます（写真は枠に全体が収まる形、切り取りなし）。扇の中心にはフォーカス中の部品の写真が出ます。</p>
 
 <h2>扇（fan）</h2>

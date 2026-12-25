@@ -63,7 +63,6 @@ title: "ohgi — demo"
 </header>
 
   <h1>ohgi <span style="color:#55555c;font-size:14px;">— 木を渡せば、扇に開く</span></h1>
-<PairLink />
   <p class="lede">keifu 一家 · 全体を一瞥 — 潜って調べるのは <a href="https://github.com/taisukey/holon">holon</a>、複数の親を持つ系譜は <a href="https://github.com/taisukey/keifu">keifu</a> の席です。</p>
   <p class="lede">木構造の構成比を、中心から同心円状に広がる弧の角度で一望する表示。弧や右の内訳を押すと、その部分を中心に開き直す。中心を押すと戻る。</p>
 

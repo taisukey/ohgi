@@ -23,7 +23,6 @@ title: "ohgi — 扇に合う題材（試作）"
 <div class="pg pg-sample-showcase">
 <div class="col">
   <h1>扇に合う題材は、部品の外にもある</h1>
-  <PairLink />
   <p class="lede">題材は全部架空、写真は生成画像です。
   扇が映えるのは「全体があって、部分の割合が本物」のデータです。
   重さ・値段・原価——測れる割合なら、扇に開けます。</p>

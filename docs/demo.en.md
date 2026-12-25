@@ -63,7 +63,6 @@ title: "ohgi — demo"
 </header>
 
   <h1>ohgi <span style="color:#55555c;font-size:14px;">— pass it a tree, it opens as a fan</span></h1>
-<PairLink />
   <p class="lede">keifu family · the whole at a glance — for drilling in, see <a href="https://github.com/taisukey/holon">holon</a>; for multi-parent lineage, see <a href="https://github.com/taisukey/keifu">keifu</a>.</p>
   <p class="lede">The composition of a tree, read at a glance from the angles of arcs spreading concentrically from the centre. Click an arc or a breakdown row to re-open around that part; click the centre to go back.</p>
 
