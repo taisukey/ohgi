@@ -16,7 +16,8 @@ const srcDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const REWRITES: Record<string, string> = {
   'missing.md': 'docs/missing.md',
   'missing.en.md': 'docs/missing.en.md',
-  'logo.md': 'docs/logo.md'
+  'logo.md': 'docs/logo.md',
+  'logo.ja.md': 'docs/logo.ja.md'
 }
 const servedPath = (rel: string) => REWRITES[rel] ?? rel
 
@@ -80,10 +81,11 @@ const sourceMap: Record<string, string> = { ...REWRITES }
 // The same sections and items as the old single sidebar, split by
 // language: a page lists only pages of its own language. (The old
 // sidebar's English labels pointed at the Japanese URLs; each side
-// now links its own language's pages.) The Docs section differs: the
-// missing-values guide exists in both languages, while Logo,
-// Accessibility, Changelog and Security are English only, so the
-// Japanese Docs section holds the missing-values guide alone.
+// now links its own language's pages.) The Docs section held only
+// the missing-values guide in Japanese until 2026-12-25; Logo,
+// Accessibility, Changelog and Security have Japanese versions now
+// (Security was split from one bilingual file), so both Docs
+// sections list the same five documents.
 // VitePress resolves the multi-sidebar object by '/'-segment count and,
 // among keys of equal length, in config order (first prefix match wins),
 // so keys are emitted longest-first within each segment group: suffixed
@@ -121,8 +123,14 @@ const sidebarJa = [
     ]
   },
   {
-    text: 'Docs',
-    items: [{ text: '欠けの文法', link: '/docs/missing' }]
+    text: 'ドキュメント',
+    items: [
+      { text: '欠けの文法', link: '/docs/missing' },
+      { text: 'ロゴ', link: '/docs/logo.ja' },
+      { text: 'アクセシビリティ', link: '/ACCESSIBILITY.ja' },
+      { text: '変更履歴', link: '/CHANGELOG.ja' },
+      { text: 'セキュリティ', link: '/SECURITY.ja' }
+    ]
   }
 ]
 
