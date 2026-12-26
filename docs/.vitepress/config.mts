@@ -98,7 +98,8 @@ const sidebarEn = [
       { text: 'Top — README', link: '/' },
       { text: 'Demo', link: '/demo.en.html' },
       { text: 'Showcase', link: '/sample-showcase.en.html' },
-      { text: 'Meeting sample', link: '/sample-meeting.en.html' }
+      { text: 'Meeting sample', link: '/sample-meeting.en.html' },
+      { text: 'Gauge sample', link: '/sample-gauge.en.html' }
     ]
   },
   {
@@ -119,7 +120,8 @@ const sidebarJa = [
       { text: '日本語 README', link: '/README.ja' },
       { text: 'デモ（日本語）', link: '/demo' },
       { text: '見本帳', link: '/sample-showcase' },
-      { text: '会議の見本', link: '/sample-meeting' }
+      { text: '会議の見本', link: '/sample-meeting' },
+      { text: '計器の見本', link: '/sample-gauge' }
     ]
   },
   {
