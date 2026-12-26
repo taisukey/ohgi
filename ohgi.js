@@ -138,6 +138,90 @@
     } catch (e) { tooDeep("layout", e); }
   }
 
+
+  /* ----- gauges: shares as rings (pure; no DOM) -----
+     Two questions, two functions (decision 2): gaugeLayout feeds
+     gauge() — each top-level part's share of the KNOWN total —
+     and gaugeCoverage() — how much of the whole (placeholders
+     included) is known at all. Totals are always computed here;
+     callers never pass a total or a share (decision 5). */
+
+  function gaugeTop(t) {
+    var known = 0, mc = 0, kinds = [];
+    (function walk(n) {
+      var ch = n.children || [];
+      if (!ch.length) {
+        if (n.missing && typeof n.value === "number")
+          throw new Error("ohgi.gaugeLayout: \"" + (n.name || "?") + "\" carries both value and missing");
+        if (n.missing) { mc++; if (kinds.indexOf(n.missing) < 0) kinds.push(n.missing); }
+        else if (typeof n.value === "number") known += Math.max(n.value, 0);
+        return;
+      }
+      for (var i = 0; i < ch.length; i++) walk(ch[i]);
+    })(t);
+    return { name: t.name == null ? "" : t.name, known: known,
+             missingCount: mc, missingKinds: kinds, node: t };
+  }
+
+  function finishGauge(segs, total, knownTotal, missingCount) {
+    for (var i = 0; i < segs.length; i++) {
+      var s = segs[i];
+      s.share = knownTotal > 0 ? s.known / knownTotal : 0;
+      if (!isFinite(s.share)) s.share = 0;
+      s.hasMissing = s.missingCount > 0;
+    }
+    var coverage = total > 0 ? knownTotal / total : 0;
+    if (!isFinite(coverage)) coverage = 0;
+    return { segments: segs, total: total, knownTotal: knownTotal,
+             missingCount: missingCount, coverage: coverage };
+  }
+
+  function gaugeFromTree(root) {
+    checkTree(root, "gaugeLayout");
+    try {
+      var stats = missingStats(root);
+      var tops = root.children || [], segs = [];
+      if (!tops.length && root.missing && typeof root.value === "number")
+        throw new Error("ohgi.gaugeLayout: \"" + (root.name || "?") + "\" carries both value and missing");
+      for (var i = 0; i < tops.length; i++) segs.push(gaugeTop(tops[i]));
+      return finishGauge(segs, weightOf(root, stats.placeholder),
+                         stats.knownTotal, stats.missingCount);
+    } catch (e) { tooDeep("gaugeLayout", e); }
+  }
+
+  /* Explicit segment list: [{ name, value } | { name, missing }].
+     A missing segment has no measured size anywhere, so its
+     placeholder in the total is 1 — the same stand-in weightOf
+     gives a value-less leaf. */
+  function gaugeFromSegments(list) {
+    var segs = [], total = 0, knownTotal = 0, mc = 0, i, s;
+    for (i = 0; i < list.length; i++) {
+      s = list[i];
+      if (!s || typeof s !== "object")
+        throw new Error("ohgi.gaugeLayout: segment is not an object");
+      if (s.value != null && s.missing != null)
+        throw new Error("ohgi.gaugeLayout: \"" + (s.name || "?") + "\" carries both value and missing");
+      if (s.missing != null && s.missing !== "unpriced" && s.missing !== "unweighed" && s.missing !== "unknown")
+        throw new Error("ohgi.gaugeLayout: missing of \"" + (s.name || "?") + "\" is not unpriced / unweighed / unknown");
+      if (s.value != null && (typeof s.value !== "number" || !isFinite(s.value)))
+        throw new Error("ohgi.gaugeLayout: value of \"" + (s.name || "?") + "\" is not a finite number");
+      var known = s.missing ? 0 : (typeof s.value === "number" ? Math.max(s.value, 0) : 1);
+      segs.push({ name: s.name == null ? "" : s.name, known: known,
+                  missingCount: s.missing ? 1 : 0,
+                  missingKinds: s.missing ? [s.missing] : [], node: s });
+      knownTotal += known;
+      total += s.missing ? 1 : known;
+      if (s.missing) mc++;
+    }
+    return finishGauge(segs, total, knownTotal, mc);
+  }
+
+  function gaugeLayout(data) {
+    if (data && Object.prototype.toString.call(data) === "[object Array]")
+      return gaugeFromSegments(data);
+    return gaugeFromTree(data);
+  }
+
   function fromEdges(nodes, edges, rootId) {
     var info = {}, list = [], i, k;
     if (Object.prototype.toString.call(nodes) === "[object Array]") list = nodes;
@@ -1037,7 +1121,12 @@
     exportCSV: "CSV で書き出す", exportJSON: "JSON で書き出す",
     missingNote: "欠け %s件（大きさは仮）",
     missingUnpriced: "未見積り", missingUnweighed: "未計量",
-    missingUnknown: "不明", missingIn: "（欠け%s）"
+    missingUnknown: "不明", missingIn: "（欠け%s）",
+    gaugeShare: "取り分 %s", gaugeShareMissing: "取り分 %s・欠けあり",
+    gaugeKnownLabel: "量れている割合", gaugeApprox: "約%s",
+    gaugeCaption: "量れているのは %s%s（全体は約%s%s、大きさは仮）で、約%sです。残りは量れていない分で、合計には入れていません。",
+    gaugeRingLabel: "%s：%s%s（取り分 %s）",
+    gaugeCoverageLabel: "量れている割合は約%sです（大きさは仮）"
   };
   function fmt(tpl) {
     var args = arguments, i = 1;
@@ -1689,6 +1778,203 @@
     };
   }
 
+
+  /* ----- gauges: drawing (real DOM, like render) -----
+     Ink arcs and red hatching only: in a gauge the arc IS the
+     quantity, so colour stays a sign, never a palette (decision 4).
+     The hatched sector is the missing share — visible on the ring,
+     counted in no total (decision 5). */
+
+  var gaugeSeq = 0;
+
+  function addGaugeHatch(svg, id) {
+    var defs = el("defs", {}, svg);
+    var pat = el("pattern", { id: id, width: 7, height: 7,
+      patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+    el("rect", { x: 0, y: 0, width: 3, height: 7, fill: "#c0392b" }, pat);
+  }
+
+  /* One ring: grey track, ink arc for frac of the circle; the
+     remaining missFrac (when > 0) is a hatched annular sector. */
+  function gaugeRing(svg, cx, cy, r, w, frac, missFrac, hatchId) {
+    el("circle", { cx: cx, cy: cy, r: r, fill: "none",
+      stroke: "#dddde1", "stroke-width": w }, svg);
+    if (missFrac > 0)
+      el("path", { d: arcPath(cx, cy, r - w / 2, r + w / 2,
+                              -Math.PI / 2 + frac * Math.PI * 2,
+                              -Math.PI / 2 + (frac + missFrac) * Math.PI * 2),
+                   fill: "url(#" + hatchId + ")", stroke: "none" }, svg);
+    if (frac > 0) {
+      var c = 2 * Math.PI * r;
+      el("circle", { cx: cx, cy: cy, r: r, fill: "none",
+        stroke: INK, "stroke-width": w,
+        transform: "rotate(-90 " + cx + " " + cy + ")",
+        "stroke-dasharray": (frac * c) + " " + c }, svg);
+    }
+  }
+
+  function gaugeText(svg, x, y, str, size, mono) {
+    var attrs = { x: x, y: y, "text-anchor": "middle",
+                  "font-size": size, fill: INK };
+    if (mono) attrs["font-family"] = "ui-monospace, Menlo, Consolas, monospace";
+    var t = el("text", attrs, svg);
+    t.textContent = str;
+    return t;
+  }
+
+  function gaugeNum(n) {
+    if (!isFinite(n)) n = 0;
+    return (Math.round(n * 10) / 10).toLocaleString("en-US");
+  }
+
+  /* Odometer roll (900 ms, fixed): only when the caller opts in
+     with options.roll, and never under prefers-reduced-motion —
+     there the number simply lands (decision 6). */
+  function gaugeRoll(textEl, target, format) {
+    var reduced = typeof window !== "undefined" && window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || typeof requestAnimationFrame !== "function") {
+      textEl.textContent = format(target);
+      return;
+    }
+    var t0 = null, dur = 900;
+    function step(ts) {
+      if (!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      textEl.textContent = format(target * e);
+      if (p < 1) requestAnimationFrame(step);
+      else textEl.textContent = format(target);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function gaugeOptions(options, defaultSize) {
+    options = options || {};
+    var strings = {}, sk;
+    for (sk in DEFAULT_STRINGS) strings[sk] = DEFAULT_STRINGS[sk];
+    if (options.strings) for (sk in options.strings) strings[sk] = options.strings[sk];
+    return {
+      size: options.size > 0 && isFinite(options.size) ? options.size : defaultSize,
+      unit: options.unit == null ? "" : String(options.unit),
+      strings: strings,
+      roll: !!options.roll
+    };
+  }
+
+  function gaugeMissingWord(strings, kind) {
+    return kind === "unpriced" ? strings.missingUnpriced
+      : kind === "unweighed" ? strings.missingUnweighed
+      : strings.missingUnknown;
+  }
+
+  function gaugeHandle(target, svgs, lay) {
+    var destroyed = false;
+    return {
+      toSVG: function () {
+        if (destroyed) return "";
+        var out = [];
+        for (var i = 0; i < svgs.length; i++)
+          out.push(new XMLSerializer().serializeToString(svgs[i]));
+        return out.join("\n");
+      },
+      destroy: function () { destroyed = true; target.innerHTML = ""; },
+      layout: lay
+    };
+  }
+
+  /* Shares: one small ring per top-level part. The arc is the
+     part's share of the known total; a part that is not known at
+     all keeps an empty, hatched-marked ring instead of vanishing. */
+  function gauge(target, data, options) {
+    var lay = gaugeLayout(data);
+    var o = gaugeOptions(options, 120), strings = o.strings;
+    target.innerHTML = "";
+    var wrap = mkEl("div");
+    wrap.style.cssText = "display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;font-family:inherit;";
+    target.appendChild(wrap);
+    var D = o.size, w = Math.max(6, Math.round(D / 12));
+    var r = D / 2 - w / 2 - 3, cx = D / 2, cy = D / 2;
+    var svgs = [];
+    for (var i = 0; i < lay.segments.length; i++) {
+      (function (seg) {
+        var cell = mkEl("div");
+        cell.style.cssText = "text-align:center;width:" + D + "px;";
+        var svg = el("svg", { width: D, height: D, viewBox: "0 0 " + D + " " + D,
+          role: "img" }, null);
+        var valueText = seg.known > 0 ? gaugeNum(seg.known)
+          : gaugeMissingWord(strings, seg.missingKinds[0]);
+        var label = fmt(strings.gaugeRingLabel, seg.name, valueText, o.unit, pct(seg.share));
+        if (seg.hasMissing && seg.known > 0)
+          label += fmt(strings.missingIn, seg.missingCount);
+        svg.setAttribute("aria-label", label);
+        var hid = "ohgi-gauge-hatch-" + (++gaugeSeq);
+        if (seg.known <= 0 && seg.hasMissing) addGaugeHatch(svg, hid);
+        gaugeRing(svg, cx, cy, r, w, seg.share,
+                  seg.known <= 0 && seg.hasMissing ? 1 : 0, hid);
+        var num = gaugeText(svg, cx, cy + D * 0.03, valueText,
+                            seg.known > 0 ? Math.round(D * 0.23) : Math.round(D * 0.13), true);
+        if (o.unit && seg.known > 0)
+          gaugeText(svg, cx, cy + D * 0.19, o.unit, Math.round(D * 0.09), false);
+        if (o.roll && seg.known > 0)
+          gaugeRoll(num, seg.known, gaugeNum);
+        cell.appendChild(svg);
+        var nm = mkEl("div");
+        nm.style.cssText = "font-size:13px;margin-top:6px;";
+        nm.textContent = seg.name;
+        cell.appendChild(nm);
+        var sh = mkEl("div");
+        sh.style.cssText = "font-size:12px;color:#6a6a70;";
+        sh.textContent = fmt(seg.hasMissing ? strings.gaugeShareMissing : strings.gaugeShare,
+                             pct(seg.share));
+        cell.appendChild(sh);
+        wrap.appendChild(cell);
+        svgs.push(svg);
+      })(lay.segments[i]);
+    }
+    return gaugeHandle(target, svgs, lay);
+  }
+
+  /* Coverage: one big ring — the known share of the whole. The
+     denominator includes the placeholders, so the share is an
+     approximation and the caption says so (decision 5-A). The
+     unknown rest stays on the ring as red hatching. */
+  function gaugeCoverage(target, data, options) {
+    var lay = gaugeLayout(data);
+    var o = gaugeOptions(options, 220), strings = o.strings;
+    target.innerHTML = "";
+    var wrap = mkEl("div");
+    wrap.style.cssText = "font-family:inherit;";
+    target.appendChild(wrap);
+    var D = o.size, w = Math.max(8, Math.round(D / 16));
+    var r = D / 2 - w / 2 - 3, cx = D / 2, cy = D / 2;
+    var cell = mkEl("div");
+    cell.style.cssText = "text-align:center;width:" + D + "px;";
+    var svg = el("svg", { width: D, height: D, viewBox: "0 0 " + D + " " + D,
+      role: "img" }, null);
+    svg.setAttribute("aria-label", fmt(strings.gaugeCoverageLabel, pct(lay.coverage)));
+    var hid = "ohgi-gauge-hatch-" + (++gaugeSeq);
+    if (lay.coverage < 1) addGaugeHatch(svg, hid);
+    gaugeRing(svg, cx, cy, r, w, lay.coverage, 1 - lay.coverage, hid);
+    var num = gaugeText(svg, cx, cy + D * 0.03,
+                        fmt(strings.gaugeApprox, pct(lay.coverage)),
+                        Math.round(D * 0.2), true);
+    gaugeText(svg, cx, cy + D * 0.17, strings.gaugeKnownLabel, Math.round(D * 0.07), false);
+    if (o.roll)
+      gaugeRoll(num, lay.coverage, function (x) {
+        return fmt(strings.gaugeApprox, pct(x));
+      });
+    cell.appendChild(svg);
+    wrap.appendChild(cell);
+    var cap = mkEl("div");
+    cap.style.cssText = "font-size:12px;color:#6a6a70;margin-top:8px;max-width:" + D + "px;";
+    cap.textContent = fmt(strings.gaugeCaption,
+                          gaugeNum(lay.knownTotal), o.unit,
+                          gaugeNum(lay.total), o.unit, pct(lay.coverage));
+    wrap.appendChild(cap);
+    return gaugeHandle(target, [svg], lay);
+  }
+
   /* keifu grammar in, tree out: data { nodes, edges } exactly as
      keifu / keifu-tui / keifu-mcp speak it. Same steel. */
   function fromKeifu(data) {
@@ -1697,5 +1983,5 @@
     return fromEdges(data.nodes, data.edges);
   }
 
-  global.Ohgi = { render: render, layout: layout, fromKeifu: fromKeifu, fromEdges: fromEdges, fromRows: fromRows, fromCSV: fromCSV, fromXLSX: fromXLSX, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.11.0" };
+  global.Ohgi = { render: render, layout: layout, gaugeLayout: gaugeLayout, gauge: gauge, gaugeCoverage: gaugeCoverage, fromKeifu: fromKeifu, fromEdges: fromEdges, fromRows: fromRows, fromCSV: fromCSV, fromXLSX: fromXLSX, diffTrees: diffTrees, decisionList: decisionList, marksToCSV: marksToCSV, version: "0.12.0" };
 })(typeof window !== "undefined" ? window : this);
