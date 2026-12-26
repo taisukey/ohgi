@@ -15,6 +15,17 @@
 
 **ライブデモ： https://taisukey.github.io/ohgi/demo.html**
 
+## スクリーンショット
+
+[![デモ——エンジンASSYの扇](assets/shot-demo.png)](https://taisukey.github.io/ohgi/demo.html)
+[デモ](https://taisukey.github.io/ohgi/demo.html)——エンジンASSYの扇と、その内訳。
+
+[![計器——取り分と量れている割合](assets/shot-gauge.png)](https://taisukey.github.io/ohgi/sample-gauge.html)
+[計器の見本](https://taisukey.github.io/ohgi/sample-gauge.html)——まとまりごとの輪と、量れている割合の輪。分からない分は赤い縞で残る。
+
+[![写真つきBOM](assets/shot-photo.png)](https://taisukey.github.io/ohgi/demo-photo.html)
+[写真つきBOM](https://taisukey.github.io/ohgi/demo-photo.html)——中心にフォーカス中の部品の写真、内訳の行にサムネイル。
+
 > keifu-family：ビュー・レイヤー・stable
 
 **一家での ohgi の席は「全体を一瞥」です。**「この木は何でできていて、どこが膨らんでいるか」に、静止した1枚の絵で答えます。部分を全体にして潜り、測り直すのは [holon](https://github.com/taisukey/holon) の席です。
@@ -86,6 +97,10 @@ Ohgi.render(el, tree, { size: 520 });
 ```
 
 - [題材の見本：キャンプ・カメラ・コーヒー](https://taisukey.github.io/ohgi/sample-showcase.html)
+- [計器の見本：取り分と量れている割合](https://taisukey.github.io/ohgi/sample-gauge.html)
+- [写真つきBOM](https://taisukey.github.io/ohgi/demo-photo.html)
+- [欠けの文法](https://taisukey.github.io/ohgi/docs/missing.html)
+- [例：自転車の部品ツリー](https://taisukey.github.io/ohgi/example-bicycle.html)
 動く例は `demo.html` にあります（例1＝エンジンASSYの構成、例2＝同じエンジンの icicle 表示、例7＝人員構成）。[Playground](https://taisukey.github.io/ohgi/playground.html) ではサンプル（エンジン BOM、自転車、洗濯機、椅子、IoTセンサー）を切り替えて描け、CSV／JSON をダウンロードできます（実ファイルは `samples/sample-bom.csv` 等）。部品以外では、[会議・API 利用の見本](https://taisukey.github.io/ohgi/sample-meeting.html)で発話量・エンドポイントの占有・期間の占有と欠けの表示が見られます。
 
 ## 親子表と CSV から

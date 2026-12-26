@@ -16,6 +16,17 @@ it opens as a fan.
 
 **Live demo: https://taisukey.github.io/ohgi/demo.html**
 
+## Screenshots
+
+[![The demo — an engine assembly as a fan](assets/shot-demo.en.png)](https://taisukey.github.io/ohgi/demo.en.html)
+[The demo](https://taisukey.github.io/ohgi/demo.en.html) — an engine assembly as a fan, with its breakdown.
+
+[![Gauges — shares and the weighed proportion](assets/shot-gauge.en.png)](https://taisukey.github.io/ohgi/sample-gauge.en.html)
+[Gauges](https://taisukey.github.io/ohgi/sample-gauge.en.html) — one ring per group, one ring for how much is weighed; what is unknown stays as red hatching.
+
+[![Photo BOM — the fan with part photos](assets/shot-photo.en.png)](https://taisukey.github.io/ohgi/demo-photo.en.html)
+[Photo BOM](https://taisukey.github.io/ohgi/demo-photo.en.html) — the focused part's photo in the centre, thumbnails in the breakdown.
+
 > keifu-family: view layer · stable
 
 **ohgi's seat in the family: the whole at a glance.** It answers
@@ -121,6 +132,10 @@ example 7: a staffing composition). The
 switches sample datasets — engine BOM, bicycle, washing machine,
 chair, IoT sensor — and downloads their CSV / JSON.
 - [Showcase: camp, camera, coffee](https://taisukey.github.io/ohgi/sample-showcase.en.html)
+- [Gauges: shares and the weighed proportion](https://taisukey.github.io/ohgi/sample-gauge.en.html)
+- [Photo BOM: parts with photos](https://taisukey.github.io/ohgi/demo-photo.en.html)
+- [The missing-value grammar](https://taisukey.github.io/ohgi/docs/missing.en.html)
+- [Example: a bicycle parts tree](https://taisukey.github.io/ohgi/example-bicycle.en.html)
 Beyond parts, the [meeting / API usage sample](https://taisukey.github.io/ohgi/sample-meeting.en.html)
 shows speaking time, endpoint share, and time share with missing values.
 
