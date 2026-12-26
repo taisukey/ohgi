@@ -32,7 +32,10 @@
     ] }
   ];
 
-  var lang = (document.documentElement.lang || 'en').slice(0, 2) === 'ja' ? 'ja' : 'en';
+  // Page language from the URL, per ohgi's pair convention
+  // (bare = Japanese, .en = English). documentElement.lang is not a
+  // reliable source here: the app runtime rewrites it on mount.
+  var lang = /\.en\.html$/.test(location.pathname) ? 'en' : 'ja';
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fmt = function (n) { return n.toLocaleString('en-US'); };
 
