@@ -7,7 +7,7 @@ description: 木の構成——部品表（BOM）、部品の一覧、予算、�
 
 ohgi（扇）は、木の構成を見るサンバーストのビューアです：木を渡すと、扇として開きます。同じ割り付けは、積んだ帯（つららモード）としても描けます。keifu 一家での席は **全体をひと目で見渡す** こと——潜って調べる方、1つの部品を全体にし直す方は holon を使ってください。
 
-1ファイル、gzip で 21.1 KB（KB = 1,024 バイト。Excel 読み取りを含む）、依存ゼロ、素の ES5 風のコード（2012 年級の iPad 級の端末で検証済み）。現在の版：0.10.1。MIT ライセンス。
+1ファイル、gzip で 25.4 KB（KB = 1,024 バイト。Excel 読み取りを含む）、依存ゼロ、素の ES5 風のコード（2012 年級の iPad 級の端末で検証済み）。現在の版：0.12.0。MIT ライセンス。
 
 ## 使う時／使わない時
 
@@ -31,8 +31,8 @@ npm install @taisukey/ohgi
 ```
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.10.1/ohgi.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.10.1/ohgi.en.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.12.0/ohgi.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.12.0/ohgi.en.js"></script>
 ```
 
 UI の言葉は既定で日本語です。英語にするには `ohgi.js` の後に `ohgi.en.js` を読み込み、`{ strings: Ohgi.enStrings }` を渡します。
@@ -57,6 +57,8 @@ UI の言葉は既定で日本語です。英語にするには `ohgi.js` の後
 ```
 
 弧——または内訳の行——をクリックすると、その部品へフォーカスして中心から開き直します。中心をクリックすると1段戻ります。ノードは `img`、`href`、`note` を持てて、写真つき BOM の棚とクイックビューに使えます。`Ohgi.render` は `{ focus(node), back(), toSVG(), destroy(), layout }` を返します。`Ohgi.layout(data)` は DOM を持たない純粋なレイアウト関数（重み、角度、深さ）です。
+
+計器（ゲージ）は、同じデータで隣の2つの問いに答えます：`Ohgi.gauge(el, data, { unit: "g" })` は深さ1の子ごとに輪を描き——量れている分の中での取り分と、中央の値——、`Ohgi.gaugeCoverage(el, data, { unit: "g" })` は全体のどれだけが量れているかを1つの輪で描き、量れていない残りは赤縞として残して合計には入れません。coverage の分母は欠けの placeholder 込みなので割合は近似で、説明文に「約」が付きます。データは明示セグメント列（`[{ name, value } | { name, missing }]`）でも渡せます。`Ohgi.gaugeLayout(data)` が両方の背後の純粋な計算です。ゲージのオプションは `size`、`unit`、`strings`、`roll`（中央数字の転がり。既定 off）だけ。戻りはどちらも `{ toSVG(), destroy(), layout }` です。
 
 読み込み口は、実データが届く形から木を作ります：
 

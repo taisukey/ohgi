@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.12.0 — 2026-12-26
+
+- Gauges: the composition as rings, callable as components.
+  `Ohgi.gaugeLayout(data)` (pure) computes each top-level part's
+  share of the known total, and how much of the whole is known;
+  `Ohgi.gauge(el, data, options)` draws one small ring per part,
+  `Ohgi.gaugeCoverage(el, data, options)` one big ring for the
+  known share. Data is a tree, or an explicit segment list
+  (`[{ name, value } | { name, missing }]`). The unknown share
+  stays on the ring as red hatching and is counted in no total;
+  the coverage denominator includes the missing placeholders, so
+  the share is stated as an approximation ("about"), never as an
+  exact figure. The centre numbers can roll like an odometer
+  with `roll: true` — off by default, and always off under
+  `prefers-reduced-motion`; ACCESSIBILITY.md is revised to say
+  so. Tests: `test/gauge.test.js`.
+
 ## 0.11.0 — 2026-12-16
 
 - Conformance fixture synced with keifu-tui (missing-qty cases).

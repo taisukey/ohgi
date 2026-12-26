@@ -18,6 +18,11 @@
     missingNote: "%s missing (size is a placeholder)",
     missingUnpriced: "unpriced", missingUnweighed: "unweighed",
     missingUnknown: "unknown", missingIn: " (%s missing)",
+    gaugeShare: "share %s", gaugeShareMissing: "share %s \u00b7 some missing",
+    gaugeKnownLabel: "known share", gaugeApprox: "about %s",
+    gaugeCaption: "Known so far: %s%s of about %s%s in all (sizes are placeholders) \u2014 about %s. The rest is not known yet, and is not counted in any total.",
+    gaugeRingLabel: "%s: %s%s (share %s)",
+    gaugeCoverageLabel: "The known share is about %s (sizes are placeholders)",
     markWords: { flag: "flag", decided: "decided", rejected: "rejected" }
   };
   if (typeof module !== "undefined" && module.exports) module.exports = STRINGS_EN;

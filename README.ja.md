@@ -42,7 +42,7 @@ npm install @taisukey/ohgi
 ```
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.11.0/ohgi.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.12.0/ohgi.js"></script>
 ```
 
 `ohgi.js` をプロジェクトへコピーしても使えます。1ファイル、MIT ライセンスです。手書きの TypeScript 型定義 `ohgi.d.ts` も同梱しています。画面の言葉は日本語が既定で、英語にする場合は `ohgi.en.js` を読み込んで `{ strings: Ohgi.enStrings }` を渡してください。
@@ -136,6 +136,21 @@ Ohgi.render(el, data, { mode: "icicle" });
 
 割り算の計算は扇と完全に同じで、描く形だけを長方形の段に替えます。ラベルは横書きで左から読めるため、接線ラベルと相性の悪い長い名前（エンジン系パーツ等）に向きます。
 
+## 計器（ゲージ）
+
+同じ木を輪で読む、扇とは別の2つの問いのために。
+
+```js
+Ohgi.gauge(el, data, { unit: "g" });         // 深さ1の子ごとの取り分の輪
+Ohgi.gaugeCoverage(el, data, { unit: "g" }); // 量れている割合の輪
+```
+
+- `gauge` は、深さ1の子ごとに、**量れている分の中での取り分**を弧で描き、中央に値を置きます。全部が欠けている子は、消えずに空の輪と縞の印で残ります。
+- `gaugeCoverage` は、全体のどれだけが量れているかを描きます。分母は欠けの placeholder 込みなので割合は近似で、説明文には「約」と付きます。量れていない残りは赤縞として輪に残り、合計には入りません。
+- データは木、または明示セグメント列（`[{ name, value } | { name, missing }]`）。合計も割合も `Ohgi.gaugeLayout(data)`（純粋、DOM 無し）が計算し、呼び手は渡しません。
+- オプションは `size`、`unit`、`strings`、`roll`（中央数字の転がり。既定 off、`prefers-reduced-motion` では常に off）だけ。色は選べません：弧は墨、欠けは赤縞です。
+- 戻りはどちらも `{ toSVG(), destroy(), layout }`。
+
 ## オプション
 
 | 名前 | 既定 | 内容 |
@@ -162,6 +177,7 @@ Ohgi.render(el, data, { mode: "icicle" });
 
 ```
 node test/layout.test.js
+node test/gauge.test.js
 node test/check_fromkeifu.mjs
 ```
 

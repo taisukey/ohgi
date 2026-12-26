@@ -2,7 +2,7 @@
 
 What ohgi does — and does not — do about accessibility, stated
 plainly so nobody has to guess. This document describes the
-current ohgi (fan and icicle modes). If you find a gap that is
+current ohgi (fan and icicle modes, and the gauge components). If you find a gap that is
 not listed here, please open an issue.
 
 ## What works
@@ -32,9 +32,17 @@ not listed here, please open an issue.
   closes with Escape or a click outside the card.
 - **Marks are real buttons.** The mark toggle in each breakdown
   row is a `<button>` whose label states the current mark.
-- **No animation to reduce.** ohgi renders instantly and has no
-  transitions, so there is no motion that needs a
-  `prefers-reduced-motion` accommodation.
+- **One opt-in animation, off by default.** The fan and icicle
+  render instantly and have no transitions. The gauge components
+  can roll their centre numbers like an odometer, only when the
+  caller passes `roll: true`; under `prefers-reduced-motion` the
+  roll never runs and the numbers simply land. Nothing else
+  moves.
+- **Gauges keep their numbers in text.** Each ring carries its
+  part's name, value and share as real text beside it, and the
+  SVG's `aria-label` states name, value and share as a sentence;
+  the coverage ring's label states the known share. A share is
+  never carried by arc length alone.
 - **Colour is a sign, not the only channel.** Branch colours mark
   the top-level branch; every part also carries a text label or a
   named row in the breakdown. A `monochrome` option draws in ink

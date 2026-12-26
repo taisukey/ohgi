@@ -1,6 +1,6 @@
 {
   "author": "Taisuke Yanase",
-  "description": "A sunburst & icicle viewer for the composition of a tree — one file, 21.1 KB gzipped (including the Excel reader), runs on browsers back to a 2012 iPad. Zero dependencies. Pass it a tree, it opens as a fan.",
+  "description": "A sunburst & icicle viewer for the composition of a tree — one file, 25.4 KB gzipped (including the Excel reader), runs on browsers back to a 2012 iPad. Zero dependencies. Pass it a tree, it opens as a fan.",
   "files": [
     "ohgi.js",
     "ohgi.en.js",
@@ -34,5 +34,5 @@
     "url": "git+https://github.com/taisukey/ohgi.git"
   },
   "types": "ohgi.d.ts",
-  "version": "0.11.0"
+  "version": "0.12.0"
 }

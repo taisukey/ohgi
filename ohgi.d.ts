@@ -130,7 +130,65 @@ export interface OhgiStrings {
   missingUnweighed: string;
   missingUnknown: string;
   missingIn: string;
+  gaugeShare: string;
+  gaugeShareMissing: string;
+  gaugeKnownLabel: string;
+  gaugeApprox: string;
+  gaugeCaption: string;
+  gaugeRingLabel: string;
+  gaugeCoverageLabel: string;
   markWords: Record<OhgiMark, string>;
+}
+
+export interface OhgiGaugeSegmentInput {
+  name?: string;
+  value?: number;
+  /** Mutually exclusive with value. */
+  missing?: OhgiMissing;
+  [key: string]: unknown;
+}
+
+export interface OhgiGaugeSegment {
+  name: string;
+  /** Sum of the known leaf values under this part. */
+  known: number;
+  missingCount: number;
+  missingKinds: OhgiMissing[];
+  /** Share of the known total; 0 when nothing is known. */
+  share: number;
+  hasMissing: boolean;
+  node: OhgiNode | OhgiGaugeSegmentInput;
+}
+
+export interface OhgiGaugeLayout {
+  segments: OhgiGaugeSegment[];
+  /** The whole, placeholders included. */
+  total: number;
+  /** Sum of known leaf values, placeholders excluded. */
+  knownTotal: number;
+  missingCount: number;
+  /** knownTotal / total. An approximation: the denominator
+      includes the missing placeholders (decision 5-A). */
+  coverage: number;
+}
+
+export interface OhgiGaugeOptions {
+  /** Ring diameter (px). gauge defaults to 120, gaugeCoverage to 220. */
+  size?: number;
+  /** Unit drawn under the centre number, e.g. "g". */
+  unit?: string;
+  /** UI words; Japanese by default, override any subset. */
+  strings?: Partial<OhgiStrings>;
+  /** Odometer roll of the centre numbers. Default off, and always
+      off under prefers-reduced-motion. */
+  roll?: boolean;
+}
+
+export interface OhgiGaugeHandle {
+  toSVG(): string;
+  destroy(): void;
+  /** Gauge layout snapshot taken at draw time. */
+  layout: OhgiGaugeLayout;
 }
 
 export interface OhgiHandle {
@@ -170,6 +228,9 @@ export interface OhgiXlsxOptions {
 export interface OhgiApi {
   render(target: Element, data: OhgiNode, options?: OhgiOptions): OhgiHandle;
   layout(root: OhgiNode): OhgiLayout;
+  gaugeLayout(data: OhgiNode | OhgiGaugeSegmentInput[]): OhgiGaugeLayout;
+  gauge(target: Element, data: OhgiNode | OhgiGaugeSegmentInput[], options?: OhgiGaugeOptions): OhgiGaugeHandle;
+  gaugeCoverage(target: Element, data: OhgiNode | OhgiGaugeSegmentInput[], options?: OhgiGaugeOptions): OhgiGaugeHandle;
   fromKeifu(data: KeifuData): OhgiNode;
   fromEdges(
     nodes: KeifuNode[] | Record<string, Partial<KeifuNode>>,

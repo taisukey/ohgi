@@ -59,8 +59,8 @@ npm install @taisukey/ohgi
 ```
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.11.0/ohgi.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.11.0/ohgi.en.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.12.0/ohgi.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.12.0/ohgi.en.js"></script>
 ```
 
 Or copy `ohgi.js` into your project — it is one file, MIT licensed.
@@ -212,6 +212,33 @@ example) that fight tangential labels in a fan.
 The name is the English word *icicle* (pronounced EYE-si-kul):
 in the vertical form the bands hang like icicles.
 
+## Gauges
+
+The same tree as rings, for two questions the fan does not ask:
+
+```js
+Ohgi.gauge(el, data, { unit: "g" });         // one ring per top-level part
+Ohgi.gaugeCoverage(el, data, { unit: "g" }); // one ring: how much is known
+```
+
+- `gauge` draws each top-level part's share of the **known** total
+  as an arc, with the value at the centre. A part that is entirely
+  missing keeps an empty, hatched ring instead of vanishing.
+- `gaugeCoverage` draws how much of the whole is known. The
+  denominator includes the placeholders missing parts stand in
+  with, so the share is an approximation and the caption says
+  "about". The unknown rest stays on the ring as red hatching;
+  it is counted in no total.
+- Data is a tree, or an explicit segment list
+  (`[{ name, value } | { name, missing }]`). Totals and shares are
+  always computed by `Ohgi.gaugeLayout(data)` (pure, no DOM) —
+  callers never pass them.
+- Options: `size`, `unit`, `strings`, `roll` (an odometer roll of
+  the centre numbers; off by default, and always off under
+  `prefers-reduced-motion`). Colour is not an option: ink arcs,
+  red hatching for the missing.
+- Both return `{ toSVG(), destroy(), layout }`.
+
 ## Options
 
 | Name | Default | What it does |
@@ -243,6 +270,7 @@ Returns: `{ focus(node), back(), toSVG(), destroy(), layout }`
 
 ```
 node test/layout.test.js
+node test/gauge.test.js
 node test/check_fromkeifu.mjs
 ```
 

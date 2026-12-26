@@ -11,8 +11,8 @@ as stacked bands (icicle mode). Its seat in the keifu family is **the
 whole at a glance** — for drilling in, where one part becomes the
 whole, use holon instead.
 
-One file, 21.1 KB gzip (KB = 1,024 bytes; includes the Excel reader), zero dependencies, plain ES5-style code
-(verified on a 2012 iPad-class device). Current version: 0.10.1. MIT
+One file, 25.4 KB gzip (KB = 1,024 bytes; includes the Excel reader), zero dependencies, plain ES5-style code
+(verified on a 2012 iPad-class device). Current version: 0.12.0. MIT
 licensed.
 
 ## When to use / when not to
@@ -46,8 +46,8 @@ npm install @taisukey/ohgi
 ```
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.10.1/ohgi.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.10.1/ohgi.en.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.12.0/ohgi.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@taisukey/ohgi@0.12.0/ohgi.en.js"></script>
 ```
 
 UI words are Japanese by default. Load `ohgi.en.js` after `ohgi.js` and
@@ -79,6 +79,20 @@ may carry `img`, `href` and `note` for a photo-BOM shelf with a quick
 view. `Ohgi.render` returns `{ focus(node), back(), toSVG(), destroy(),
 layout }`; `Ohgi.layout(data)` is the pure layout function (weights,
 angles, depths) with no DOM.
+
+Gauges answer two neighbouring questions with the same data:
+`Ohgi.gauge(el, data, { unit: "g" })` draws one ring per top-level
+part — its share of the known total, value at the centre — and
+`Ohgi.gaugeCoverage(el, data, { unit: "g" })` draws one ring for
+how much of the whole is known, the unknown rest left as red
+hatching and counted in no total. The coverage denominator
+includes the missing placeholders, so its share is an
+approximation and the caption says "about". Data may also be an
+explicit segment list (`[{ name, value } | { name, missing }]`);
+`Ohgi.gaugeLayout(data)` is the pure computation behind both.
+Gauge options are only `size`, `unit`, `strings` and `roll`
+(odometer roll of the centre numbers, off by default). Both
+return `{ toSVG(), destroy(), layout }`.
 
 Importers build the tree from the shapes real data arrives in:
 
