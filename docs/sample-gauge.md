@@ -16,8 +16,8 @@ html.dark .pg-sample-gauge { color-scheme: dark;
 .pg-sample-gauge h2 { font-size:15px; margin:44px 0 4px }
 .pg-sample-gauge .lede, .pg-sample-gauge .note { color:var(--muted); font-size:12.5px; line-height:1.7; margin:0 0 14px }
 .pg-sample-gauge .card { border:1px solid var(--line); border-radius:10px; padding:20px 16px }
-.pg-sample-gauge .roots { display:flex; flex-wrap:wrap; gap:18px; justify-content:space-between }
-.pg-sample-gauge .root { width:150px; text-align:center }
+.pg-sample-gauge .roots { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between }
+.pg-sample-gauge .root { width:138px; text-align:center }
 .pg-sample-gauge .ringwrap { position:relative; margin:0 auto }
 .pg-sample-gauge .ringwrap svg { display:block }
 .pg-sample-gauge .cnum { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center }
