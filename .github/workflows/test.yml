@@ -18,6 +18,7 @@ jobs:
       - name: Node checks
         run: |
           node test/check_conformance.mjs
+          node test/check_css_guard.mjs
           node test/check_fromkeifu.mjs
           node test/layout.test.js
           node test/xlsx.test.js
