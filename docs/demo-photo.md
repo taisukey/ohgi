@@ -1,5 +1,8 @@
 ---
 title: "ohgi — 写真つき BOM 試作"
+next:
+  text: '日本語 README'
+  link: '/README.ja'
 ---
 
 <style>

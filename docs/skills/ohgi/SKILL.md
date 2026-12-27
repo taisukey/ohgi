@@ -1,6 +1,9 @@
 ---
 name: ohgi
 description: Show the composition of a tree — a bill of materials (BOM), parts list, budget, or any nested breakdown — as one static sunburst fan or icicle chart where the whole and its bulges read at a glance, using the zero-dependency single-file ohgi library. Use when the user wants a one-picture composition view, imports from parent–child rows / CSV / XLSX / keifu nodes-edges, a revision diff, or a marks-and-decision-list hand-off, with no build step and no framework.
+next:
+  text: 'Top — README'
+  link: '/'
 ---
 
 # ohgi

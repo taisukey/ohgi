@@ -1,3 +1,7 @@
+---
+prev: false
+---
+
 
 [← Studio Tico](https://taisukey.github.io/)
 

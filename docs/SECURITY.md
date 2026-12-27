@@ -1,3 +1,7 @@
+---
+next: false
+---
+
 # Security Policy
 
 ## Supported versions

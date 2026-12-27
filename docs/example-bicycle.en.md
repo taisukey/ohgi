@@ -1,5 +1,8 @@
 ---
 title: "ohgi"
+next:
+  text: 'Top — README'
+  link: '/'
 ---
 
 <style>

@@ -1,3 +1,9 @@
+---
+next:
+  text: 'Top — README'
+  link: '/'
+---
+
 # Demo image credits
 
 Photos used in `demo-photo.html`. Most are from Wikimedia Commons;

@@ -1,5 +1,8 @@
 ---
 title: "ohgi"
+next:
+  text: '日本語 README'
+  link: '/README.ja'
 ---
 
 <style>

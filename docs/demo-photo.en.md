@@ -1,5 +1,8 @@
 ---
 title: "ohgi — photo BOM (prototype)"
+next:
+  text: 'Top — README'
+  link: '/'
 ---
 
 <style>
