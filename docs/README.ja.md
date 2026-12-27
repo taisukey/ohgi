@@ -3,8 +3,6 @@ prev: false
 ---
 
 
-[← Studio Tico](https://taisukey.github.io/)
-
 # ohgi
 
 <p align="center">
