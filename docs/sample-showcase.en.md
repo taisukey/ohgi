@@ -3,24 +3,24 @@ title: "ohgi — subjects that suit the fan"
 ---
 
 <style>
-.pg-sample-showcase.en * { box-sizing: border-box; }
+.pg-sample-showcase-en * { box-sizing: border-box; }
 :root {color-scheme:light dark;
     --ink:light-dark(#151516,#f7f7f8);--paper:light-dark(#f7f7f8,#151516);
     --line:light-dark(#e8e8ea,#333338);--muted:light-dark(#6d6d72,#a1a1a6)}
-.pg-sample-showcase.en {margin:0;background:var(--paper);color:var(--ink);
+.pg-sample-showcase-en {margin:0;background:var(--paper);color:var(--ink);
     font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Monaco,Consolas,"Hiragino Kaku Gothic ProN",monospace;
     font-size:13px;line-height:22px;-webkit-font-smoothing:antialiased}
-.pg-sample-showcase.en .col {max-width:920px;margin:0 auto;padding:40px 20px 56px}
-.pg-sample-showcase.en h1 {font-size:21px;margin:0 0 6px}
-.pg-sample-showcase.en h2 {font-size:15px;margin:44px 0 4px}
-.pg-sample-showcase.en .lede, .pg-sample-showcase.en .note {color:var(--muted);font-size:12.5px;line-height:1.7;margin:0 0 14px}
-.pg-sample-showcase.en .card {border:1px solid var(--line);border-radius:10px;padding:16px}
-.pg-sample-showcase.en .photo {width:100%;height:300px;object-fit:cover;border-radius:8px;display:block;margin-bottom:12px}
-.pg-sample-showcase.en .swatches {display:flex;gap:6px;margin:8px 0 0}
-.pg-sample-showcase.en .sw {width:22px;height:22px;border-radius:50%;border:1px solid var(--line)}
+.pg-sample-showcase-en .col {max-width:920px;margin:0 auto;padding:40px 20px 56px}
+.pg-sample-showcase-en h1 {font-size:21px;margin:0 0 6px}
+.pg-sample-showcase-en h2 {font-size:15px;margin:44px 0 4px}
+.pg-sample-showcase-en .lede, .pg-sample-showcase-en .note {color:var(--muted);font-size:12.5px;line-height:1.7;margin:0 0 14px}
+.pg-sample-showcase-en .card {border:1px solid var(--line);border-radius:10px;padding:16px}
+.pg-sample-showcase-en .photo {width:100%;height:300px;object-fit:cover;border-radius:8px;display:block;margin-bottom:12px}
+.pg-sample-showcase-en .swatches {display:flex;gap:6px;margin:8px 0 0}
+.pg-sample-showcase-en .sw {width:22px;height:22px;border-radius:50%;border:1px solid var(--line)}
 </style>
 
-<div class="pg pg-sample-showcase.en">
+<div class="pg pg-sample-showcase-en">
 <div class="col">
   <h1>Subjects that suit the fan live outside parts, too</h1>
   <p class="lede">All data is fictional; the photos are generated images.
