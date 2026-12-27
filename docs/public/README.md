@@ -1,7 +1,5 @@
 [English](README.md) · [日本語](README.ja.md) <a href="https://deepwiki.com/taisukey/ohgi"><img src="https://devin.ai/assets/askdeepwiki.png" alt="Ask DeepWiki" height="20"></a>
 
-[← Studio Tico](https://taisukey.github.io/)
-
 # ohgi
 
 <p align="center">
