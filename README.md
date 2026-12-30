@@ -336,3 +336,5 @@ One grammar, a renderer for each role:
 MIT. See [LICENSE](LICENSE). Contributions are welcome — see
 [CONTRIBUTING.md](CONTRIBUTING.md). Accessibility notes are in
 [ACCESSIBILITY.md](ACCESSIBILITY.md).
+
+Maintained by [Studio Tico](https://studiotico.com/).

@@ -232,3 +232,5 @@ ohgi が意図的に入れないもの——仕様のもう半分です：
 ## ライセンス
 
 MIT です。[LICENSE](LICENSE) をご覧ください。貢献も歓迎します。[CONTRIBUTING.md](CONTRIBUTING.md) を、アクセシビリティについては [ACCESSIBILITY.md](ACCESSIBILITY.md) をご覧ください。
+
+保守は [Studio Tico](https://studiotico.com/) が行っています。
